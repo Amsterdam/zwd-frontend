@@ -1,12 +1,8 @@
-import {
-  ColumnType,
-  createNumberSorter,
-  createStringSorter,
-  Table
-} from "app/components"
-import { Button, Row } from "@amsterdam/design-system-react"
+import { ColumnType, Table } from "app/components"
+import { Button } from "@amsterdam/design-system-react"
 import { useNavigate } from "react-router-dom"
 import { useLinkState } from "app/routing/linkState"
+import TabSectionHeading from "./TabSectionHeading"
 
 type HomeownerAssociationOwner = {
   homeowner_association: number
@@ -27,56 +23,59 @@ const getColumns = (total: number) =>
   [
     {
       header: "Type",
-      dataIndex: "type",
-      sorter: createStringSorter<HomeownerAssociationOwner>("type"),
-      defaultSortOrder: "ASCEND"
+      dataIndex: "type"
     },
     {
       header: "Naam",
-      dataIndex: "name",
-      sorter: createStringSorter<HomeownerAssociationOwner>("name")
+      dataIndex: "name"
     },
     {
       header: "Aantal woningen",
-      dataIndex: "number_of_apartments",
-      sorter: createNumberSorter<HomeownerAssociationOwner>(
-        "number_of_apartments"
-      )
+      dataIndex: "number_of_apartments"
     },
     {
       header: "Percentage woningen",
       dataIndex: "number_of_apartments",
-      sorter: createNumberSorter<HomeownerAssociationOwner>(
-        "number_of_apartments"
-      ),
       render: (_, obj) => `${getPercentage(obj.number_of_apartments, total)}%`
     }
   ] as ColumnType<HomeownerAssociationOwner>[]
 
 export const HoaOwners: React.FC<Props> = ({ hoa }) => {
-  const owners = (hoa.owners as unknown as HomeownerAssociationOwner[]) ?? []
+  // A fixed order: by type, then by name (A-Z).
+  const owners = [
+    ...((hoa.owners as unknown as HomeownerAssociationOwner[]) ?? [])
+  ].sort(
+    (a, b) =>
+      (a.type ?? "").localeCompare(b.type ?? "", "nl") ||
+      (a.name ?? "").localeCompare(b.name ?? "", "nl")
+  )
   const columns = getColumns(hoa.number_of_apartments)
   const navigate = useNavigate()
   const linkState = useLinkState()
 
   return (
     <>
+      {/* The rows are groups (e.g. all private owners together), not single
+      owners: so no number of owners, but how the apartments are divided. */}
+      <TabSectionHeading
+        title="Verdeling van de woningen"
+        action={
+          <Button
+            onClick={() => {
+              window.scrollTo(0, 0)
+              void navigate(`/vve/${hoa?.id}/woningen`, { state: linkState })
+            }}
+            variant="secondary"
+          >
+            Bekijk eigenaren per woning
+          </Button>
+        }
+      />
       <Table
         data={owners}
         columns={columns}
         emptyPlaceholder="Geen eigenaren gevonden"
       />
-      <Row style={{ marginTop: "1.5rem" }}>
-        <Button
-          onClick={() => {
-            window.scrollTo(0, 0)
-            void navigate(`/vve/${hoa?.id}/woningen`, { state: linkState })
-          }}
-          variant="secondary"
-        >
-          Bekijk eigenaren per woning
-        </Button>
-      </Row>
     </>
   )
 }

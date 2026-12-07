@@ -1,8 +1,4 @@
-import {
-  ColumnType,
-  createDateSorter,
-  createStringSorter
-} from "app/components"
+import { ColumnType } from "app/components"
 import { DateTime } from "app/components"
 import DeleteCommunicationNote from "../actions/DeleteCommunicationNote"
 import UpdateCommunicationNote from "../actions/UpdateCommunicationNote"
@@ -17,19 +13,15 @@ export const createColumns = (
   {
     header: "Datum",
     dataIndex: "date",
-    sorter: createDateSorter<CommunicationNote>("date"),
-    defaultSortOrder: "DESCEND",
     render: (text) => <DateTime text={text} />
   },
   {
     header: "Naam",
-    dataIndex: "author_name",
-    sorter: createStringSorter<CommunicationNote>("author_name")
+    dataIndex: "author_name"
   },
   {
     header: "Notitie",
     dataIndex: "note",
-    sorter: createStringSorter<CommunicationNote>("note"),
     render: (text) => formatTextWithLineBreaks(text)
   },
   {

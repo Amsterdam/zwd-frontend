@@ -1,16 +1,12 @@
-import {
-  ColumnType,
-  createDateSorter,
-  createStringSorter,
-  PrimaryTag,
-  Table
-} from "app/components"
+import { ColumnType, PrimaryTag, Table } from "app/components"
 import { CopyEmailButton } from "app/components/CopyEmailButton/CopyEmailButton"
+import { useMemo } from "react"
 import { useHomeownerAssociationContacts } from "app/state/rest"
 import { formatDate } from "app/utils"
 import DeleteHoaContact from "./DeleteHoaContact/DeleteHoaContact"
 import EditHoaContact from "./EditHoaContact/EditHoaContact"
 import AddHoaContact from "./AddHoaContact/AddHoaContact"
+import TabSectionHeading from "./TabSectionHeading"
 
 type Props = {
   hoaId: components["schemas"]["HomeownerAssociation"]["id"]
@@ -21,12 +17,19 @@ type Contact = components["schemas"]["Contact"]
 export const HoaContacts: React.FC<Props> = ({ hoaId }) => {
   const [contacts, { isBusy }] = useHomeownerAssociationContacts(hoaId)
 
+  // A fixed order: by name, A-Z.
+  const sortedContacts = useMemo(
+    () =>
+      [...(contacts ?? [])].sort((a, b) =>
+        a.fullname.localeCompare(b.fullname, "nl")
+      ),
+    [contacts]
+  )
+
   const columns: ColumnType<Contact>[] = [
     {
       header: "Naam",
       dataIndex: "fullname",
-      sorter: createStringSorter<Contact>("fullname"),
-      defaultSortOrder: "ASCEND",
       render: (name, record: Contact) =>
         record.is_primary ? (
           <>
@@ -39,23 +42,19 @@ export const HoaContacts: React.FC<Props> = ({ hoaId }) => {
     },
     {
       header: "E-mail",
-      dataIndex: "email",
-      sorter: createStringSorter<Contact>("email")
+      dataIndex: "email"
     },
     {
       header: "Telefoon",
-      dataIndex: "phone",
-      sorter: createStringSorter<Contact>("phone")
+      dataIndex: "phone"
     },
     {
       header: "Functie in VvE",
-      dataIndex: "role",
-      sorter: createStringSorter<Contact>("role")
+      dataIndex: "role"
     },
     {
       header: "Cursusdatum",
       dataIndex: "course_date",
-      sorter: createDateSorter<Contact>("course_date"),
       render: (value) => (value ? formatDate(value) : "")
     },
     {
@@ -81,10 +80,13 @@ export const HoaContacts: React.FC<Props> = ({ hoaId }) => {
 
   return (
     <>
-      <AddHoaContact hoaId={hoaId} />
+      <TabSectionHeading
+        title={`Contactpersonen${contacts ? ` (${contacts.length})` : ""}`}
+        action={<AddHoaContact hoaId={hoaId} />}
+      />
       <Table
         loading={isBusy}
-        data={contacts || []}
+        data={sortedContacts}
         columns={columns}
         emptyPlaceholder="Geen contactpersonen gevonden"
       />

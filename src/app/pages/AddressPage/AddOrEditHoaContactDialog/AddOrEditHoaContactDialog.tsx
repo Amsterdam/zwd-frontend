@@ -14,6 +14,7 @@ import {
   OPTIONS_ROLE_FUNCTIONS
 } from "app/pages/CaseCreatePage/formOptions"
 import { validationRequired, validationEmail, validationPhone } from "app/utils"
+import { useToast } from "app/components/toasts/useToast"
 
 export const FormMode = {
   ADD: "add",
@@ -84,6 +85,7 @@ export const AddOrEditHoaContactDialog: React.FC<Props> = ({
 }) => {
   const { closeDialog } = useDialog(dialogId)
   const [, { execPost }] = useHomeownerAssociationContactsCreateOrUpdate(hoaId)
+  const { showToast } = useToast()
 
   const defaultValues = resolveDefaultValues(mode, contact)
 
@@ -102,8 +104,23 @@ export const AddOrEditHoaContactDialog: React.FC<Props> = ({
           course_date: values.course_date || null
         }
       ]
-    }).then(() => {
+    }).then((response) => {
+      const isAdd = mode === FormMode.ADD
+      // On an error the response is empty: the dialog stays open, without a toast.
+      if (!response) return
       closeDialog()
+      showToast({
+        severity: "success",
+        title: isAdd
+          ? "Contactpersoon toegevoegd"
+          : "Contactpersoon opgeslagen",
+        description: (
+          <>
+            <strong>{values.fullname}</strong>{" "}
+            {isAdd ? "is toegevoegd." : "is opgeslagen."}
+          </>
+        )
+      })
     })
   }
 

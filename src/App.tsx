@@ -5,6 +5,7 @@ import router from "app/routing/router"
 import { LoggingInPage, LoggingInErrorPage } from "app/pages"
 import ApiProvider from "app/state/rest/provider/ApiProvider"
 import ValueProvider from "app/state/context/ValueProvider"
+import { ToastProvider } from "app/components/toasts/ToastProvider"
 
 const App = () => {
   const auth = useAuth()
@@ -38,9 +39,11 @@ const App = () => {
 
   return (
     <ApiProvider>
-      <ValueProvider>
-        <RouterProvider router={router} />
-      </ValueProvider>
+      <ToastProvider>
+        <ValueProvider>
+          <RouterProvider router={router} />
+        </ValueProvider>
+      </ToastProvider>
     </ApiProvider>
   )
 }

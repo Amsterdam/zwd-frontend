@@ -22,7 +22,7 @@ export const HoaDescription: React.FC<Props> = ({ hoa }) => {
     const items = [
       {
         label: "VvE statutaire naam",
-        value: <span className="breakAnywhere">{hoa?.name}</span>
+        value: hoa?.name
       },
       {
         label: "KVK-nummer",

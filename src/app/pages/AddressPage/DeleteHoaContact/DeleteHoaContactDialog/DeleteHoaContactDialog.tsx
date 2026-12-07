@@ -1,5 +1,6 @@
 import { ConfirmationDialog } from "app/components"
 import { useHomeownerAssociationContactDelete } from "app/state/rest"
+import { useToast } from "app/components/toasts/useToast"
 
 type Contact = components["schemas"]["Contact"]
 
@@ -19,7 +20,22 @@ export const DeleteHoaContactDialog: React.FC<Props> = ({
     contact.id
   )
 
-  const onConfirm = () => void execDelete()
+  const { showToast } = useToast()
+
+  const onConfirm = () =>
+    void execDelete().then((response) => {
+      // On an error the response is empty: then no toast.
+      if (response)
+        showToast({
+          severity: "success",
+          title: "Contactpersoon verwijderd",
+          description: (
+            <>
+              <strong>{contact.fullname}</strong> is verwijderd.
+            </>
+          )
+        })
+    })
 
   return (
     <ConfirmationDialog

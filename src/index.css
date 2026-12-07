@@ -4,6 +4,7 @@
 @import "@amsterdam/design-system-tokens/dist/index.css";
 @import "@amsterdam/design-system-tokens/dist/compact.css";
 @import "./app/styles/design-system-overrides.css";
+@import "./app/styles/animations.css";
 
 /* The page itself: no margin around it, and the font and line height for the
    few texts outside the components of the design system. */
@@ -14,9 +15,4 @@ html {
 body {
   margin: 0;
   font-family: var(--ams-typography-font-family);
-}
-
-/* Temporary: goes with the restyling of the HOA page (step 4). */
-.breakAnywhere {
-  overflow-wrap: anywhere;
 }

@@ -1,19 +1,13 @@
 import { useMemo } from "react"
-import { Button, Heading, Row } from "@amsterdam/design-system-react"
+import { Button, Column } from "@amsterdam/design-system-react"
 import { PlusIcon } from "@amsterdam/design-system-react-icons"
 import { useNavigate } from "react-router-dom"
-import {
-  ColumnType,
-  createDateSorter,
-  createNumberSorter,
-  createStringSorter,
-  LinkButton,
-  Table
-} from "app/components"
+import { ColumnType, LinkButton, Table } from "app/components"
 import { useHomeownerAssociationCases } from "app/state/rest"
 import { useNavigateWithModifier } from "app/hooks"
 import { useLinkState } from "app/routing/linkState"
 import { formatDate } from "app/utils"
+import TabSectionHeading from "./TabSectionHeading"
 
 type Case = components["schemas"]["Case"]
 
@@ -28,31 +22,25 @@ const isClosed = (caseItem: Case) => CLOSED_STATUSES.has(caseItem.status)
 const columns: ColumnType<Case>[] = [
   {
     header: "ID",
-    dataIndex: "prefixed_dossier_id",
-    sorter: createNumberSorter<Case>("id"),
-    defaultSortOrder: "DESCEND"
+    dataIndex: "prefixed_dossier_id"
   },
   {
     header: "Status",
-    dataIndex: "status",
-    sorter: createStringSorter<Case>("status")
+    dataIndex: "status"
   },
   {
     header: "Aanvraagdatum",
     dataIndex: "request_date",
-    sorter: createDateSorter<Case>("request_date"),
     render: (text) => formatDate(text)
   },
   {
     header: "Laatst gewijzigd",
     dataIndex: "updated",
-    sorter: createDateSorter<Case>("updated"),
     render: (text) => formatDate(text)
   },
   {
     header: "Einddatum zaak",
     dataIndex: "end_date",
-    sorter: createDateSorter<Case>("end_date"),
     render: (text) => formatDate(text)
   },
   {
@@ -77,7 +65,9 @@ export const HoaCases: React.FC<Props> = ({ hoaId }) => {
   const { openCases, closedCases } = useMemo(() => {
     const open: Case[] = []
     const closed: Case[] = []
-    cases?.forEach((caseItem) =>
+    // A fixed order: the newest first.
+    const sorted = [...(cases ?? [])].sort((a, b) => b.id - a.id)
+    sorted.forEach((caseItem) =>
       (isClosed(caseItem) ? closed : open).push(caseItem)
     )
     return { openCases: open, closedCases: closed }
@@ -87,24 +77,22 @@ export const HoaCases: React.FC<Props> = ({ hoaId }) => {
     navigateWithModifier(e, `/zaken/${obj.id}`)
 
   return (
-    <>
-      <Row align="end">
-        <Button
-          onClick={() =>
-            void navigate(`/vve/${hoaId}/zaken/nieuw`, { state: linkState })
-          }
-          variant="primary"
-          icon={PlusIcon}
-          iconBefore
-        >
-          Nieuwe zaak aanmaken
-        </Button>
-      </Row>
-
+    <Column gap="x-large">
       <section>
-        <Heading level={3} style={{ marginBottom: "1rem" }}>
-          Open zaken {openCases.length > 0 && `(${openCases.length})`}
-        </Heading>
+        <TabSectionHeading
+          title={`Open zaken${openCases.length > 0 ? ` (${openCases.length})` : ""}`}
+          action={
+            <Button
+              onClick={() =>
+                void navigate(`/vve/${hoaId}/zaken/nieuw`, { state: linkState })
+              }
+              icon={PlusIcon}
+              iconBefore
+            >
+              Nieuwe zaak aanmaken
+            </Button>
+          }
+        />
         <Table
           data={openCases}
           columns={openColumns}
@@ -115,10 +103,8 @@ export const HoaCases: React.FC<Props> = ({ hoaId }) => {
       </section>
 
       {closedCases.length > 0 && (
-        <section style={{ marginTop: "2rem" }}>
-          <Heading level={3} style={{ marginBottom: "1rem" }}>
-            Gesloten zaken ({closedCases.length})
-          </Heading>
+        <section>
+          <TabSectionHeading title={`Gesloten zaken (${closedCases.length})`} />
           <Table
             data={closedCases}
             columns={closedColumns}
@@ -126,7 +112,7 @@ export const HoaCases: React.FC<Props> = ({ hoaId }) => {
           />
         </section>
       )}
-    </>
+    </Column>
   )
 }
 

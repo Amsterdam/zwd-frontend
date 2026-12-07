@@ -1,53 +1,87 @@
-import { useMemo } from "react"
-import { HouseIcon } from "@amsterdam/design-system-react-icons"
-import { useParams } from "react-router-dom"
-import { PageHeading, PageSpinner, PageGrid, Spinner } from "app/components"
-import HoaDescription from "./HoaDescription"
+import { useParams, useSearchParams } from "react-router-dom"
 import {
+  Column,
   Grid,
-  GridColumnNumbers,
-  Icon,
-  type IconProps,
+  type GridColumnNumbers,
   Link,
   Paragraph,
-  Tabs
+  Skeleton,
+  TabNavigation
 } from "@amsterdam/design-system-react"
+import { PageHeading } from "app/components"
+import MapView from "app/components/MapView/MapView"
 import {
   useHomeownerAssociation,
   useHomeownerAssociationByBagId,
   useHomeownerAssociationSubsidy
 } from "app/state/rest"
+import HoaDescription from "./HoaDescription"
 import HoaCases from "./HoaCases"
 import HoaOwners from "./HoaOwners"
 import HoaContacts from "./HoaContacts"
-import MapView from "app/components/MapView/MapView"
 import Annotation from "./Annotation/Annotation"
 import Communication from "./Communication"
-import { useURLState } from "app/hooks"
-import {
-  CertificateIcon,
-  EuroCoinsIcon,
-  FolderIcon,
-  PencilIcon,
-  PersonIcon,
-  MegaphoneIcon
-} from "@amsterdam/design-system-react-icons"
 import Subsidy from "./Subsidy/Subsidy"
+import HoaTabLink from "./HoaTabLink"
 
-type TabHeaderProps = {
-  label: React.ReactNode
-  svg: IconProps["svg"]
+type Hoa = components["schemas"]["HomeownerAssociation"]
+
+type Tab = {
+  id: string
+  label: string
+  /** The content: one or more cells of the grid. */
+  content: React.ReactNode
 }
 
-const TabHeader: React.FC<TabHeaderProps> = ({ svg, label }) => (
-  <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-    <Icon svg={svg} />
-    {label}
-  </div>
-)
+const TAB_PARAM = "tab"
+const DEFAULT_TAB = "zaken"
 
 const gridSpan: GridColumnNumbers = { narrow: 4, medium: 8, wide: 6 }
 
+const DetailsTab: React.FC<{ hoa: Hoa }> = ({ hoa }) => (
+  <>
+    <Grid.Cell span={gridSpan}>
+      <Column gap="large">
+        <HoaDescription hoa={hoa} />
+        <Paragraph size="small">
+          Zie je onjuiste VvE-gegevens?{" "}
+          <Link
+            href="https://www.amsterdam.nl/stelselpedia/terugmelden/"
+            target="_blank"
+            rel="external noopener noreferrer"
+          >
+            Meld het hier
+          </Link>
+        </Paragraph>
+      </Column>
+    </Grid.Cell>
+    {hoa.zip_code && (
+      <Grid.Cell span={gridSpan}>
+        <MapView zipCode={hoa.zip_code} />
+      </Grid.Cell>
+    )}
+  </>
+)
+
+/** In place of the content of a tab while the HOA loads. */
+const LoadingTab: React.FC = () => (
+  <Grid.Cell span="all">
+    <p className="ams-visually-hidden" role="status">
+      De VvE wordt geladen.
+    </p>
+    <Skeleton>
+      <Column>
+        <Skeleton.Heading />
+        <Skeleton.Paragraph lines={4} />
+      </Column>
+    </Skeleton>
+  </Grid.Cell>
+)
+
+/**
+ * A HOA: its pages as tabs right below the title (like an address in
+ * zaken-frontend), with the content of the tab below them.
+ */
 export const AddressPage: React.FC = () => {
   const { bagId, hoaId } = useParams<{ bagId: string; hoaId: string }>()
   const hoaIdNumber = hoaId ? Number(hoaId) : undefined
@@ -57,134 +91,113 @@ export const AddressPage: React.FC = () => {
   const hoa = bagId ? dataByBagId : dataByHoaId
   const [dataSubsidy, { isBusy: isLoadingSubsidy }] =
     useHomeownerAssociationSubsidy(hoa?.id)
-  const [activeTab, setActiveTab] = useURLState("tab", "zaken")
+  const [searchParams] = useSearchParams()
 
   const hasId = bagId || hoaId
   const loading = isBusy || isLoading
+  const tabParam = searchParams.get(TAB_PARAM)
 
-  const tabs = useMemo(() => {
-    if (!hoa?.id) return []
+  if (!hasId) return <PageHeading label="VvE-details" />
 
-    const baseTabs: Array<{
-      id: string
-      icon: IconProps["svg"]
-      label: React.ReactNode
-      panel: React.ReactNode
-    }> = [
-      {
-        id: "zaken",
-        icon: FolderIcon,
-        label: "Zaken",
-        panel: <HoaCases hoaId={hoa.id} />
-      },
-      {
-        id: "contactpersonen",
-        icon: PersonIcon,
-        label: "Contactpersonen",
-        panel: <HoaContacts hoaId={hoa.id} />
-      },
-      {
-        id: "eigenaren",
-        icon: CertificateIcon,
-        label: "Eigenaren",
-        panel: <HoaOwners hoa={hoa} />
-      },
-      {
-        id: "communicatie",
-        icon: MegaphoneIcon,
-        label: "Communicatie",
-        panel: <Communication hoaId={hoa.id} />
-      },
-      {
-        id: "aantekeningen",
-        icon: PencilIcon,
-        label: "Aantekeningen",
-        panel: <Annotation hoaId={hoa.id} />
-      }
-    ]
+  if (!loading && !hoa?.id) {
+    return (
+      <>
+        <PageHeading label="VvE-details" />
+        <Grid.Cell span="all">
+          <Paragraph>
+            Er zijn geen VvE-gegevens gevonden voor dit adres.
+          </Paragraph>
+        </Grid.Cell>
+      </>
+    )
+  }
 
-    if (
-      isLoadingSubsidy ||
-      (Array.isArray(dataSubsidy) && dataSubsidy.length > 0)
-    ) {
-      baseTabs.push({
-        id: "subsidies",
-        icon: EuroCoinsIcon,
-        label: (
-          <>
-            Subsidies
-            {isLoadingSubsidy ? (
-              <Spinner size={16} color="#003677" />
-            ) : (
-              ` (${dataSubsidy?.length})`
-            )}
-          </>
-        ),
-        panel: <Subsidy data={dataSubsidy} />
-      })
-    }
+  const inCell = (content: React.ReactNode) => (
+    <Grid.Cell span="all">{content}</Grid.Cell>
+  )
 
-    return baseTabs
-  }, [hoa, dataSubsidy, isLoadingSubsidy])
+  // While the HOA loads, the tabs are there already, with skeletons in place
+  // of their content (as in zaken-frontend).
+  const content = (render: (hoa: Hoa) => React.ReactNode) =>
+    hoa?.id ? render(hoa) : <LoadingTab />
+
+  const subsidyCount = dataSubsidy?.length ?? 0
+  const showSubsidies = loading
+    ? tabParam === "subsidies"
+    : isLoadingSubsidy || subsidyCount > 0
+
+  const tabs: Tab[] = [
+    {
+      id: "zaken",
+      label: "Zaken",
+      content: content((hoa) => inCell(<HoaCases hoaId={hoa.id} />))
+    },
+    {
+      id: "details",
+      label: "VvE-details",
+      content: content((hoa) => <DetailsTab hoa={hoa} />)
+    },
+    {
+      id: "contactpersonen",
+      label: "Contactpersonen",
+      content: content((hoa) => inCell(<HoaContacts hoaId={hoa.id} />))
+    },
+    {
+      id: "eigenaren",
+      label: "Eigenaren",
+      content: content((hoa) => inCell(<HoaOwners hoa={hoa} />))
+    },
+    {
+      id: "communicatie",
+      label: "Communicatie",
+      content: content((hoa) => inCell(<Communication hoaId={hoa.id} />))
+    },
+    {
+      id: "aantekeningen",
+      label: "Aantekeningen",
+      content: content((hoa) => inCell(<Annotation hoaId={hoa.id} />))
+    },
+    // Only when there are subsidies; the number comes when they are loaded.
+    ...(showSubsidies
+      ? [
+          {
+            id: "subsidies",
+            label:
+              loading || isLoadingSubsidy
+                ? "Subsidies"
+                : `Subsidies (${subsidyCount})`,
+            content: content(() => inCell(<Subsidy data={dataSubsidy} />))
+          }
+        ]
+      : [])
+  ]
+
+  const activeTab =
+    tabs.find(({ id }) => id === tabParam) ??
+    tabs.find(({ id }) => id === DEFAULT_TAB)!
 
   return (
-    <PageGrid>
-      <PageHeading label="VvE-details" icon={HouseIcon} />
-      {loading ? (
-        <PageSpinner />
-      ) : hasId ? (
-        <>
-          <Grid style={{ paddingLeft: 0 }} paddingBottom="large">
-            {hoa?.id ? (
-              <Grid.Cell span={gridSpan}>
-                <HoaDescription hoa={hoa} />
-                <Paragraph size="small" style={{ marginTop: "1.5rem" }}>
-                  <span style={{ marginRight: "0.25rem" }}>
-                    Zie je onjuiste VvE-gegevens?
-                  </span>
-                  <Link
-                    href="https://www.amsterdam.nl/stelselpedia/terugmelden/"
-                    target="_blank"
-                    rel="external noopener noreferrer"
-                  >
-                    Meld het hier
-                  </Link>
-                </Paragraph>
-              </Grid.Cell>
-            ) : (
-              <Grid.Cell span={gridSpan}>
-                <p>Er zijn geen VvE-gegevens gevonden voor dit adres.</p>
-              </Grid.Cell>
-            )}
-            {hoa?.zip_code && (
-              <Grid.Cell span={gridSpan}>
-                <MapView zipCode={hoa?.zip_code ?? undefined} />
-              </Grid.Cell>
-            )}
-          </Grid>
-          {hoa?.id && (
-            <Tabs
-              activeTab={activeTab}
-              onTabChange={setActiveTab}
-              style={{ marginTop: "2rem" }}
-            >
-              <Tabs.List>
-                {tabs.map((tab) => (
-                  <Tabs.Button key={tab.id} aria-controls={tab.id}>
-                    <TabHeader svg={tab.icon} label={tab.label} />
-                  </Tabs.Button>
-                ))}
-              </Tabs.List>
-              {tabs.map((tab) => (
-                <Tabs.Panel key={tab.id} id={tab.id}>
-                  {tab.panel}
-                </Tabs.Panel>
-              ))}
-            </Tabs>
-          )}
-        </>
-      ) : null}
-    </PageGrid>
+    <>
+      {/* The name of the HOA; the breadcrumbs still say "VvE-details". */}
+      <PageHeading label={hoa?.name ?? "VvE-details"} loading={loading} />
+      <Grid.Cell span="all" appearance="flush">
+        <TabNavigation accessibleName="Pagina's van deze VvE">
+          <TabNavigation.List>
+            {tabs.map(({ id, label }) => (
+              <TabNavigation.Link
+                key={id}
+                linkComponent={HoaTabLink}
+                href={`?${TAB_PARAM}=${id}`}
+                aria-current={id === activeTab.id ? "page" : undefined}
+              >
+                {label}
+              </TabNavigation.Link>
+            ))}
+          </TabNavigation.List>
+        </TabNavigation>
+      </Grid.Cell>
+      <Grid.Subgrid span="all">{activeTab.content}</Grid.Subgrid>
+    </>
   )
 }
 
