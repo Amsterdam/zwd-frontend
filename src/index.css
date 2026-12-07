@@ -1,8 +1,22 @@
-:root {
-  font-family: "Amsterdam Sans", Arial, sans-serif;
-  /* padding: 0px 16px; */
+/* Amsterdam Design System: the .ams-* classes, the tokens on :root and the font. */
+@import "@amsterdam/design-system-assets/font/index.css";
+@import "@amsterdam/design-system-css/dist/index.css";
+@import "@amsterdam/design-system-tokens/dist/index.css";
+@import "@amsterdam/design-system-tokens/dist/compact.css";
+@import "./app/styles/design-system-overrides.css";
+
+/* The page itself: no margin around it, and the font and line height for the
+   few texts outside the components of the design system. */
+html {
+  line-height: 1.15;
 }
 
+body {
+  margin: 0;
+  font-family: var(--ams-typography-font-family);
+}
+
+/* Temporary utility classes: they go when the filters are rebuilt (step 6). */
 .align-bottom {
   display: flex;
   align-items: flex-end;
