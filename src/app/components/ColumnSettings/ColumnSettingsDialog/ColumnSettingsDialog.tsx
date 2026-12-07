@@ -41,9 +41,7 @@ export const ColumnSettingsDialog = ({
     contextName === "cases" ? CASES_DEFAULT_COLUMNS : TASKS_DEFAULT_COLUMNS
 
   const allColumns =
-    contextName === "cases"
-      ? getCasesColumns()
-      : getTasksColumns({ dataIndex: "", order: "DESCEND" })
+    contextName === "cases" ? getCasesColumns() : getTasksColumns()
 
   const handleColumnToggle = (dataIndex: string, checked: boolean) => {
     const newColumnsVisible = checked

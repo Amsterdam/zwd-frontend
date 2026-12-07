@@ -1,10 +1,10 @@
-import { useContext, useEffect, useMemo, useState } from "react"
-import { Navigate, useLocation } from "react-router-dom"
+import { useContext, useMemo, useState } from "react"
 import { Column, Grid } from "@amsterdam/design-system-react"
 import { useCases } from "app/state/rest"
 import { Table, PageHeading, ActiveFilters } from "app/components"
 import { ContextValues } from "app/state/context/ValueProvider"
 import { useNavigateWithModifier } from "app/hooks"
+import { RestoreLastSearch } from "app/routing/RestoreLastSearch"
 import getColumns from "./columns"
 import CasesFilters from "./CasesFilters"
 import {
@@ -82,23 +82,13 @@ const Cases: React.FC = () => {
   )
 }
 
-export const CasesPage: React.FC = () => {
-  const { search } = useLocation()
-
-  // A link without filters (the menu, a breadcrumb) brings you back to the
-  // filters you had in this tab (as in zaken-frontend).
-  const lastSearch = search === "" ? getLastCasesSearch() : ""
-
-  // A URL you arrived on (a shared link) counts as your last filters too.
-  useEffect(() => {
-    if (search !== "") setLastCasesSearch(search.slice(1))
-  }, [search])
-
-  return lastSearch !== "" ? (
-    <Navigate to={{ search: lastSearch }} replace />
-  ) : (
+export const CasesPage: React.FC = () => (
+  <RestoreLastSearch
+    getLastSearch={getLastCasesSearch}
+    setLastSearch={setLastCasesSearch}
+  >
     <Cases />
-  )
-}
+  </RestoreLastSearch>
+)
 
 export default CasesPage

@@ -1,14 +1,17 @@
-import React, { useContext, useEffect } from "react"
+import React, { useEffect } from "react"
 import { Field, Label, Select } from "@amsterdam/design-system-react"
-import { ContextValues } from "app/state/context/ValueProvider"
 import { useTaskNames } from "app/state/rest"
+import styles from "../filters.module.css"
 
 type Props = {
   onChangeFilter: (value: string) => void
+  value: string
 }
 
-export const TaskNameFilter: React.FC<Props> = ({ onChangeFilter }) => {
-  const { taskName } = useContext(ContextValues)["tasks"]
+export const TaskNameFilter: React.FC<Props> = ({
+  onChangeFilter,
+  value: taskName
+}) => {
   const [taskNames] = useTaskNames()
 
   // If the currently selected taskName is no longer available in options after updating a task
@@ -24,9 +27,14 @@ export const TaskNameFilter: React.FC<Props> = ({ onChangeFilter }) => {
   }
 
   return (
-    <Field style={{ maxWidth: "30ch" }}>
+    <Field className={styles.field} style={{ maxWidth: "30ch" }}>
       <Label htmlFor="taskName">Open taak</Label>
-      <Select id="taskName" onChange={onChange} value={taskName}>
+      <Select
+        id="taskName"
+        className={styles.select}
+        onChange={onChange}
+        value={taskName}
+      >
         <Select.Option key="" value="">
           Alle taken
         </Select.Option>

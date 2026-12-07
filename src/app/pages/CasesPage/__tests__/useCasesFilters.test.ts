@@ -5,7 +5,7 @@ import {
   parseCasesFilters,
   serializeCasesFilters
 } from "../useCasesFilters"
-import { sortingOptions } from "../CasesSorting"
+import { sortingOptions } from "../sortingOptions"
 
 describe("the filters of the cases overview in the URL", () => {
   it("has an empty URL for the defaults", () => {

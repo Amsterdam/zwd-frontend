@@ -14,10 +14,11 @@ import {
   NeighborhoodFilter,
   BooleanStatusFilter,
   AdvisorFilter,
-  CaseCloseReasonFilter
+  CaseCloseReasonFilter,
+  SortingFilter
 } from "app/components"
 import styles from "app/components/Filters/filters.module.css"
-import CasesSorting from "./CasesSorting"
+import sortingOptions from "./sortingOptions"
 import {
   type CasesFilters as Filters,
   defaultCasesFilters as defaults,
@@ -49,9 +50,7 @@ export const CasesFilters = () => {
 
   // Open when one of them is in use, e.g. after following a link.
   const [showAllFilters, setShowAllFilters] = useState(() =>
-    moreFilters.some(
-      (key) => JSON.stringify(filters[key]) !== JSON.stringify(defaults[key])
-    )
+    hasActiveCasesFilters(filters, moreFilters)
   )
 
   // Each change of a filter goes back to page 1.
@@ -162,7 +161,11 @@ export const CasesFilters = () => {
         </>
       )}
       {/* The settings of the view come after the filters. */}
-      <CasesSorting sorting={filters.sorting} onChange={onChangeSorting} />
+      <SortingFilter
+        options={sortingOptions}
+        sorting={filters.sorting}
+        onChange={onChangeSorting}
+      />
       <PageSizeFilter
         value={filters.pagination.pageSize}
         onChangePageSize={onChangePageSize}
