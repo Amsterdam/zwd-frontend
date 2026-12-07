@@ -43,17 +43,3 @@ export const useBagPdok = (searchString?: string, options?: Options) => {
     handleError
   })
 }
-
-// The pdok /free endpoint is used to get the address details by bagId
-export const useBagPdokByBagId = (searchString?: string, options?: Options) => {
-  const handleError = useErrorHandler()
-  const query = constructQuery(searchString)
-
-  return useApiRequest<BAGPdokResponse>({
-    url: `${PDOK_URL}/free${query}`,
-    lazy: searchString === undefined,
-    ...options,
-    groupName: "bagPdok",
-    handleError
-  })
-}

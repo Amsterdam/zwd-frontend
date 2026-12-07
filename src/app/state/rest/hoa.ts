@@ -142,7 +142,7 @@ export const useHomeownerAssociationContacts = (
   })
 }
 
-export type CreateOrUpdateHoaContactsPayload = {
+type CreateOrUpdateHoaContactsPayload = {
   contacts: Array<
     Pick<
       components["schemas"]["Contact"],

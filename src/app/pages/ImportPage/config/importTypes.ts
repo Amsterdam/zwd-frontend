@@ -10,14 +10,14 @@ import {
 
 export type ImportType = "letters" | "course-participants"
 
-export type LetterFormData = {
+type LetterFormData = {
   file: FileList
   date: string
   author_name: string
   description: string
 }
 
-export type CourseParticipantFormData = {
+type CourseParticipantFormData = {
   file: FileList
 }
 
@@ -48,7 +48,7 @@ export type ImportTypeConfig<T extends FieldValues = FieldValues> = {
   buildFormData: (data: T) => FormData
 }
 
-export type ImportTypeRegistry = {
+type ImportTypeRegistry = {
   [K in ImportType]: ImportTypeConfig
 }
 

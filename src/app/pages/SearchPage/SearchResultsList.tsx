@@ -4,7 +4,7 @@ import { useLinkState } from "app/routing/linkState"
 
 export const MIN_SEARCH_LENGTH = 3
 
-export type SearchResult = { key: string; label: string; to: string }
+type SearchResult = { key: string; label: string; to: string }
 
 type Props = {
   searchString: string

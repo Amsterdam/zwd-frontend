@@ -57,7 +57,7 @@ const mapData = (
 
 export default mapData
 
-export type DefaultDummyValues = Omit<CaseCreateFormTypes, "id">
+type DefaultDummyValues = Omit<CaseCreateFormTypes, "id">
 
 // The values of ?dummydata=true: an energy advice with two contacts.
 export const defaultDummyValues: DefaultDummyValues = {

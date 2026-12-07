@@ -62,17 +62,6 @@ export const useTasks = (
   })
 }
 
-export const useTask = (id: CustomCaseUserTask["id"], options?: Options) => {
-  const handleError = useErrorHandler()
-  return useApiRequest<CustomCaseUserTask>({
-    ...options,
-    url: `${makeApiUrl("tasks", id)}`,
-    groupName: "tasks",
-    handleError,
-    isProtected: true
-  })
-}
-
 export const useTaskNames = (options?: Options) => {
   const handleError = useErrorHandler()
   return useApiRequest<string[]>({

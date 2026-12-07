@@ -4,7 +4,7 @@ import { matchRoutes, type RouteObject } from "react-router-dom"
  * What a route says about itself: its title is its name in the breadcrumbs;
  * the routes above it are the path to it (from zaken-frontend).
  */
-export type RouteHandle = {
+type RouteHandle = {
   title: string
 }
 

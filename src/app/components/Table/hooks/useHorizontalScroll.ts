@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useState } from "react"
 
-export type HorizontalScroll = {
+type HorizontalScroll = {
   /** Scrolled to the right: there are columns on the left. */
   hasMoreStart: boolean
   /** There are columns on the right. */

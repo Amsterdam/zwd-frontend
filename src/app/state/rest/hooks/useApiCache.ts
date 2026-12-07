@@ -2,7 +2,7 @@
 import { useCallback, useReducer } from "react"
 import { produce } from "immer"
 
-export type ApiCacheItem = {
+type ApiCacheItem = {
   valid: boolean
   value: any
   errors: any[]
