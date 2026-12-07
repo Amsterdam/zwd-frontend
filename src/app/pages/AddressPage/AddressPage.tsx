@@ -8,7 +8,7 @@ import {
   Skeleton,
   TabNavigation
 } from "@amsterdam/design-system-react"
-import { PageHeading } from "app/components"
+import { PageHeading, SectionHeading } from "app/components"
 import MapView from "app/components/MapView/MapView"
 import {
   useHomeownerAssociation,
@@ -23,7 +23,6 @@ import Annotation from "./Annotation/Annotation"
 import Communication from "./Communication"
 import Subsidy from "./Subsidy/Subsidy"
 import HoaTabLink from "./HoaTabLink"
-import TabSectionHeading from "./TabSectionHeading"
 import styles from "./AddressPage.module.css"
 
 type Hoa = components["schemas"]["HomeownerAssociation"]
@@ -43,7 +42,7 @@ const gridSpan: GridColumnNumbers = { narrow: 4, medium: 8, wide: 6 }
 const DetailsTab: React.FC<{ hoa: Hoa }> = ({ hoa }) => (
   <>
     <Grid.Cell span={gridSpan}>
-      <TabSectionHeading title="VvE-details" />
+      <SectionHeading title="VvE-details" />
       <Column gap="large">
         <HoaDescription hoa={hoa} />
         <Paragraph size="small">

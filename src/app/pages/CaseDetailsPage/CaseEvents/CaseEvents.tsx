@@ -1,27 +1,24 @@
+import { Skeleton } from "@amsterdam/design-system-react"
 import { useCaseEvents } from "app/state/rest"
-import { Heading } from "@amsterdam/design-system-react"
-import { SmallSkeleton, Timeline } from "app/components"
+import { Timeline } from "app/components"
 
 type Props = {
   caseId: components["schemas"]["Case"]["id"]
 }
 
+/** The history of a case, the newest first. */
 export const CaseEvents: React.FC<Props> = ({ caseId }) => {
   const [data, { isBusy }] = useCaseEvents(caseId)
 
-  const events = data ? [...data]?.reverse() : []
-
   if (isBusy) {
-    return <SmallSkeleton height={4} />
+    return (
+      <Skeleton>
+        <Skeleton.Paragraph lines={4} />
+      </Skeleton>
+    )
   }
 
-  return (
-    <div style={{ marginBottom: "32px" }}>
-      {/* TODO step 4 (Zaakdetails): a Card with this title. */}
-      <Heading level={3}>Zaakhistorie</Heading>
-      <Timeline events={events} style={{ marginTop: "32px" }} />
-    </div>
-  )
+  return <Timeline events={data ? [...data].reverse() : []} />
 }
 
 export default CaseEvents

@@ -1,4 +1,5 @@
-import { ColumnType, PrimaryTag, Table } from "app/components"
+import { Badge, Row } from "@amsterdam/design-system-react"
+import { ColumnType, Table, SectionHeading } from "app/components"
 import { CopyEmailButton } from "app/components/CopyEmailButton/CopyEmailButton"
 import { useMemo } from "react"
 import { useHomeownerAssociationContacts } from "app/state/rest"
@@ -6,7 +7,6 @@ import { formatDate } from "app/utils"
 import DeleteHoaContact from "./DeleteHoaContact/DeleteHoaContact"
 import EditHoaContact from "./EditHoaContact/EditHoaContact"
 import AddHoaContact from "./AddHoaContact/AddHoaContact"
-import TabSectionHeading from "./TabSectionHeading"
 
 type Props = {
   hoaId: components["schemas"]["HomeownerAssociation"]["id"]
@@ -32,10 +32,10 @@ export const HoaContacts: React.FC<Props> = ({ hoaId }) => {
       dataIndex: "fullname",
       render: (name, record: Contact) =>
         record.is_primary ? (
-          <>
-            <span style={{ marginRight: "0.35em" }}>{name}</span>
-            <PrimaryTag />
-          </>
+          <Row gap="x-small" alignVertical="center" wrap>
+            {name}
+            <Badge label="Primair" color="azure" />
+          </Row>
         ) : (
           name
         )
@@ -80,7 +80,7 @@ export const HoaContacts: React.FC<Props> = ({ hoaId }) => {
 
   return (
     <>
-      <TabSectionHeading
+      <SectionHeading
         title={`Contactpersonen${contacts ? ` (${contacts.length})` : ""}`}
         action={<AddHoaContact hoaId={hoaId} />}
       />

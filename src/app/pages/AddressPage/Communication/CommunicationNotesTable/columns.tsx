@@ -1,5 +1,4 @@
-import { ColumnType } from "app/components"
-import { DateTime } from "app/components"
+import { ColumnType, DateTime } from "app/components"
 import DeleteCommunicationNote from "../actions/DeleteCommunicationNote"
 import UpdateCommunicationNote from "../actions/UpdateCommunicationNote"
 import { formatTextWithLineBreaks } from "app/utils/text.tsx"

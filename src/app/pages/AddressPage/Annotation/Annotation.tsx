@@ -1,8 +1,12 @@
 import { useMemo, useState } from "react"
 import { Button, Paragraph } from "@amsterdam/design-system-react"
 import { useHomeownerAssociation } from "app/state/rest"
-import TabSectionHeading from "../TabSectionHeading"
-import { TextAreaField, FormActionButtons, Form } from "app/components"
+import {
+  SectionHeading,
+  TextAreaField,
+  FormActionButtons,
+  Form
+} from "app/components"
 import { PencilIcon, PlusIcon } from "@amsterdam/design-system-react-icons"
 import { formatTextWithLineBreaks } from "app/utils/text.tsx"
 import { useToast } from "app/components/toasts/useToast"
@@ -56,7 +60,7 @@ export const Annotation: React.FC<{ hoaId: number }> = ({ hoaId }) => {
 
   return (
     <>
-      <TabSectionHeading
+      <SectionHeading
         title="Aantekeningen"
         // While editing, the form has its own buttons.
         action={

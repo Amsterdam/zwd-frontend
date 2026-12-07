@@ -1,5 +1,5 @@
 import { useCommunicationNotes } from "app/state/rest"
-import TabSectionHeading from "../TabSectionHeading"
+import { SectionHeading } from "app/components"
 import { CreateCommunicationNote } from "./actions/CreateCommunicationNote"
 import { CommunicationNotesTable } from "./CommunicationNotesTable/CommunicationNotesTable"
 
@@ -13,7 +13,7 @@ const Communication: React.FC<CommunicationProps> = ({ hoaId }) => {
 
   return (
     <>
-      <TabSectionHeading
+      <SectionHeading
         title={`Contactmeldingen${Array.isArray(notes) ? ` (${notes.length})` : ""}`}
         action={<CreateCommunicationNote hoaId={hoaId} />}
       />

@@ -4,7 +4,7 @@ import { formatDate } from "app/utils"
 function createDataDetailsList(data?: components["schemas"]["Case"]) {
   const dataDetailsList = [
     {
-      term: "Naam",
+      term: "VvE",
       details: (
         <RouterLink to={`/vve/${data?.homeowner_association?.id}`}>
           {data?.homeowner_association?.name}

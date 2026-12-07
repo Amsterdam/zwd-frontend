@@ -1,8 +1,7 @@
-import { ColumnType, Table } from "app/components"
+import { ColumnType, Table, SectionHeading } from "app/components"
 import { Button } from "@amsterdam/design-system-react"
 import { useNavigate } from "react-router-dom"
 import { useLinkState } from "app/routing/linkState"
-import TabSectionHeading from "./TabSectionHeading"
 
 type HomeownerAssociationOwner = {
   homeowner_association: number
@@ -57,7 +56,7 @@ export const HoaOwners: React.FC<Props> = ({ hoa }) => {
     <>
       {/* The rows are groups (e.g. all private owners together), not single
       owners: so no number of owners, but how the apartments are divided. */}
-      <TabSectionHeading
+      <SectionHeading
         title="Verdeling van de woningen"
         action={
           <Button

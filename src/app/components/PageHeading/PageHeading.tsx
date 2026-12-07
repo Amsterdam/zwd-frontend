@@ -25,7 +25,7 @@ type Props = {
  */
 export const PageHeading: React.FC<Props> = ({ label, icon, loading }) => (
   <Grid.Cell span="all" appearance="transparent">
-    <Column gap="small">
+    <Column gap="x-small">
       <Breadcrumbs />
       <Row gap="small" alignVertical="center">
         {icon && <Icon svg={icon} size="heading-1" />}

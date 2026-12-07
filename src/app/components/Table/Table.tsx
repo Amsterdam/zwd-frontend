@@ -4,9 +4,8 @@ import TableHeader from "./components/TableHeader/TableHeader"
 import TablePagination from "./components/TablePagination/TablePagination"
 import devWarning from "app/utils/devWarning"
 import usePagination, { DEFAULT_PAGE_SIZE } from "./hooks/usePagination"
-import useSorter from "./hooks/useSorter"
 import useHorizontalScroll from "./hooks/useHorizontalScroll"
-import { TableType, SortingType, DESCEND } from "./types"
+import { TableType } from "./types"
 import { getValueByPath } from "app/utils/getValueByPath"
 import styles from "./Table.module.css"
 
@@ -25,46 +24,16 @@ export const Table = <R extends object = object>(props: TableType<R>) => {
 
   const isEmpty = (data?.length ?? 0) === 0
 
-  // ============================ Sorter =============================
-  const onSortingTrigger = (sortingObj: SortingType) => {
-    onChange?.(getPaginationData(), {
-      dataIndex:
-        sortingObj?.index !== undefined
-          ? columns?.[sortingObj?.index].dataIndex
-          : undefined,
-      order: sortingObj?.order
-    })
-  }
-
-  const [mergedSorting, sorter, onChangeSorting, getSortingObj] = useSorter(
-    columns,
-    onSortingTrigger
-  )
-
-  const sortedDataAscend = useMemo<R[]>(() => {
-    if (sorter !== undefined && typeof sorter === "function") {
-      return [...data].sort(sorter)
-    }
-    return data
-  }, [data, sorter])
-
-  const sortedData = useMemo<R[]>(() => {
-    if (sortedDataAscend !== undefined && mergedSorting?.order === DESCEND) {
-      return [...sortedDataAscend].reverse()
-    }
-    return sortedDataAscend
-  }, [sortedDataAscend, mergedSorting?.order])
+  // The order is the order of `data`: a page sorts it itself.
+  const sortedData = data
 
   // ========================== Pagination ==========================
   const onPaginationTrigger = (page: number) => {
-    onChange?.(
-      {
-        page,
-        pageSize: mergedPagination.pageSize,
-        collectionSize: mergedPagination.collectionSize
-      },
-      getSortingObj()
-    )
+    onChange?.({
+      page,
+      pageSize: mergedPagination.pageSize,
+      collectionSize: mergedPagination.collectionSize
+    })
   }
 
   // Set warning if pagination prop page is given but not higher than 0.
@@ -82,12 +51,6 @@ export const Table = <R extends object = object>(props: TableType<R>) => {
     pagination,
     onPaginationTrigger
   )
-
-  const getPaginationData = () => ({
-    page: mergedPagination.page,
-    pageSize: mergedPagination.pageSize,
-    collectionSize: mergedPagination.collectionSize
-  })
 
   // Get paged data...
   const pageData = useMemo<R[]>(() => {
@@ -135,13 +98,7 @@ export const Table = <R extends object = object>(props: TableType<R>) => {
         data-more-end={hasMoreEnd || undefined}
       >
         <ADSTable className={styles.table}>
-          {(showHeadWhenEmpty || !isEmpty) && (
-            <TableHeader
-              columns={columns}
-              onChangeSorting={onChangeSorting}
-              sorting={mergedSorting}
-            />
-          )}
+          {(showHeadWhenEmpty || !isEmpty) && <TableHeader columns={columns} />}
           <ADSTable.Body>
             {!loading &&
               pageData?.map((rowData, index) => (

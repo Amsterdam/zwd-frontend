@@ -1,5 +1,5 @@
 import { DataList, Grid, Paragraph } from "@amsterdam/design-system-react"
-import TabSectionHeading from "../TabSectionHeading"
+import { SectionHeading } from "app/components"
 
 type Props = {
   data?: components["schemas"]["SubsidyItem"][]
@@ -80,9 +80,7 @@ const Subsidy: React.FC<Props> = ({ data }) => {
 
         return (
           <Grid.Cell key={item.id} span={{ narrow: 4, medium: 8, wide: 6 }}>
-            <TabSectionHeading
-              title={`Subsidieaanvraag ${item.dossiernummer}`}
-            />
+            <SectionHeading title={`Subsidieaanvraag ${item.dossiernummer}`} />
             <DataList>
               {items.map(({ label, value }) => (
                 <DataList.Item key={label}>

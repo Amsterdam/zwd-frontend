@@ -1,36 +1,38 @@
+import { Column, Paragraph } from "@amsterdam/design-system-react"
 import { useWorkflows } from "app/state/rest"
-import { Table, SmallSkeleton } from "app/components"
+import { Table } from "app/components"
 import getColumns from "./columns"
 
 type Props = {
   caseId: components["schemas"]["Case"]["id"]
 }
 
+/** The open tasks of a case: a table for each workflow. */
 export const Workflows: React.FC<Props> = ({ caseId }) => {
   const [data, { isBusy }] = useWorkflows(caseId)
-  const workflows = data ?? ([] as components["schemas"]["CaseWorkflow"][])
   const columns = getColumns(caseId)
 
   if (isBusy) {
-    return <SmallSkeleton height={4} />
+    return <Table columns={columns} loading numLoadingRows={3} />
   }
+
+  const workflows = data ?? []
+  if (workflows.length === 0) {
+    return <Paragraph>Er zijn geen open taken.</Paragraph>
+  }
+
   return (
-    <div style={{ marginTop: 16, marginBottom: 32 }}>
-      {workflows?.length > 0 ? (
-        workflows.map(({ id, tasks = [] }) => (
-          <div key={`${id}`} style={{ marginBottom: 10 }}>
-            <Table
-              columns={columns}
-              data={tasks as CustomCaseUserTask[]}
-              pagination={false}
-              emptyPlaceholder="Geen taken beschikbaar."
-            />
-          </div>
-        ))
-      ) : (
-        <></>
-      )}
-    </div>
+    <Column gap="large">
+      {workflows.map(({ id, tasks = [] }) => (
+        <Table
+          key={id}
+          columns={columns}
+          data={tasks as CustomCaseUserTask[]}
+          pagination={false}
+          emptyPlaceholder="Geen taken beschikbaar."
+        />
+      ))}
+    </Column>
   )
 }
 

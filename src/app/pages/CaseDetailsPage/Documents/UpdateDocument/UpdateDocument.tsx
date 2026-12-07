@@ -3,6 +3,7 @@ import { PencilIcon } from "@amsterdam/design-system-react-icons"
 import { Form, FormActionButtons, TextInputField } from "app/components/forms"
 import { useCaseDocumentUpdate } from "app/state/rest"
 import { useDialog } from "app/hooks"
+import { useToast } from "app/components/toasts/useToast"
 
 type Props = {
   record: components["schemas"]["CaseDocument"]
@@ -14,11 +15,17 @@ type CaseDocumentData = {
 
 export const UpdateDocument: React.FC<Props> = ({ record }) => {
   const dialogId = `ams-dialog-form-document-update-${record.id}`
-  const { openDialog } = useDialog(dialogId)
+  const { openDialog, closeDialog } = useDialog(dialogId)
+  const { showToast } = useToast()
   const [, { execPatch }] = useCaseDocumentUpdate(record.case, record.id)
 
   const onSubmit = (data: CaseDocumentData) => {
-    void execPatch(data)
+    void execPatch(data).then((response) => {
+      // On an error the response is empty: the dialog stays open.
+      if (!response) return
+      closeDialog()
+      showToast({ severity: "success", title: "Documentnaam opgeslagen" })
+    })
   }
 
   return (

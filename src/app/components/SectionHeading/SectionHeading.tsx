@@ -8,11 +8,11 @@ type Props = {
 }
 
 /**
- * The heading of a part of a tab, with its action beside it (like the title
+ * The heading of a block or part of a page (h2), with its action beside it (like the title
  * and actions of a card in zaken-frontend). On a narrow screen the action
  * goes below the heading.
  */
-export const TabSectionHeading: React.FC<Props> = ({ title, action }) => (
+export const SectionHeading: React.FC<Props> = ({ title, action }) => (
   <Row
     align="between"
     alignVertical="center"
@@ -25,4 +25,4 @@ export const TabSectionHeading: React.FC<Props> = ({ title, action }) => (
   </Row>
 )
 
-export default TabSectionHeading
+export default SectionHeading

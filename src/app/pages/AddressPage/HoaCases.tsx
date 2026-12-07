@@ -2,12 +2,11 @@ import { useMemo } from "react"
 import { Button, Column } from "@amsterdam/design-system-react"
 import { PlusIcon } from "@amsterdam/design-system-react-icons"
 import { useNavigate } from "react-router-dom"
-import { ColumnType, LinkButton, Table } from "app/components"
+import { ColumnType, LinkButton, Table, SectionHeading } from "app/components"
 import { useHomeownerAssociationCases } from "app/state/rest"
 import { useNavigateWithModifier } from "app/hooks"
 import { useLinkState } from "app/routing/linkState"
 import { formatDate } from "app/utils"
-import TabSectionHeading from "./TabSectionHeading"
 
 type Case = components["schemas"]["Case"]
 
@@ -79,7 +78,7 @@ export const HoaCases: React.FC<Props> = ({ hoaId }) => {
   return (
     <Column gap="x-large">
       <section>
-        <TabSectionHeading
+        <SectionHeading
           title={`Open zaken${openCases.length > 0 ? ` (${openCases.length})` : ""}`}
           action={
             <Button
@@ -104,7 +103,7 @@ export const HoaCases: React.FC<Props> = ({ hoaId }) => {
 
       {closedCases.length > 0 && (
         <section>
-          <TabSectionHeading title={`Gesloten zaken (${closedCases.length})`} />
+          <SectionHeading title={`Gesloten zaken (${closedCases.length})`} />
           <Table
             data={closedCases}
             columns={closedColumns}
