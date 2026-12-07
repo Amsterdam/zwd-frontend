@@ -12,6 +12,7 @@ import {
 } from "app/components"
 import { useHomeownerAssociationCases } from "app/state/rest"
 import { useNavigateWithModifier } from "app/hooks"
+import { useLinkState } from "app/routing/linkState"
 import { formatDate } from "app/utils"
 
 type Case = components["schemas"]["Case"]
@@ -70,6 +71,7 @@ const closedColumns = columns.filter((column) => column.dataIndex !== "updated")
 export const HoaCases: React.FC<Props> = ({ hoaId }) => {
   const [cases, { isBusy }] = useHomeownerAssociationCases(hoaId)
   const navigate = useNavigate()
+  const linkState = useLinkState()
   const navigateWithModifier = useNavigateWithModifier()
 
   const { openCases, closedCases } = useMemo(() => {
@@ -88,7 +90,9 @@ export const HoaCases: React.FC<Props> = ({ hoaId }) => {
     <>
       <Row align="end">
         <Button
-          onClick={() => void navigate(`/vve/${hoaId}/zaken/nieuw`)}
+          onClick={() =>
+            void navigate(`/vve/${hoaId}/zaken/nieuw`, { state: linkState })
+          }
           variant="primary"
           icon={PlusIcon}
           iconBefore

@@ -83,8 +83,6 @@ export const ApartmentsPage: React.FC = () => {
       <PageHeading
         label={`Woningen ${hoa?.number_of_apartments ? `(${hoa?.number_of_apartments})` : ""} — ${hoa?.name}`}
         icon={HouseIcon}
-        backLinkUrl={`/vve/${hoaId}`}
-        backLinkLabel="Terug naar VvE"
       />
       <Table<components["schemas"]["Apartment"]>
         columns={columns}

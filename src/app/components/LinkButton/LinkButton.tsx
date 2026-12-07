@@ -1,5 +1,6 @@
 import { LinkList } from "@amsterdam/design-system-react"
 import { useHref, useLinkClickHandler } from "react-router-dom"
+import { useLinkState } from "app/routing/linkState"
 
 type Props = {
   label: string
@@ -9,7 +10,8 @@ type Props = {
 
 export const LinkButton: React.FC<Props> = ({ label, to = "", onClick }) => {
   const href = useHref(to)
-  const routerClickHandler = useLinkClickHandler(to)
+  // The current page goes along, for the next page's breadcrumbs.
+  const routerClickHandler = useLinkClickHandler(to, { state: useLinkState() })
 
   const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault()

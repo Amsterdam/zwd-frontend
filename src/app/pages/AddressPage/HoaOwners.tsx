@@ -6,6 +6,7 @@ import {
 } from "app/components"
 import { Button, Row } from "@amsterdam/design-system-react"
 import { useNavigate } from "react-router-dom"
+import { useLinkState } from "app/routing/linkState"
 
 type HomeownerAssociationOwner = {
   homeowner_association: number
@@ -56,6 +57,7 @@ export const HoaOwners: React.FC<Props> = ({ hoa }) => {
   const owners = (hoa.owners as unknown as HomeownerAssociationOwner[]) ?? []
   const columns = getColumns(hoa.number_of_apartments)
   const navigate = useNavigate()
+  const linkState = useLinkState()
 
   return (
     <>
@@ -68,7 +70,7 @@ export const HoaOwners: React.FC<Props> = ({ hoa }) => {
         <Button
           onClick={() => {
             window.scrollTo(0, 0)
-            void navigate(`/vve/${hoa?.id}/woningen`)
+            void navigate(`/vve/${hoa?.id}/woningen`, { state: linkState })
           }}
           variant="secondary"
         >

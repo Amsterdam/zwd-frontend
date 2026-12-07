@@ -13,6 +13,7 @@ import {
   ImportPage
 } from "app/pages"
 import { HoasPage } from "app/pages/HoasPage/HoasPage"
+import { setRoutes, titled } from "./routeTitles"
 import {
   createBrowserRouter,
   Navigate,
@@ -31,6 +32,7 @@ export const routes: RouteObject[] = [
     path: "/",
     element: <DefaultLayout />,
     errorElement: <RouteErrorPage />,
+    ...titled("Home"),
     children: [
       {
         index: true,
@@ -38,47 +40,64 @@ export const routes: RouteObject[] = [
       },
       {
         path: "zoeken",
-        element: <SearchPage />
+        element: <SearchPage />,
+        ...titled("Zoeken")
       },
       {
         path: "adres/:bagId",
-        element: <AddressPage />
+        element: <AddressPage />,
+        ...titled("VvE-details")
       },
       {
         path: "bpmn",
-        element: <BpmnPage />
+        element: <BpmnPage />,
+        ...titled("BPMN")
       },
       {
         path: "taken",
-        element: <TasksPage />
-      },
-      {
-        path: "vve/:hoaId",
-        element: <AddressPage />
-      },
-      {
-        path: "vve/:hoaId/zaken/nieuw",
-        element: <CaseCreatePage />
-      },
-      {
-        path: "vve/:hoaId/woningen",
-        element: <ApartmentsPage />
-      },
-      {
-        path: "zaken",
-        element: <CasesPage />
-      },
-      {
-        path: "zaken/:caseId",
-        element: <CaseDetailsPage />
-      },
-      {
-        path: "import",
-        element: <ImportPage />
+        element: <TasksPage />,
+        ...titled("Takenoverzicht")
       },
       {
         path: "vve",
-        element: <HoasPage />
+        ...titled("VvE-overzicht"),
+        children: [
+          { index: true, element: <HoasPage /> },
+          {
+            path: ":hoaId",
+            ...titled("VvE-details"),
+            children: [
+              { index: true, element: <AddressPage /> },
+              {
+                path: "zaken/nieuw",
+                element: <CaseCreatePage />,
+                ...titled("Nieuwe zaak aanmaken")
+              },
+              {
+                path: "woningen",
+                element: <ApartmentsPage />,
+                ...titled("Woningen")
+              }
+            ]
+          }
+        ]
+      },
+      {
+        path: "zaken",
+        ...titled("Zakenoverzicht"),
+        children: [
+          { index: true, element: <CasesPage /> },
+          {
+            path: ":caseId",
+            element: <CaseDetailsPage />,
+            ...titled("Zaakdetails")
+          }
+        ]
+      },
+      {
+        path: "import",
+        element: <ImportPage />,
+        ...titled("Import")
       },
       {
         // Any other path: the 404 page, inside the layout.
@@ -88,6 +107,9 @@ export const routes: RouteObject[] = [
     ]
   }
 ]
+
+// The breadcrumbs need the routes, see routeTitles.ts.
+setRoutes(routes)
 
 const router = createBrowserRouter(routes)
 
