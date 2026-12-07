@@ -9,7 +9,6 @@
   },
   "scripts": {
     "start": "vite",
-    "ont": "vite --mode ontwikkel",
     "acc": "vite --mode acceptatie",
     "build": "tsc -b && vite build",
     "format:check": "prettier --check src",
@@ -23,8 +22,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@amsterdam/design-system-react": "^4.1.0",
-    "@amsterdam/design-system-react-icons": "^2.0.0",
+    "@amsterdam/design-system-assets": "^2.7.0",
+    "@amsterdam/design-system-css": "^4.5.0",
+    "@amsterdam/design-system-react": "^4.5.0",
+    "@amsterdam/design-system-react-icons": "^2.3.0",
+    "@amsterdam/design-system-tokens": "^4.4.0",
     "axios": "^1.15.0",
     "bpmn-js": "^18.14.0",
     "dayjs": "^1.11.13",
@@ -47,7 +49,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.2",
     "@types/file-saver": "^2.0.7",
     "@types/leaflet": "^1.9.20",
@@ -59,7 +61,7 @@
     "dotenv": "^18.0.1",
     "eslint": "^10.2.0",
     "globals": "^17.5.0",
-    "jsdom": "^30.0.1",
+    "jsdom": "^31.0.1",
     "prettier": "^3.8.1",
     "typescript": "^6.0.2",
     "typescript-eslint": "^8.58.1",
