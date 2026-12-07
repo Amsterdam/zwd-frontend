@@ -8,6 +8,8 @@ import {
 } from "@amsterdam/design-system-react-icons"
 import { Icon, type IconProps, Row, Tabs } from "@amsterdam/design-system-react"
 import { useCase } from "app/state/rest"
+import { isNotFoundError } from "app/state/rest/utils/isNotFoundError"
+import { NotFoundPage } from "app/pages/NotFoundPage/NotFoundPage"
 import { PageHeading, PageSpinner, DetailsList, PageGrid } from "app/components"
 import { useURLState } from "app/hooks"
 import Workflows from "./Workflows/Workflows"
@@ -30,9 +32,15 @@ const TabHeader: React.FC<{ svg: IconProps["svg"]; label: string }> = ({
 
 export const CaseDetailsPage: React.FC = () => {
   const { caseId } = useParams()
-  const [data, { isBusy }] = useCase(Number(caseId))
+  const id = Number(caseId)
+  const isValidId = Number.isInteger(id) && id > 0
+  const [data, { isBusy }, errors] = useCase(isValidId ? id : undefined)
   const [activeTab, setActiveTab] = useURLState("tab", "taken")
   const dataDetailsList = useMemo(() => createDataDetailsList(data), [data])
+
+  if (!isValidId || isNotFoundError(errors)) {
+    return <NotFoundPage />
+  }
 
   if (isBusy) {
     return <PageSpinner />

@@ -6,13 +6,19 @@ import {
   CaseDetailsPage,
   CasesPage,
   NotFoundPage,
+  RouteErrorPage,
   SearchPage,
   TasksPage,
   BpmnPage,
   ImportPage
 } from "app/pages"
 import { HoasPage } from "app/pages/HoasPage/HoasPage"
-import { createBrowserRouter, Navigate, useLocation } from "react-router-dom"
+import {
+  createBrowserRouter,
+  Navigate,
+  useLocation,
+  type RouteObject
+} from "react-router-dom"
 
 const RedirectToSearch = () => {
   const location = useLocation()
@@ -20,11 +26,11 @@ const RedirectToSearch = () => {
   return <Navigate to={`/zoeken${searchParams}`} replace />
 }
 
-const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
     path: "/",
     element: <DefaultLayout />,
-    errorElement: <NotFoundPage />,
+    errorElement: <RouteErrorPage />,
     children: [
       {
         index: true,
@@ -73,9 +79,16 @@ const router = createBrowserRouter([
       {
         path: "vve",
         element: <HoasPage />
+      },
+      {
+        // Any other path: the 404 page, inside the layout.
+        path: "*",
+        element: <NotFoundPage />
       }
     ]
   }
-])
+]
+
+const router = createBrowserRouter(routes)
 
 export default router

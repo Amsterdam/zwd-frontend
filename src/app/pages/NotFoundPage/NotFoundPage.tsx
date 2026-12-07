@@ -1,22 +1,15 @@
-import { useRouteError, isRouteErrorResponse } from "react-router-dom"
+import { FaceSadIcon } from "@amsterdam/design-system-react-icons"
+import { ErrorPage } from "app/components"
 
-export const NotFoundPage = () => {
-  const error = useRouteError() as Error
-  console.error(error)
-
-  if (!isRouteErrorResponse(error)) {
-    return null
-  }
-
-  return (
-    <div id="error-page">
-      <h1>Oops!</h1>
-      <p>Sorry, an unexpected error has occurred.</p>
-      <p>
-        <i>{error?.statusText || error.message}</i>
-      </p>
-    </div>
-  )
-}
+/** For a path that does not exist, or an item (case) that does not exist. */
+export const NotFoundPage: React.FC = () => (
+  <ErrorPage
+    icon={FaceSadIcon}
+    heading="404 – Oeps! We zijn de weg even kwijt."
+  >
+    De pagina die je zoekt bestaat niet of is verhuisd. Geen zorgen, we helpen
+    je graag weer op weg.
+  </ErrorPage>
+)
 
 export default NotFoundPage
