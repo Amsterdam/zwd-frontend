@@ -22,7 +22,7 @@ vi.mock("app/routing/router", () => ({ default: {} }))
 
 const loggingIn = () =>
   screen.queryByRole("status", {
-    name: "Even geduld, u wordt automatisch aangemeld"
+    name: "Even geduld, je wordt automatisch aangemeld"
   })
 const loginError = () =>
   screen.queryByRole("heading", { name: "Inloggen mislukt" })

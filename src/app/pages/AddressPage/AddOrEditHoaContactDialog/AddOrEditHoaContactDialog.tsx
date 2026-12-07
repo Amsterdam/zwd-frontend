@@ -137,6 +137,8 @@ export const AddOrEditHoaContactDialog: React.FC<Props> = ({
           id={`${dialogId}_fullname`}
           label="Naam"
           validation={validationRequired}
+          // As wide as what goes in, as the other fields.
+          size={40}
         />
         <TextInputField
           name="email"
@@ -144,6 +146,7 @@ export const AddOrEditHoaContactDialog: React.FC<Props> = ({
           label="E-mail"
           type="email"
           validation={validationEmail}
+          size={40}
         />
         <TextInputField
           name="phone"
@@ -165,6 +168,7 @@ export const AddOrEditHoaContactDialog: React.FC<Props> = ({
           id={`${dialogId}_role_custom`}
           label="Specificeer functie"
           validation={validationRequired}
+          size={40}
           shouldShow={(values) => values.role === CUSTOM_ROLE}
         />
         <CheckboxField

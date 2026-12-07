@@ -45,7 +45,7 @@ export const DeleteDocument: React.FC<Props> = ({ record }) => {
         title="Document verwijderen"
         content={
           <span>
-            Weet u zeker dat u het document{" "}
+            Weet je zeker dat je het document{" "}
             <strong>&quot;{record.name}&quot;</strong> wilt verwijderen?
           </span>
         }

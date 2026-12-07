@@ -6,7 +6,7 @@ import {
 import { AmsterdamCrossSpinner, ErrorPage } from "app/components"
 
 export const LoggingInPage: React.FC = () => (
-  <AmsterdamCrossSpinner label="Even geduld, u wordt automatisch aangemeld" />
+  <AmsterdamCrossSpinner label="Even geduld, je wordt automatisch aangemeld" />
 )
 
 /**

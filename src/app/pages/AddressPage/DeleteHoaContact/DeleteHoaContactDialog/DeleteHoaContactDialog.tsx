@@ -43,8 +43,8 @@ export const DeleteHoaContactDialog: React.FC<Props> = ({
       title="Contactpersoon verwijderen"
       content={
         <span>
-          Weet u zeker dat u contactpersoon <strong>{contact.fullname}</strong>{" "}
-          wilt verwijderen?
+          Weet je zeker dat je contactpersoon{" "}
+          <strong>{contact.fullname}</strong> wilt verwijderen?
         </span>
       }
       onOk={onConfirm}

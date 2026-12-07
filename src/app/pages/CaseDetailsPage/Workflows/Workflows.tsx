@@ -1,4 +1,3 @@
-import { Column, Paragraph } from "@amsterdam/design-system-react"
 import { useWorkflows } from "app/state/rest"
 import { Table } from "app/components"
 import getColumns from "./columns"
@@ -7,7 +6,10 @@ type Props = {
   caseId: components["schemas"]["Case"]["id"]
 }
 
-/** The open tasks of a case: a table for each workflow. */
+/**
+ * The open tasks of a case, of all its workflows in one table: a workflow
+ * means nothing to the user. The first due date first.
+ */
 export const Workflows: React.FC<Props> = ({ caseId }) => {
   const [data, { isBusy }] = useWorkflows(caseId)
   const columns = getColumns(caseId)
@@ -17,22 +19,21 @@ export const Workflows: React.FC<Props> = ({ caseId }) => {
   }
 
   const workflows = data ?? []
-  if (workflows.length === 0) {
-    return <Paragraph>Er zijn geen open taken.</Paragraph>
-  }
+  const tasks = workflows
+    .flatMap(({ tasks = [] }) => tasks as CustomCaseUserTask[])
+    .sort(
+      (a, b) =>
+        (a.due_date ?? "").localeCompare(b.due_date ?? "") ||
+        a.name.localeCompare(b.name, "nl")
+    )
 
   return (
-    <Column gap="large">
-      {workflows.map(({ id, tasks = [] }) => (
-        <Table
-          key={id}
-          columns={columns}
-          data={tasks as CustomCaseUserTask[]}
-          pagination={false}
-          emptyPlaceholder="Geen taken beschikbaar."
-        />
-      ))}
-    </Column>
+    <Table
+      columns={columns}
+      data={tasks}
+      pagination={false}
+      emptyPlaceholder="Er zijn geen open taken."
+    />
   )
 }
 

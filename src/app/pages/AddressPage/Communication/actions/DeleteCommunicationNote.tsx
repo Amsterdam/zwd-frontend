@@ -41,7 +41,7 @@ export const DeleteCommunicationNote: React.FC<Props> = ({
         title="Contactmelding verwijderen"
         content={
           <span>
-            Weet u zeker dat u de contactmelding van{" "}
+            Weet je zeker dat je de contactmelding van{" "}
             <strong>&quot;{communicationNote.author_name}&quot;</strong> wilt
             verwijderen?
           </span>

@@ -11,9 +11,9 @@ describe("AmsterdamCrossSpinner", () => {
   })
 
   it("uses the given label", () => {
-    render(<AmsterdamCrossSpinner label="U wordt aangemeld" />)
+    render(<AmsterdamCrossSpinner label="Je wordt aangemeld" />)
     expect(
-      screen.getByRole("status", { name: "U wordt aangemeld" })
+      screen.getByRole("status", { name: "Je wordt aangemeld" })
     ).toBeInTheDocument()
   })
 

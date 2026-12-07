@@ -8,7 +8,7 @@ describe("LoggingInPage", () => {
 
     expect(
       screen.getByRole("status", {
-        name: "Even geduld, u wordt automatisch aangemeld"
+        name: "Even geduld, je wordt automatisch aangemeld"
       })
     ).toBeInTheDocument()
   })

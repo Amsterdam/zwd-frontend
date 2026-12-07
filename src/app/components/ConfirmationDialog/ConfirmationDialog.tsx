@@ -33,11 +33,10 @@ export const ConfirmationDialog: React.FC<Props> = ({
         </Button>
       </ActionGroup>
     }
-    heading={title ?? "Weet u zeker?"}
+    heading={title ?? "Weet je het zeker?"}
   >
     <Paragraph>
-      {content ??
-        "Weet u zeker dat u door wilt gaan met het uitvoeren van deze actie?"}
+      {content ?? "Weet je zeker dat je door wilt gaan met deze actie?"}
     </Paragraph>
   </Dialog>
 )
