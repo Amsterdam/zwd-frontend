@@ -22,7 +22,7 @@ export const FormActionButtons: React.FC<Props> = ({
   loading = false,
   formMethods
 }) => (
-  <Row style={{ marginTop: 24 }}>
+  <Row>
     <SubmitButton
       label={okText}
       loading={loading}

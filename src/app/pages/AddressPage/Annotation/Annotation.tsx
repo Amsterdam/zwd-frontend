@@ -94,7 +94,7 @@ export const Annotation: React.FC<{ hoaId: number }> = ({ hoaId }) => {
           <FormActionButtons
             name="actions"
             okText="Opslaan"
-            cancelText="Annuleer"
+            cancelText="Annuleren"
             onCancel={toggleEdit}
           />
         </Form>

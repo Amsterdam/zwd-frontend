@@ -24,6 +24,8 @@ type Props = {
   formMethods?: UseFormReturn<FieldValues>
   shouldShow?: (formValues: FieldValues) => boolean
   style?: React.CSSProperties
+  /** The width in characters, for a value of about that length (e.g. a name). */
+  size?: number
 }
 
 export const TextInputField: React.FC<Props> = ({
@@ -35,6 +37,7 @@ export const TextInputField: React.FC<Props> = ({
   formMethods = {},
   shouldShow,
   style,
+  size,
   ...rest
 }) => {
   const {
@@ -82,8 +85,10 @@ export const TextInputField: React.FC<Props> = ({
         id={id ?? name}
         invalid={hasError}
         type={type}
-        size={type === "tel" ? 14 : undefined}
-        className={type === "tel" ? styles.inputTel : undefined}
+        size={size ?? (type === "tel" ? 14 : undefined)}
+        className={
+          size !== undefined || type === "tel" ? styles.inputTel : undefined
+        }
         style={style}
         {...(register ? register(name, validation) : {})}
         {...rest}

@@ -182,7 +182,7 @@ export const AddOrEditHoaContactDialog: React.FC<Props> = ({
         <FormActionButtons
           name="actions"
           okText={okText}
-          cancelText="Annuleer"
+          cancelText="Annuleren"
           onCancel={closeDialog}
         />
       </Form>

@@ -1,5 +1,6 @@
-import { Heading, Alert, Paragraph } from "@amsterdam/design-system-react"
-import { Table } from "app/components"
+import { Alert, Button, Grid, Paragraph } from "@amsterdam/design-system-react"
+import { DownloadIcon } from "@amsterdam/design-system-react-icons"
+import { SectionHeading, Table } from "app/components"
 
 type ImportResult = {
   counts?: Record<string, number>
@@ -14,6 +15,8 @@ type ImportResult = {
 
 type ImportResultProps = {
   result: ImportResult
+  /** When there are rows that failed: to download them, beside "Fouten". */
+  onDownloadFailedRows?: () => void
 }
 
 type RowError = {
@@ -22,7 +25,10 @@ type RowError = {
   message: string
 }
 
-const ImportResult: React.FC<ImportResultProps> = ({ result }) => {
+const ImportResult: React.FC<ImportResultProps> = ({
+  result,
+  onDownloadFailedRows
+}) => {
   const hasErrors = result.errors && result.errors.length > 0
   const hasCounts = result.counts && Object.keys(result.counts).length > 0
 
@@ -49,59 +55,76 @@ const ImportResult: React.FC<ImportResultProps> = ({ result }) => {
 
   return (
     <>
-      {csvStructureError && (
-        <Alert
-          severity="error"
-          heading="De structuur van het CSV-bestand is niet correct"
-          headingLevel={2}
-        >
-          <Paragraph>
-            <strong>Foutmelding:</strong>
-            <br />
-            {csvStructureError.message}
-          </Paragraph>
-        </Alert>
-      )}
-
-      {hasCounts && !csvStructureError && (
-        <Alert
-          severity={hasErrors ? "warning" : "success"}
-          heading={
-            hasErrors ? "De import is deels geslaagd" : "De import is geslaagd"
-          }
-          headingLevel={2}
-        >
-          {hasErrors ? (
+      {/* The message below the title, outside the white area. */}
+      <Grid.Cell span="all" appearance="transparent">
+        {csvStructureError && (
+          <Alert
+            severity="error"
+            heading="De structuur van het CSV-bestand is niet correct"
+            headingLevel={2}
+          >
             <Paragraph>
-              Let op:{" "}
-              <strong>
-                {result.counts?.failed} van de {result.counts?.total} rijen
-              </strong>{" "}
-              konden niet worden geïmporteerd.
+              <strong>Foutmelding:</strong>
               <br />
-              Bekijk hieronder de specifieke fouten. Je kunt de data downloaden,
-              aanpassen en opnieuw importeren.
+              {csvStructureError.message}
             </Paragraph>
-          ) : (
-            <Paragraph>
-              Alle <strong>{result.counts?.total} rijen</strong> zijn succesvol
-              geïmporteerd.
-            </Paragraph>
-          )}
-        </Alert>
-      )}
+          </Alert>
+        )}
+
+        {hasCounts && !csvStructureError && (
+          <Alert
+            severity={hasErrors ? "warning" : "success"}
+            heading={
+              hasErrors
+                ? "De import is deels geslaagd"
+                : "De import is geslaagd"
+            }
+            headingLevel={2}
+          >
+            {hasErrors ? (
+              <Paragraph>
+                Let op:{" "}
+                <strong>
+                  {result.counts?.failed} van de {result.counts?.total} rijen
+                </strong>{" "}
+                konden niet worden geïmporteerd.
+                <br />
+                Bekijk hieronder de specifieke fouten. Je kunt de data
+                downloaden, aanpassen en opnieuw importeren.
+              </Paragraph>
+            ) : (
+              <Paragraph>
+                Alle <strong>{result.counts?.total} rijen</strong> zijn
+                succesvol geïmporteerd.
+              </Paragraph>
+            )}
+          </Alert>
+        )}
+      </Grid.Cell>
 
       {hasErrors && !csvStructureError && (
-        <div style={{ marginTop: "2rem" }}>
-          <Heading level={3} style={{ marginBottom: "1rem" }}>
-            Fouten
-          </Heading>
+        <Grid.Cell span="all" as="section">
+          <SectionHeading
+            title={`Fouten (${result.errors?.length})`}
+            action={
+              onDownloadFailedRows && (
+                <Button
+                  variant="secondary"
+                  onClick={onDownloadFailedRows}
+                  icon={DownloadIcon}
+                  iconBefore
+                >
+                  Download fouten
+                </Button>
+              )
+            }
+          />
           <Table<RowError>
             columns={errorColumns}
             data={result.errors as RowError[]}
             pagination={{ pageSize: 100 }}
           />
-        </div>
+        </Grid.Cell>
       )}
     </>
   )

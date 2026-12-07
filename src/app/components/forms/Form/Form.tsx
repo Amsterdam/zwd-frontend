@@ -46,7 +46,8 @@ export const Form = <T extends FieldValues>({
       <Grid className="grid-in-cell">
         <Grid.Cell span={formGrid} appearance="transparent">
           <form
-            className="ams-gap-m"
+            // The room between the fields, as in zaken-frontend.
+            className="ams-gap-l"
             onSubmit={withExceptionCapturing(handleSubmit(onSubmit))}
           >
             {React.Children.map(children, (child, key) => {

@@ -54,7 +54,7 @@ export type ImportTypeRegistry = {
 
 export const importTypeRegistry: ImportTypeRegistry = {
   letters: {
-    label: "Brieven importeren",
+    label: "Verzonden brieven",
     labelShort: "Brieven",
     value: "letters",
     InstructionsComponent: LetterImportInstructions,
@@ -76,7 +76,7 @@ export const importTypeRegistry: ImportTypeRegistry = {
   },
 
   "course-participants": {
-    label: "Cursusdeelnemers importeren",
+    label: "Cursusdeelnemers",
     labelShort: "Cursusdeelnemers",
     value: "course-participants",
     InstructionsComponent: CourseParticipantImportInstructions,

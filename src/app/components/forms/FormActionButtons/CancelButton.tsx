@@ -7,7 +7,7 @@ type Props = {
 }
 
 export const CancelButton: React.FC<Props> = ({
-  label = "Annuleer",
+  label = "Annuleren",
   onCancel
 }) => (
   <div>
