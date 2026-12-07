@@ -11,7 +11,8 @@ const DEFAULT_SORT = "score desc, weergavenaam asc"
 const FIELD_LIST =
   "weergavenaam,adrestype,gemeentenaam,nummeraanduiding_id,adresseerbaarobject_id,straatnaam,huisnummer,huisletter,huisnummertoevoeging,postcode,woonplaatsnaam,centroide_ll,score"
 const START = 0
-const RESULTS_PER_PAGE = 25
+// The most addresses a search returns.
+export const BAG_PDOK_MAX_RESULTS = 25
 
 // Helper function to construct query
 const constructQuery = (searchString?: string): string =>
@@ -21,7 +22,7 @@ const constructQuery = (searchString?: string): string =>
       fq: `${MUNICIPALITY_FILTER}${ADDRESS_FILTER}`,
       fl: FIELD_LIST,
       start: START.toString(),
-      rows: RESULTS_PER_PAGE.toString(),
+      rows: BAG_PDOK_MAX_RESULTS.toString(),
       sort: DEFAULT_SORT
     },
     {
