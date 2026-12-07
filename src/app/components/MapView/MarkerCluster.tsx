@@ -163,6 +163,18 @@ const MarkerCluster: React.FC<Props> = ({ markers = [] }) => {
     }
   }, [markers])
 
+  // The map follows the size of its container, e.g. as high as what is beside
+  // it; Leaflet itself only follows the window.
+  useEffect(() => {
+    const container = containerRef.current
+    if (!mapInstance || !container || typeof ResizeObserver === "undefined") {
+      return
+    }
+    const observer = new ResizeObserver(() => mapInstance.invalidateSize())
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [mapInstance])
+
   return <div className={styles.container} ref={containerRef} />
 }
 

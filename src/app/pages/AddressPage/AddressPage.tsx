@@ -23,6 +23,8 @@ import Annotation from "./Annotation/Annotation"
 import Communication from "./Communication"
 import Subsidy from "./Subsidy/Subsidy"
 import HoaTabLink from "./HoaTabLink"
+import TabSectionHeading from "./TabSectionHeading"
+import styles from "./AddressPage.module.css"
 
 type Hoa = components["schemas"]["HomeownerAssociation"]
 
@@ -41,6 +43,7 @@ const gridSpan: GridColumnNumbers = { narrow: 4, medium: 8, wide: 6 }
 const DetailsTab: React.FC<{ hoa: Hoa }> = ({ hoa }) => (
   <>
     <Grid.Cell span={gridSpan}>
+      <TabSectionHeading title="VvE-details" />
       <Column gap="large">
         <HoaDescription hoa={hoa} />
         <Paragraph size="small">
@@ -56,7 +59,7 @@ const DetailsTab: React.FC<{ hoa: Hoa }> = ({ hoa }) => (
       </Column>
     </Grid.Cell>
     {hoa.zip_code && (
-      <Grid.Cell span={gridSpan}>
+      <Grid.Cell span={gridSpan} className={styles.mapCell}>
         <MapView zipCode={hoa.zip_code} />
       </Grid.Cell>
     )}
