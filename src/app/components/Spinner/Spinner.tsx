@@ -1,3 +1,4 @@
+import { AmsterdamCrossSpinner } from "../AmsterdamCrossSpinner/AmsterdamCrossSpinner"
 import styles from "./Spinner.module.css"
 
 type Props = {
@@ -28,8 +29,5 @@ export const Spinner: React.FC<Props> = ({
     <></>
   )
 
-export const PageSpinner: React.FC = () => (
-  <div className={styles.pageSpinner}>
-    <Spinner size={48} />
-  </div>
-)
+/** A page (or a large part of it) that is loading: the Amsterdam crosses. */
+export const PageSpinner: React.FC = () => <AmsterdamCrossSpinner />

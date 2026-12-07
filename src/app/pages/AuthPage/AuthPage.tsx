@@ -1,5 +1,5 @@
 import { Page, Paragraph } from "@amsterdam/design-system-react"
-import { Spinner } from "app/components"
+import { AmsterdamCrossSpinner } from "app/components"
 import styles from "./AuthPage.module.css"
 
 type WrapperProps = {
@@ -13,12 +13,7 @@ const Wrapper: React.FC<WrapperProps> = ({ align, children }) => {
 }
 
 export const LoggingInPage: React.FC = () => (
-  <Wrapper>
-    <div style={{ marginBottom: "1.5rem" }}>
-      <Spinner size={48} />
-    </div>
-    <Paragraph>Even geduld, u wordt automatisch aangemeld.</Paragraph>
-  </Wrapper>
+  <AmsterdamCrossSpinner label="Even geduld, u wordt automatisch aangemeld" />
 )
 
 export const LoggingInErrorPage: React.FC = () => (
