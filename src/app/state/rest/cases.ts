@@ -4,30 +4,14 @@ import useApiRequest from "./hooks/useApiRequest"
 import stringifyQueryParams from "app/routing/utils/stringifyQueryParams"
 import { getOrderingQueryParam, cleanParamObject } from "./utils"
 
-// You can add multiple sorting options here like `request_date: "request_date, id"`
+// Only what the API can sort on (ordering_fields in zwd-backend).
 export const SORTING_INDEX_MAPPING: Record<string, string> = {
   id: "id",
-  advice_type: "advice_type",
-  advisor: "advisor",
-  application_type: "application_type",
-  "homeowner_association.district": "homeowner_association__district",
   "homeowner_association.name": "homeowner_association__name",
-  "homeowner_association.neighborhood": "homeowner_association__neighborhood",
-  "homeowner_association.number_of_apartments":
-    "homeowner_association__number_of_apartments",
   legacy_id: "legacy_id",
-  prefixed_dossier_id: "prefixed_dossier_id",
   request_date: "request_date",
   status: "status",
-  updated: "updated",
-  name: "name",
-  number_of_apartments: "number_of_apartments",
-  district: "district",
-  neighborhood: "neighborhood",
-  course_participant_count: "course_participant_count",
-  letter_count: "letter_count",
-  advice_cases_count: "advice_cases_count",
-  activationteam_cases_count: "activationteam_cases_count"
+  updated: "updated"
 }
 
 /** The filters, sorting and page of the cases overview (see useCasesFilters). */

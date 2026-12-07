@@ -1,63 +1,41 @@
 import type { ColumnType } from "app/components"
-import {
-  createNumberSorter,
-  createStringSorter,
-  getSortOrder,
-  LinkButton
-} from "app/components"
+import { LinkButton } from "app/components"
 
-type DataType = components["schemas"]["CaseList"]
+type DataType = components["schemas"]["HomeownerAssociation"]
 
-export const DEFAULT_COLUMNS = ["name"]
-
-const getColumns = (sorting: TABLE.Sorting): ColumnType<DataType>[] => [
+// Sorting is done with "Sorteren op" above the table (the API sorts).
+const getColumns = (): ColumnType<DataType>[] => [
   {
     header: "Statutaire naam",
-    dataIndex: "name",
-    sorter: createStringSorter<DataType>("name"),
-    sortOrder: getSortOrder(sorting, "name")
+    dataIndex: "name"
   },
   {
     header: "Appartementen",
-    dataIndex: "number_of_apartments",
-    sorter: createNumberSorter<DataType>("number_of_apartments"),
-    sortOrder: getSortOrder(sorting, "number_of_apartments")
+    dataIndex: "number_of_apartments"
   },
   {
     header: "Stadsdeel",
-    dataIndex: "district",
-    sorter: createStringSorter<DataType>("district"),
-    sortOrder: getSortOrder(sorting, "district")
+    dataIndex: "district"
   },
   {
     header: "Buurt",
-    dataIndex: "neighborhood",
-    sorter: createStringSorter<DataType>("neighborhood"),
-    sortOrder: getSortOrder(sorting, "neighborhood")
+    dataIndex: "neighborhood"
   },
   {
     header: "Cursisten",
-    dataIndex: "course_participant_count",
-    sorter: createNumberSorter<DataType>("course_participant_count"),
-    sortOrder: getSortOrder(sorting, "course_participant_count")
+    dataIndex: "course_participant_count"
   },
   {
     header: "Brieven",
-    dataIndex: "letter_count",
-    sorter: createNumberSorter<DataType>("letter_count"),
-    sortOrder: getSortOrder(sorting, "letter_count")
+    dataIndex: "letter_count"
   },
   {
     header: "Advies",
-    dataIndex: "advice_cases_count",
-    sorter: createNumberSorter<DataType>("advice_cases_count"),
-    sortOrder: getSortOrder(sorting, "advice_cases_count")
+    dataIndex: "advice_cases_count"
   },
   {
     header: "Activatieteam",
-    dataIndex: "activationteam_cases_count",
-    sorter: createNumberSorter<DataType>("activationteam_cases_count"),
-    sortOrder: getSortOrder(sorting, "activationteam_cases_count")
+    dataIndex: "activationteam_cases_count"
   },
   {
     header: "",

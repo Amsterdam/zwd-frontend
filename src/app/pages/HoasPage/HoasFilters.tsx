@@ -1,6 +1,5 @@
-import { useContext } from "react"
-import { Field, Row } from "@amsterdam/design-system-react"
-import { ContextValues } from "app/state/context/ValueProvider"
+import { Button } from "@amsterdam/design-system-react"
+import { CloseIcon } from "@amsterdam/design-system-react-icons"
 import {
   DistrictFilter,
   PageSizeFilter,
@@ -9,92 +8,106 @@ import {
   CountSelectFilter,
   NeighborhoodFilter,
   DownloadHoaExcel,
-  ResetFiltersButton
+  SortingFilter
 } from "app/components"
+import styles from "app/components/Filters/filters.module.css"
+import sortingOptions from "./sortingOptions"
+import {
+  type HoasFilters as Filters,
+  defaultHoasFilters as defaults,
+  hasActiveHoasFilters,
+  useHoasFilters
+} from "./useHoasFilters"
 
-const HOAS = "hoas"
-
+/**
+ * The search, the filters and the sorting of the HOA overview, in one
+ * wrapping row above the table (as in zaken-frontend). A filter applies as
+ * soon as you change it.
+ */
 export const HoasFilters = () => {
-  const {
-    pagination,
-    isSmallHoa,
-    participantCount,
-    letterCount,
-    updateContextHoas,
-    district,
-    neighborhood,
-    searchString
-  } = useContext(ContextValues)[HOAS]
-  const onChangeFilter = (
-    key: string,
-    item: string | boolean | string[] | number
-  ) => {
-    const hoaContextItem = {
-      [key]: item,
-      pagination: {
-        ...pagination,
-        page: 1
-      }
-    }
-    updateContextHoas(hoaContextItem)
-  }
+  const { filters, update } = useHoasFilters()
 
-  const onChangePageSize = (pageSize: string) => {
-    updateContextHoas({
-      pagination: {
-        ...pagination,
-        pageSize: parseInt(pageSize),
-        page: 1
-      }
-    })
-  }
+  // Each change of a filter goes back to page 1.
+  const onChangeFilter = <K extends keyof Filters>(key: K, value: Filters[K]) =>
+    update(({ pagination }) => ({
+      [key]: value,
+      pagination: { ...pagination, page: 1 }
+    }))
+
+  const onChangeSorting = (sorting: Filters["sorting"]) =>
+    update(({ pagination }) => ({
+      sorting,
+      pagination: { ...pagination, page: 1 }
+    }))
+
+  const onChangePageSize = (pageSize: string) =>
+    update({ pagination: { page: 1, pageSize: parseInt(pageSize) } })
+
+  // Back to the defaults, the search included; the sorting and the page size stay.
+  const onResetFilters = () =>
+    update(({ sorting, pagination }) => ({
+      ...defaults,
+      sorting,
+      pagination: { ...pagination, page: 1 }
+    }))
 
   return (
-    <Row wrap>
+    <div className={styles.filters}>
       <Search
-        value={searchString}
-        onSearch={(value: string) => onChangeFilter("searchString", value)}
+        value={filters.searchString}
+        onSearch={(value) => onChangeFilter("searchString", value)}
         placeholder="Zoek op ID, Excel ID of statutaire naam"
       />
-      <PageSizeFilter
-        value={pagination.pageSize}
-        onChangePageSize={onChangePageSize}
-      />
       <DistrictFilter
-        value={district}
-        onChangeFilter={(value: string[]) => onChangeFilter("district", value)}
+        value={filters.district}
+        onChangeFilter={(value) => onChangeFilter("district", value)}
       />
       <NeighborhoodFilter
-        value={neighborhood}
-        onChangeFilter={(value: string[]) =>
-          onChangeFilter("neighborhood", value)
-        }
+        value={filters.neighborhood}
+        onChangeFilter={(value) => onChangeFilter("neighborhood", value)}
       />
       <BooleanStatusFilter
         label="VvE grootte"
         allLabel="Alle VvE's"
         trueLabel="Kleine VvE's"
         falseLabel="Grote VvE's"
-        onChangeFilter={(value: string) => onChangeFilter("isSmallHoa", value)}
-        value={isSmallHoa}
+        onChangeFilter={(value) => onChangeFilter("isSmallHoa", value)}
+        value={filters.isSmallHoa}
       />
       <CountSelectFilter
-        onChangeFilter={(value: number) =>
-          onChangeFilter("participantCount", value)
-        }
         label="Cursisten"
-        value={participantCount}
+        value={filters.participantCount}
+        onChangeFilter={(value) => onChangeFilter("participantCount", value)}
       />
       <CountSelectFilter
-        onChangeFilter={(value: number) => onChangeFilter("letterCount", value)}
         label="Brieven"
-        value={letterCount}
+        value={filters.letterCount}
+        onChangeFilter={(value) => onChangeFilter("letterCount", value)}
       />
-      <Field className="align-bottom">
-        <DownloadHoaExcel />
-      </Field>
-      <ResetFiltersButton contextName={HOAS} />
-    </Row>
+      {/* The settings of the view come after the filters. */}
+      <SortingFilter
+        options={sortingOptions}
+        sorting={filters.sorting}
+        onChange={onChangeSorting}
+      />
+      <PageSizeFilter
+        value={filters.pagination.pageSize}
+        onChangePageSize={onChangePageSize}
+      />
+      {hasActiveHoasFilters(filters) && (
+        <Button
+          className={styles.alignBottom}
+          icon={CloseIcon}
+          iconBefore
+          onClick={onResetFilters}
+        >
+          Wis alle filters
+        </Button>
+      )}
+      <div className={styles.alignBottom}>
+        <DownloadHoaExcel filters={filters} />
+      </div>
+    </div>
   )
 }
 

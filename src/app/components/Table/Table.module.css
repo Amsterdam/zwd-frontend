@@ -2,9 +2,12 @@
   width: 100%;
 }
 
-/* Around the scroll container of the ADS Table (div.ams-table). */
+/* Around the scroll container of the ADS Table (div.ams-table). Its own
+   stacking context: the z-index of the sticky column and the shadow count
+   only within the table, so a dropdown above it (a filter) stays on top. */
 .scroll {
   position: relative;
+  isolation: isolate;
 }
 
 .table {

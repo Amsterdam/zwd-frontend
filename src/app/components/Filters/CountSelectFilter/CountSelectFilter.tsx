@@ -1,11 +1,12 @@
-import React from "react"
+import React, { useId } from "react"
 import { Field, Label, Select } from "@amsterdam/design-system-react"
 import styles from "../filters.module.css"
 
 type Props = {
-  onChangeFilter: (value: number) => void
+  /** "" for all, otherwise the minimum ("1", "2"). */
+  onChangeFilter: (value: string) => void
   label: string
-  value: number
+  value: string
 }
 
 export const CountSelectFilter: React.FC<Props> = ({
@@ -13,28 +14,25 @@ export const CountSelectFilter: React.FC<Props> = ({
   value,
   onChangeFilter
 }) => {
+  // Its own id: the page has more than one.
+  const id = useId()
+
   const onChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    onChangeFilter(Number(e.currentTarget.value))
+    onChangeFilter(e.currentTarget.value)
   }
 
   return (
     <Field className={styles.field}>
-      <Label htmlFor="count">{label}</Label>
+      <Label htmlFor={id}>{label}</Label>
       <Select
-        id="count"
+        id={id}
         className={styles.select}
         onChange={onChange}
         value={value}
       >
-        <Select.Option key="Nul" value={0}>
-          Alle aantallen
-        </Select.Option>
-        <Select.Option key="Eén of meer" value={1}>
-          Eén of meer
-        </Select.Option>
-        <Select.Option key="Twee of meer" value={2}>
-          Twee of meer
-        </Select.Option>
+        <Select.Option value="">Alle aantallen</Select.Option>
+        <Select.Option value="1">Eén of meer</Select.Option>
+        <Select.Option value="2">Twee of meer</Select.Option>
       </Select>
     </Field>
   )

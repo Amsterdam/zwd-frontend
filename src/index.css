@@ -16,16 +16,7 @@ body {
   font-family: var(--ams-typography-font-family);
 }
 
-/* Temporary utility classes: they go when the filters are rebuilt (step 6). */
-.align-bottom {
-  display: flex;
-  align-items: flex-end;
-}
-
-.align-bottom > :not(:last-child) {
-  margin-block-end: 0;
-}
-
+/* Temporary: goes with the restyling of the HOA page (step 4). */
 .breakAnywhere {
   overflow-wrap: anywhere;
 }
