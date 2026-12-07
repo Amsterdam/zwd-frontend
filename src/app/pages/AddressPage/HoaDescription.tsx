@@ -6,7 +6,7 @@ type Props = {
 }
 
 // Some values come without a capital ("ja"); an empty one is shown as "-".
-const capitalizeOrDash = (value?: string | number | null) => {
+export const capitalizeOrDash = (value?: string | number | null) => {
   const text = value === null || value === undefined ? "" : String(value)
   return text ? text.charAt(0).toUpperCase() + text.slice(1) : "-"
 }

@@ -1,5 +1,5 @@
 import { beforeEach, describe, it, expect, vi } from "vitest"
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router-dom"
 import { CaseCreatePage } from "../CaseCreatePage"
 
@@ -30,19 +30,28 @@ const renderPage = (search = "") =>
 describe("CaseCreatePage", () => {
   beforeEach(() => {
     useHomeownerAssociation.mockReturnValue([
-      { id: 7, name: "VvE Voorbeeld", is_small: false },
+      {
+        id: 7,
+        name: "VvE Voorbeeld",
+        is_small: false,
+        district: "nieuw-west",
+        wijk: "kolenkit"
+      },
       { isBusy: false }
     ])
   })
 
-  it("shows the HOA above the form", () => {
+  it("shows the HOA, with where it is, beside the form", () => {
     renderPage()
 
     expect(
       screen.getByRole("heading", { level: 1, name: "Nieuwe zaak aanmaken" })
     ).toBeVisible()
     expect(screen.getByRole("heading", { level: 2, name: "VvE" })).toBeVisible()
-    expect(screen.getByText("VvE Voorbeeld")).toBeVisible()
+    const aside = within(screen.getByRole("complementary"))
+    expect(aside.getByText("VvE Voorbeeld")).toBeVisible()
+    expect(aside.getByText("Nieuw-west")).toBeVisible()
+    expect(aside.getByText("Kolenkit")).toBeVisible()
     expect(screen.getByText("Wat is de aanvraagdatum?")).toBeVisible()
     expect(screen.getByRole("button", { name: "Zaak aanmaken" })).toBeVisible()
   })

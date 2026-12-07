@@ -1,9 +1,9 @@
 import React, { useState } from "react"
 import {
   Column,
+  DataList,
   Grid,
   Heading,
-  Paragraph,
   Skeleton
 } from "@amsterdam/design-system-react"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
@@ -17,6 +17,7 @@ import {
 } from "app/components"
 import { useToast } from "app/components/toasts/useToast"
 import { useCaseCreate, useHomeownerAssociation } from "app/state/rest"
+import { capitalizeOrDash } from "app/pages/AddressPage/HoaDescription"
 import ContactsFormFields from "./ContactsFormFields"
 import ActivationTeamFormFields from "./ActivationTeamFormFields"
 import {
@@ -82,19 +83,44 @@ export const CaseCreatePage: React.FC = () => {
   return (
     <>
       <PageHeading label="Nieuwe zaak aanmaken" />
-      {/* As a form page in zaken-frontend: what it is about, then the form. */}
-      <Grid.Cell span="all">
-        <Column gap="x-large">
+      {/* As the import page and a form page in zaken-frontend: what the form
+      is about in a white area of its own, beside the form on a wide window and
+      above it otherwise. */}
+      <Grid.Subgrid span="all">
+        <Grid.Cell
+          as="aside"
+          span={{ narrow: 4, medium: 8, wide: 4 }}
+          start={{ narrow: 1, medium: 1, wide: 9 }}
+          rowStart={1}
+        >
           <Column gap="small">
             <Heading level={2}>VvE</Heading>
-            {isBusy ? (
+            {isBusy || !hoa ? (
               <Skeleton>
-                <Skeleton.Paragraph lines={1} />
+                <Skeleton.Paragraph lines={3} />
               </Skeleton>
             ) : (
-              <Paragraph>{hoa?.name}</Paragraph>
+              // As on the VvE details: where the VvE is.
+              <DataList>
+                {[
+                  { label: "Statutaire naam", value: hoa.name },
+                  { label: "Stadsdeel", value: capitalizeOrDash(hoa.district) },
+                  { label: "Wijk", value: capitalizeOrDash(hoa.wijk) }
+                ].map(({ label, value }) => (
+                  <DataList.Item key={label}>
+                    <DataList.Key>{label}</DataList.Key>
+                    <DataList.Value>{value}</DataList.Value>
+                  </DataList.Item>
+                ))}
+              </DataList>
             )}
           </Column>
+        </Grid.Cell>
+        <Grid.Cell
+          span={{ narrow: 4, medium: 8, wide: 8 }}
+          start={1}
+          rowStart={{ narrow: 2, medium: 2, wide: 1 }}
+        >
           {isBusy ? (
             <Skeleton>
               <Skeleton.Paragraph lines={6} />
@@ -103,7 +129,7 @@ export const CaseCreatePage: React.FC = () => {
             <Form
               onSubmit={onSubmit}
               defaultValues={defaultValues}
-              formGrid={{ narrow: 4, medium: 6, wide: 6 }}
+              formGrid={{ narrow: 4, medium: 6, wide: 7 }}
             >
               <DateInputField
                 name="request_date"
@@ -160,8 +186,8 @@ export const CaseCreatePage: React.FC = () => {
               />
             </Form>
           )}
-        </Column>
-      </Grid.Cell>
+        </Grid.Cell>
+      </Grid.Subgrid>
     </>
   )
 }

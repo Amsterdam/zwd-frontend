@@ -58,7 +58,7 @@ export const ImportFormFields: React.FC<{
       name="author_name"
       label="Naam auteur"
       validation={validationRequired}
-      size={30}
+      size={40}
       formMethods={formMethods}
     />
     <TextAreaField
