@@ -169,7 +169,7 @@ export const AddressPage: React.FC = () => {
               loading || isLoadingSubsidy
                 ? "Subsidies"
                 : `Subsidies (${subsidyCount})`,
-            content: content(() => inCell(<Subsidy data={dataSubsidy} />))
+            content: content(() => <Subsidy data={dataSubsidy} />)
           }
         ]
       : [])
