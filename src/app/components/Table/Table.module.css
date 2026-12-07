@@ -1,7 +1,10 @@
 .wrap {
-  position: relative;
   width: 100%;
-  overflow-x: auto;
+}
+
+/* Around the scroll container of the ADS Table (div.ams-table). */
+.scroll {
+  position: relative;
 }
 
 .table {
@@ -13,12 +16,47 @@
   vertical-align: middle;
 }
 
+/* The first column stays in view while the table scrolls sideways. */
+.table th:first-child,
+.table td:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background-color: var(--ams-color-background);
+  transition: box-shadow 0.2s ease;
+}
+
+/* There are columns on the left: a shadow next to the first column. */
+.scroll[data-more-start] .table th:first-child,
+.scroll[data-more-start] .table td:first-child {
+  /* Subtle, like the fixed columns of Ant Design. */
+  box-shadow: 10px 0 8px -8px rgb(5 5 5 / 0.06);
+}
+
+/* There are columns on the right: a shadow at the right edge. */
+.scroll::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 2;
+  width: 30px;
+  box-shadow: inset -10px 0 8px -8px rgb(5 5 5 / 0.06);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.scroll[data-more-end]::after {
+  opacity: 1;
+}
+
 .rowClickable {
   cursor: pointer;
 }
 
 .rowClickable:hover td {
-  background-color: var(--ams-color-highlight, #f3f3f3);
+  background-color: #f5f5f5;
 }
 
 .borderLeft {
@@ -27,4 +65,12 @@
 
 .emptyPlaceholder {
   font-style: italic;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .table th:first-child,
+  .table td:first-child,
+  .scroll::after {
+    transition: none;
+  }
 }

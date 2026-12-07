@@ -1,10 +1,11 @@
-import React, { useMemo } from "react"
+import React, { useMemo, useRef } from "react"
 import { Skeleton, Table as ADSTable } from "@amsterdam/design-system-react"
 import TableHeader from "./components/TableHeader/TableHeader"
 import TablePagination from "./components/TablePagination/TablePagination"
 import devWarning from "app/utils/devWarning"
 import usePagination, { DEFAULT_PAGE_SIZE } from "./hooks/usePagination"
 import useSorter from "./hooks/useSorter"
+import useHorizontalScroll from "./hooks/useHorizontalScroll"
 import { TableType, SortingType, DESCEND } from "./types"
 import { getValueByPath } from "app/utils/getValueByPath"
 import styles from "./Table.module.css"
@@ -116,76 +117,89 @@ export const Table = <R extends object = object>(props: TableType<R>) => {
     return sortedData.slice((page - 1) * pageSize, page * pageSize)
   }, [pagination, sortedData, mergedPagination])
 
+  // ============================ Scroll ============================
+  // With many columns the table scrolls sideways: a shadow shows on which
+  // side there is more, and the first column stays in view.
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const { hasMoreStart, hasMoreEnd } = useHorizontalScroll(scrollRef)
+
   // ============================ Render ============================
   // A clickable row is reachable with the keyboard through a link in it
   // (e.g. "Zaakdetails"); its click reaches the row.
   return (
     <div className={styles.wrap} data-testid="table">
-      <ADSTable className={styles.table}>
-        {(showHeadWhenEmpty || !isEmpty) && (
-          <TableHeader
-            columns={columns}
-            onChangeSorting={onChangeSorting}
-            sorting={mergedSorting}
-          />
-        )}
-        <ADSTable.Body>
-          {!loading &&
-            pageData?.map((rowData, index) => (
-              <ADSTable.Row
-                key={index}
-                onClick={(event: React.MouseEvent) =>
-                  onClickRow?.(rowData, index, event)
-                }
-                className={
-                  onClickRow !== undefined ? styles.rowClickable : undefined
-                }
-              >
-                {columns.map((column, index) => {
-                  const text: string = column.dataIndex
-                    ? (getValueByPath(rowData, column.dataIndex) as string)
-                    : ""
-                  const node = column.render
-                    ? column.render(text, rowData)
-                    : text
-                  return (
-                    <ADSTable.Cell
-                      key={index}
-                      className={
-                        column.borderLeft ? styles.borderLeft : undefined
-                      }
-                      data-testid="table-cell"
-                    >
-                      {node}
-                    </ADSTable.Cell>
-                  )
-                })}
-              </ADSTable.Row>
-            ))}
-          {loading &&
-            Array.from({ length: numLoadingRows }, (_, rowIndex) => (
-              <ADSTable.Row key={rowIndex}>
-                {columns.map((_, index) => (
-                  <ADSTable.Cell data-testid="table-cell" key={index}>
-                    <Skeleton>
-                      <Skeleton.Paragraph lines={1} />
-                    </Skeleton>
-                  </ADSTable.Cell>
-                ))}
-              </ADSTable.Row>
-            ))}
-          {!loading && isEmpty && (
-            <ADSTable.Row>
-              <ADSTable.Cell
-                className={styles.emptyPlaceholder}
-                colSpan={columns.length}
-              >
-                {emptyPlaceholder}
-              </ADSTable.Cell>
-            </ADSTable.Row>
+      <div
+        ref={scrollRef}
+        className={styles.scroll}
+        data-more-start={hasMoreStart || undefined}
+        data-more-end={hasMoreEnd || undefined}
+      >
+        <ADSTable className={styles.table}>
+          {(showHeadWhenEmpty || !isEmpty) && (
+            <TableHeader
+              columns={columns}
+              onChangeSorting={onChangeSorting}
+              sorting={mergedSorting}
+            />
           )}
-        </ADSTable.Body>
-      </ADSTable>
+          <ADSTable.Body>
+            {!loading &&
+              pageData?.map((rowData, index) => (
+                <ADSTable.Row
+                  key={index}
+                  onClick={(event: React.MouseEvent) =>
+                    onClickRow?.(rowData, index, event)
+                  }
+                  className={
+                    onClickRow !== undefined ? styles.rowClickable : undefined
+                  }
+                >
+                  {columns.map((column, index) => {
+                    const text: string = column.dataIndex
+                      ? (getValueByPath(rowData, column.dataIndex) as string)
+                      : ""
+                    const node = column.render
+                      ? column.render(text, rowData)
+                      : text
+                    return (
+                      <ADSTable.Cell
+                        key={index}
+                        className={
+                          column.borderLeft ? styles.borderLeft : undefined
+                        }
+                        data-testid="table-cell"
+                      >
+                        {node}
+                      </ADSTable.Cell>
+                    )
+                  })}
+                </ADSTable.Row>
+              ))}
+            {loading &&
+              Array.from({ length: numLoadingRows }, (_, rowIndex) => (
+                <ADSTable.Row key={rowIndex}>
+                  {columns.map((_, index) => (
+                    <ADSTable.Cell data-testid="table-cell" key={index}>
+                      <Skeleton>
+                        <Skeleton.Paragraph lines={1} />
+                      </Skeleton>
+                    </ADSTable.Cell>
+                  ))}
+                </ADSTable.Row>
+              ))}
+            {!loading && isEmpty && (
+              <ADSTable.Row>
+                <ADSTable.Cell
+                  className={styles.emptyPlaceholder}
+                  colSpan={columns.length}
+                >
+                  {emptyPlaceholder}
+                </ADSTable.Cell>
+              </ADSTable.Row>
+            )}
+          </ADSTable.Body>
+        </ADSTable>
+      </div>
       {pagination !== false && !isEmpty && (
         <TablePagination {...mergedPagination} />
       )}
