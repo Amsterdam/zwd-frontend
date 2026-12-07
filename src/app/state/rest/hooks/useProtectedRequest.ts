@@ -23,7 +23,8 @@ const useProtectedRequest = () => {
         const response = await request<Schema>(method, url, data, headers)
         return response
       } catch (error) {
-        console.log("Error protected request:", error)
+        // Not logged or shown here: thrown on, to the handleError of the
+        // request (useApiRequest), so one message per error.
         // switch ((error as RequestError)?.response?.status) {
         //   case 401: keycloak.logout(); break
         //   case 403: navigateTo("/auth"); break

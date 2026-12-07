@@ -60,16 +60,26 @@ export const CaseCreatePage: React.FC = () => {
     const homeowner_association = Number(hoaId)
     setLoading(true)
     const values = mapData(data, homeowner_association)
+    const showError = () =>
+      showToast({
+        severity: "error",
+        title: "Zaak niet aangemaakt",
+        description: "Er ging iets mis. Probeer het opnieuw."
+      })
     execPost(values)
       .then((resp) => {
         const zaakId = (resp as ExecPostResponse)?.data?.id
         if (zaakId) {
           void navigate(`/zaken/${zaakId}`)
           showToast({ severity: "success", title: "Zaak aangemaakt" })
+        } else {
+          // On an error the response is empty (the error is logged already).
+          showError()
         }
       })
-      .catch((err) => {
-        console.log("Error creating case:", err)
+      .catch((err: unknown) => {
+        console.error("Error creating case:", err)
+        showError()
       })
       .finally(() => {
         setLoading(false)

@@ -7,6 +7,7 @@ import {
 } from "react-hook-form"
 import { Grid, GridColumnNumbers } from "@amsterdam/design-system-react"
 import withExceptionCapturing from "app/utils/withExceptionCapturing"
+import { useToast } from "app/components/toasts/useToast"
 
 type FormProps<T extends FieldValues> = {
   defaultValues?: DefaultValues<T>
@@ -33,6 +34,7 @@ export const Form = <T extends FieldValues>({
     mode: "onChange"
   })
   const { handleSubmit, reset } = formMethods
+  const { showToast } = useToast()
 
   useEffect(() => {
     if (defaultValues) {
@@ -48,7 +50,14 @@ export const Form = <T extends FieldValues>({
           <form
             // The room between the fields, as in zaken-frontend.
             className="ams-gap-l"
-            onSubmit={withExceptionCapturing(handleSubmit(onSubmit))}
+            onSubmit={withExceptionCapturing(handleSubmit(onSubmit), () =>
+              showToast({
+                severity: "error",
+                title: "Er ging iets mis",
+                description:
+                  "Het formulier is niet verstuurd. Probeer het opnieuw."
+              })
+            )}
           >
             {React.Children.map(children, (child, key) => {
               if (React.isValidElement<ChildProps>(child)) {

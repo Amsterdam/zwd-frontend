@@ -10,6 +10,10 @@ vi.mock("app/state/rest", async (importOriginal) => ({
   useCourseParticipantImport: () => [undefined, { execPost: vi.fn() }]
 }))
 
+vi.mock("app/components/toasts/useToast", () => ({
+  useToast: () => ({ showToast: vi.fn() })
+}))
+
 vi.mock("app/hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useUserFullName: () => "Jan Jansen"

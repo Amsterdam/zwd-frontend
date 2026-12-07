@@ -1,20 +1,28 @@
 import { beforeEach, describe, it, expect, vi } from "vitest"
-import { render, screen, within } from "@testing-library/react"
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within
+} from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router-dom"
 import { CaseCreatePage } from "../CaseCreatePage"
 
-const { useHomeownerAssociation } = vi.hoisted(() => ({
-  useHomeownerAssociation: vi.fn()
+const { useHomeownerAssociation, execPost, showToast } = vi.hoisted(() => ({
+  useHomeownerAssociation: vi.fn(),
+  execPost: vi.fn(),
+  showToast: vi.fn()
 }))
 
 vi.mock("app/state/rest", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useHomeownerAssociation,
-  useCaseCreate: () => [undefined, { execPost: vi.fn() }]
+  useCaseCreate: () => [undefined, { execPost }]
 }))
 
 vi.mock("app/components/toasts/useToast", () => ({
-  useToast: () => ({ showToast: vi.fn() })
+  useToast: () => ({ showToast })
 }))
 
 const renderPage = (search = "") =>
@@ -78,5 +86,24 @@ describe("CaseCreatePage", () => {
 
     expect(screen.queryByText("Wat is de aanvraagdatum?")).toBeNull()
     expect(screen.queryByRole("button", { name: "Zaak aanmaken" })).toBeNull()
+  })
+
+  it("shows a toast when the case could not be created", async () => {
+    // On an error the request resolves without a response.
+    execPost.mockResolvedValue(undefined)
+    renderPage("?dummydata=true")
+
+    const submit = screen.getByRole("button", { name: "Zaak aanmaken" })
+    await waitFor(() => expect(submit).toBeEnabled())
+    fireEvent.click(submit)
+
+    await waitFor(() =>
+      expect(showToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          severity: "error",
+          title: "Zaak niet aangemaakt"
+        })
+      )
+    )
   })
 })

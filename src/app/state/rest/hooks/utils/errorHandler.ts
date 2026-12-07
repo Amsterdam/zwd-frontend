@@ -1,8 +1,6 @@
 import { useCallback } from "react"
 import { AxiosError } from "axios"
 
-// import { useFlashMessages } from "app/state/flashMessages/useFlashMessages"
-
 /**
  * Default error handler:
  */
