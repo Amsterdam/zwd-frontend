@@ -1,0 +1,17 @@
+.button {
+  transition:
+    transform 0.2s ease,
+    color 0.3s ease;
+}
+
+/* Just copied: green and a little larger, for a moment. */
+.copied {
+  color: var(--ams-color-highlight-green);
+  transform: scale(1.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

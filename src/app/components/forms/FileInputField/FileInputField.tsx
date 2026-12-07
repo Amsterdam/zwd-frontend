@@ -7,7 +7,8 @@ import {
   Field,
   Label,
   FileInput,
-  Paragraph
+  Paragraph,
+  ErrorMessage
 } from "@amsterdam/design-system-react"
 
 const ACCEPTED_FILE_TYPES =
@@ -34,7 +35,7 @@ export const FileInputField: React.FC<Props> = ({
   const errorMessage = formState?.errors?.[name]?.message as string
 
   return (
-    <Field>
+    <Field invalid={hasError}>
       <Label htmlFor={name}>{label}</Label>
       <Paragraph size="small">
         De volgende bestandstypes zijn toegestaan: PDF, Word-documenten,
@@ -42,7 +43,7 @@ export const FileInputField: React.FC<Props> = ({
         bestandsgrootte is {MAX_FILE_SIZE_MB} MB.
       </Paragraph>
       <FileInput
-        style={{ color: hasError ? "#EC0000" : "#000000", width: "100%" }}
+        aria-invalid={hasError || undefined}
         id={name}
         accept={ACCEPTED_FILE_TYPES}
         {...(register
@@ -61,9 +62,7 @@ export const FileInputField: React.FC<Props> = ({
             })
           : {})}
       />
-      {hasError && (
-        <Paragraph style={{ color: "#EC0000" }}>{errorMessage}</Paragraph>
-      )}
+      {hasError && <ErrorMessage>{errorMessage}</ErrorMessage>}
     </Field>
   )
 }

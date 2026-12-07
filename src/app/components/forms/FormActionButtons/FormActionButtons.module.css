@@ -1,0 +1,5 @@
+/* More room above the buttons than between the fields (the gap of the form):
+   the buttons belong to the whole form, not to the last field. */
+.actions {
+  margin-block-start: var(--ams-space-m);
+}

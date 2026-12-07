@@ -58,7 +58,7 @@ export const Toast = forwardRef<HTMLDivElement, Props>(function Toast(
         {toast.action && (
           <Button
             variant="secondary"
-            style={{ marginTop: "var(--ams-space-s)" }}
+            className={styles.action}
             onClick={toast.action.onClick}
           >
             {toast.action.label}

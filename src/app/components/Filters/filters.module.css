@@ -31,3 +31,8 @@
 .alignBottom {
   align-self: flex-end;
 }
+
+/* Task names are long: not wider than this. */
+.taskName {
+  max-width: 30ch;
+}

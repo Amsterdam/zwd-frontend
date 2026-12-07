@@ -1,0 +1,5 @@
+/* As wide as in zaken-frontend; narrower on a small screen. */
+.searchField {
+  flex: 1 1 30rem;
+  max-width: 600px;
+}

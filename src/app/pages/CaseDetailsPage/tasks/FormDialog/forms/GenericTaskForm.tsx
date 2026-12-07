@@ -67,7 +67,7 @@ export const GenericTaskForm: React.FC<Props> = ({
                 name={formItem.name}
                 label={formItem.label}
                 validation={{ required: formItem.required }}
-                style={{ maxWidth: "320px" }}
+                size={30}
               />
             )
           default:

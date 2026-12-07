@@ -11,6 +11,7 @@ import {
 import { PageHeading } from "app/components"
 import { useURLState } from "app/hooks"
 import { AddressSearchResults, HoaSearchResults } from "./SearchResults"
+import styles from "./SearchPage.module.css"
 
 const DELAY = 750
 const SWITCH_ID = "zoek-op-vve-naam"
@@ -59,11 +60,7 @@ export const SearchPage: React.FC = () => {
       <Grid.Cell span="all">
         <Column gap="large">
           <Row wrap gap="large" alignVertical="center">
-            <SearchField
-              onSubmit={onSubmit}
-              // As wide as in zaken-frontend; narrower on a small screen.
-              style={{ flex: "1 1 30rem", maxWidth: 600 }}
-            >
+            <SearchField onSubmit={onSubmit} className={styles.searchField}>
               <SearchField.Input
                 // Describes the field for screen readers.
                 label={placeholder}

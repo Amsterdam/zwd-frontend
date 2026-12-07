@@ -18,7 +18,6 @@ export const AmsterdamCrossSpinner: React.FC<Props> = ({
         <svg
           key={index}
           className={styles.cross}
-          style={{ animationDelay: `${index * 0.75}s` }}
           width="187"
           height="187"
           viewBox="0 0 187 187"

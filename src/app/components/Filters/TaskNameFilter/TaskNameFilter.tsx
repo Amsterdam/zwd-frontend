@@ -27,7 +27,7 @@ export const TaskNameFilter: React.FC<Props> = ({
   }
 
   return (
-    <Field className={styles.field} style={{ maxWidth: "30ch" }}>
+    <Field className={`${styles.field} ${styles.taskName}`}>
       <Label htmlFor="taskName">Open taak</Label>
       <Select
         id="taskName"

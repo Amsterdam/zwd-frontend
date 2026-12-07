@@ -1,0 +1,49 @@
+# AGENTS.md
+
+Instructies voor AI-codeerassistenten die in deze repo werken.
+
+ZWD (Zaken Woningkwaliteit en Duurzaamheid) is de applicatie van de gemeente Amsterdam voor het begeleiden van VvE's bij verduurzaming en woningkwaliteit: zaken aanmaken, taken uit de workflow afhandelen, contactpersonen en contactmeldingen per VvE bijhouden en gegevens importeren.
+
+## Stack
+
+Vite, TypeScript, React 19, Amsterdam Design System (`@amsterdam/design-system-*`), CSS Modules, react-hook-form en React Router (`createBrowserRouter`). De look and feel volgt `zaken-frontend`.
+
+- **Eerst een voorbeeld, dan uitrollen.** Elke nieuwe soort wijziging begint met één pilot (één hook, component of pagina) die getest en goedgekeurd wordt. Voer een patroon nooit in één keer door de hele codebase door.
+- Kijk voor een nieuw onderdeel eerst of het Amsterdam Design System het al heeft, en daarna of `zaken-frontend` er een voorbeeld van heeft.
+- Imports gebruiken de `app/`-alias voor `src/app/` (`app/components`, `app/state/rest`).
+
+## Structuur
+
+- `src/app/components`: gedeelde componenten (`Table`, `PageHeading`, `SectionHeading`, `DefaultLayout`, `Filters`, `forms`, `toasts`).
+- `src/app/pages`: de pagina's, elk in een eigen map met de componenten die alleen daar worden gebruikt.
+- `src/app/routing`: de routes en de titels van de pagina's (breadcrumbs en tabblad).
+- `src/app/state/rest`: de hooks voor de API (`useApiRequest`). Een mutatie geeft bij succes de response terug en bij een fout `undefined` (de fout wordt al afgehandeld).
+- `src/app/hooks`, `src/app/utils`, `src/app/styles`: gedeelde hooks, functies zonder React en globale stijlen.
+
+## Regels
+
+### Dependencies
+
+- Voeg geen nieuwe dependencies toe zonder expliciete toestemming. Los het eerst op met wat er al is.
+- Is een nieuwe dependency echt nodig, leg dan uit waarom en welke alternatieven je hebt overwogen.
+
+### Afspraken over de interface
+
+- **Pagina:** begint met `PageHeading` (breadcrumbs en titel) en zet zijn inhoud in eigen `Grid.Cell`'s van de `Grid` in `DefaultLayout`. Een cel is standaard een wit blok; `appearance="transparent"` voor iets op de grijze achtergrond (een melding, een knop onder de blokken).
+- **Koppen:** een blok of deel van een pagina krijgt een h2 met `SectionHeading`. De actie van dat blok (zoals "Contactpersoon toevoegen") staat rechts op dezelfde regel, niet op een eigen regel. Sla geen kopniveau over.
+- **Knoppen:** alleen de hoofdactie is een primaire knop; andere acties zijn `variant="secondary"`.
+- **Laden:** een `Skeleton` van ADS in de vorm van wat er komt, geen spinner op een wit blok. De Amsterdam-spinner (drie kruisen) is alleen voor het inloggen.
+- **Meldingen:** een geslaagde actie geeft een toast (`app/components/toasts`, `useToast`), alleen als de response er is. Een fout gaat via de foutafhandeling van de API of een ADS-`Alert`, geen toast. Een venster sluit pas na een geslaagde actie.
+- **Tabellen:** gebruik het gedeelde `Table`. Rijen zijn klikbaar (`onClickRow` met `useNavigateWithModifier`, zodat Ctrl/Cmd-klik een nieuw tabblad opent). Sorteren gaat via een apart veld "Sorteren op", niet via de kolomkop. Een kleine tabel zonder dat veld heeft een vaste volgorde.
+- **Filters, sorteren en paginering:** staan in de URL, met Nederlandse namen voor parameters en waarden.
+- **Statussen:** een ADS-`Badge`. Zonder kleur is een badge groen (geslaagd/afgerond).
+- **Gegevens van één item:** een ADS-`DataList`.
+- **Tabs:** binnen een pagina ADS-`Tabs` of `TabNavigation`, met de actieve tab in de URL (`?tab=`).
+- **Formulieren:** het gedeelde `Form` met de velden uit `app/components/forms`. Labels zijn bij voorkeur een vraag ("Wat wil je importeren?"). Een kort veld krijgt een breedte in tekens (`size`). Bij een paar keuzes keuzerondjes, bij een lange lijst een keuzelijst.
+- **Teksten:** Nederlands en met "je". Gebruik "-" en geen lange streepjes (— of –). De knop om te stoppen heet "Annuleren".
+- **Layout:** gebruik de layoutcomponenten van ADS (`Grid`, `Column`, `Row`) in plaats van eigen CSS. Geen inline `style`, behalve voor een waarde die pas in JavaScript bekend is; anders een CSS Module.
+- **Overrides:** `src/app/styles/design-system-overrides.css` bevat alleen overrides die echt nodig zijn, elk met een commentaar waarom.
+
+### Controleren
+
+Voor elke wijziging: `npm run typecheck`, `npm run lint`, `npm run format:check` en `npm test` moeten slagen.

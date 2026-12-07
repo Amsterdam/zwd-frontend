@@ -8,6 +8,7 @@ import {
   Skeleton
 } from "@amsterdam/design-system-react"
 import { Breadcrumbs } from "./Breadcrumbs"
+import styles from "./PageHeading.module.css"
 
 type Props = {
   /** The title of the page (the h1). */
@@ -30,7 +31,7 @@ export const PageHeading: React.FC<Props> = ({ label, icon, loading }) => (
       <Row gap="small" alignVertical="center">
         {icon && <Icon svg={icon} size="heading-1" />}
         {loading ? (
-          <Skeleton style={{ flex: "0 1 24rem" }}>
+          <Skeleton className={styles.skeleton}>
             <Skeleton.Heading />
           </Skeleton>
         ) : (

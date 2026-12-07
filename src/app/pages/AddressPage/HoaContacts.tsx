@@ -61,7 +61,7 @@ export const HoaContacts: React.FC<Props> = ({ hoaId }) => {
       header: "Acties",
       dataIndex: "actions",
       render: (_, record: Contact) => (
-        <div style={{ display: "flex", gap: "0.8rem" }}>
+        <Row gap="small">
           <CopyEmailButton email={record.email} name={record.fullname} />
           <EditHoaContact
             hoaId={hoaId}
@@ -73,7 +73,7 @@ export const HoaContacts: React.FC<Props> = ({ hoaId }) => {
             contact={record}
             label={`Verwijder ${record.fullname}`}
           />
-        </div>
+        </Row>
       )
     }
   ] as ColumnType<Contact>[]

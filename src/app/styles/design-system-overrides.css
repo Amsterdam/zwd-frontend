@@ -8,8 +8,8 @@
   hyphens: manual;
 }
 
-/* Error links in a form jump to the field's own id, right below its label.
-   This keeps the label in view when the field scrolls into view. */
+/* A jump to a field (an error link, the browser on an invalid field) lands on
+   its own id, right below its label. This keeps the label in view. */
 input,
 select,
 textarea {
@@ -21,14 +21,27 @@ textarea {
   padding-inline: 0;
 }
 
-h2.ams-heading:has(+ div > table) {
-  margin-block-end: 0.5em;
-}
-
+/* The heading of a dialog: ADS gives it the size of an h3; here the size of
+   an h2, so it stands out more above the fields of a form. */
 .ams-dialog h1 {
   font-size: var(--ams-heading-2-font-size);
 }
 
+/* A dialog with its buttons in the form instead of in the footer: the room
+   below them that the footer would give (the body has none). */
+.ams-dialog__body:last-child {
+  padding-block-end: var(--ams-dialog-footer-padding-block-end);
+}
+
+@media (min-width: 37.5rem) {
+  .ams-dialog__body:last-child {
+    padding-block-end: var(--ams-dialog-footer-vi-medium-padding-block-end);
+  }
+}
+
+/* An open accordion panel has no room below it, so its text runs into the next
+   heading; and its lists stick to the text above (the explanation on the
+   import page). */
 .ams-accordion__panel {
   padding-block-end: 1rem;
 }

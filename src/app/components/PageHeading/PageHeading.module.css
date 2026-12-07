@@ -1,0 +1,4 @@
+/* About as wide as a title, narrower on a small screen. */
+.skeleton {
+  flex: 0 1 24rem;
+}

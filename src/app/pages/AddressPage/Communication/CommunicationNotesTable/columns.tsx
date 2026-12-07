@@ -1,3 +1,4 @@
+import { Row } from "@amsterdam/design-system-react"
 import { ColumnType, DateTime } from "app/components"
 import DeleteCommunicationNote from "../actions/DeleteCommunicationNote"
 import UpdateCommunicationNote from "../actions/UpdateCommunicationNote"
@@ -28,10 +29,10 @@ export const createColumns = (
     dataIndex: "id",
     width: 80,
     render: (_, record) => (
-      <div style={{ display: "flex", gap: "0.8rem" }}>
+      <Row gap="small">
         <UpdateCommunicationNote hoaId={hoaId} communicationNote={record} />
         <DeleteCommunicationNote hoaId={hoaId} communicationNote={record} />
-      </div>
+      </Row>
     )
   }
 ]

@@ -7,7 +7,8 @@ import {
   Field,
   Label,
   FileInput,
-  Paragraph
+  Paragraph,
+  ErrorMessage
 } from "@amsterdam/design-system-react"
 
 const ACCEPTED_FILE_TYPES = "text/csv"
@@ -53,13 +54,13 @@ export const FileInputFieldCSV: React.FC<Props> = ({
   }
 
   return (
-    <Field>
+    <Field invalid={hasError}>
       <Label htmlFor={name}>{label}</Label>
       <Paragraph size="small">
         Alleen CSV-bestanden zijn toegestaan (maximaal {MAX_FILE_SIZE_MB} MB).
       </Paragraph>
       <FileInput
-        style={{ color: hasError ? "#EC0000" : "#000000", width: "100%" }}
+        aria-invalid={hasError || undefined}
         id={name}
         accept={ACCEPTED_FILE_TYPES}
         {...(register
@@ -69,9 +70,7 @@ export const FileInputFieldCSV: React.FC<Props> = ({
             })
           : {})}
       />
-      {hasError && (
-        <Paragraph style={{ color: "#EC0000" }}>{errorMessage}</Paragraph>
-      )}
+      {hasError && <ErrorMessage>{errorMessage}</ErrorMessage>}
     </Field>
   )
 }
