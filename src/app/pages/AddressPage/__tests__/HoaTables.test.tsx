@@ -3,6 +3,7 @@ import { render, screen, within } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router-dom"
 import { HoaCases } from "../HoaCases"
 import { HoaContacts } from "../HoaContacts"
+import { HoaOwners } from "../HoaOwners"
 
 vi.mock("app/state/rest", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -60,5 +61,19 @@ describe("the tables of a HOA", () => {
     renderInRouter(<HoaContacts hoaId={7} />)
 
     expect(firstCells(screen.getByRole("table"))).toEqual(["Anna", "Zeynep"])
+  })
+
+  it("links to the owners per apartment, as a link and not a button", () => {
+    const hoa = {
+      id: 7,
+      number_of_apartments: 10,
+      owners: []
+    } as unknown as components["schemas"]["HomeownerAssociation"]
+    renderInRouter(<HoaOwners hoa={hoa} />)
+
+    expect(
+      screen.getByRole("link", { name: "Bekijk eigenaren per woning" })
+    ).toHaveAttribute("href", "/vve/7/woningen")
+    expect(screen.queryByRole("button")).toBeNull()
   })
 })

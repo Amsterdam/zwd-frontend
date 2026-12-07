@@ -1,6 +1,6 @@
 import { ColumnType, Table, SectionHeading } from "app/components"
-import { Button } from "@amsterdam/design-system-react"
-import { useNavigate } from "react-router-dom"
+import { Column, StandaloneLink } from "@amsterdam/design-system-react"
+import { useHref, useLinkClickHandler } from "react-router-dom"
 import { useLinkState } from "app/routing/linkState"
 
 type HomeownerAssociationOwner = {
@@ -49,33 +49,38 @@ export const HoaOwners: React.FC<Props> = ({ hoa }) => {
       (a.name ?? "").localeCompare(b.name ?? "", "nl")
   )
   const columns = getColumns(hoa.number_of_apartments)
-  const navigate = useNavigate()
-  const linkState = useLinkState()
+  const woningenPath = `/vve/${hoa.id}/woningen`
+  const woningenHref = useHref(woningenPath)
+  // The current page goes along, for the breadcrumbs back to the VvE.
+  const handleWoningenClick = useLinkClickHandler(woningenPath, {
+    state: useLinkState()
+  })
 
   return (
-    <>
-      {/* The rows are groups (e.g. all private owners together), not single
-      owners: so no number of owners, but how the apartments are divided. */}
-      <SectionHeading
-        title="Verdeling van de woningen"
-        action={
-          <Button
-            onClick={() => {
-              window.scrollTo(0, 0)
-              void navigate(`/vve/${hoa?.id}/woningen`, { state: linkState })
-            }}
-            variant="secondary"
-          >
-            Bekijk eigenaren per woning
-          </Button>
-        }
-      />
-      <Table
-        data={owners}
-        columns={columns}
-        emptyPlaceholder="Geen eigenaren gevonden"
-      />
-    </>
+    <Column gap="large">
+      <section>
+        {/* The rows are groups (e.g. all private owners together), not single
+        owners: so no number of owners, but how the apartments are divided. */}
+        <SectionHeading title="Verdeling van de woningen" />
+        <Table
+          data={owners}
+          columns={columns}
+          emptyPlaceholder="Geen eigenaren gevonden"
+        />
+      </section>
+      {/* Below the table: the way to the details of this summary. Only goes
+      to another page: a link, not a button (also opens in a new tab). */}
+      <StandaloneLink
+        href={woningenHref}
+        onClick={(event) => {
+          handleWoningenClick(event)
+          if (!event.defaultPrevented) return
+          window.scrollTo(0, 0)
+        }}
+      >
+        Bekijk eigenaren per woning
+      </StandaloneLink>
+    </Column>
   )
 }
 

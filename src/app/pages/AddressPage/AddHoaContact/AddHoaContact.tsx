@@ -16,6 +16,7 @@ export const AddHoaContact: React.FC<Props> = ({ hoaId, label }) => {
     <>
       <Button
         key="id-add-contact"
+        variant="secondary"
         icon={PlusIcon}
         iconBefore
         onClick={openDialog}

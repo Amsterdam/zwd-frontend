@@ -42,7 +42,12 @@ export const CreateCommunicationNote: React.FC<
 
   return (
     <>
-      <Button icon={PlusIcon} iconBefore onClick={openDialog}>
+      <Button
+        variant="secondary"
+        icon={PlusIcon}
+        iconBefore
+        onClick={openDialog}
+      >
         Contactmelding toevoegen
       </Button>
       <CommunicationNoteDialog

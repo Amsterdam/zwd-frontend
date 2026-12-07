@@ -66,6 +66,7 @@ export const Annotation: React.FC<{ hoaId: number }> = ({ hoaId }) => {
         action={
           !isEditing && (
             <Button
+              variant="secondary"
               icon={hasAnnotation ? PencilIcon : PlusIcon}
               iconBefore
               onClick={toggleEdit}

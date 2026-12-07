@@ -30,8 +30,8 @@ Vite, TypeScript, React 19, Amsterdam Design System (`@amsterdam/design-system-*
 ### Afspraken over de interface
 
 - **Pagina:** begint met `PageHeading` (breadcrumbs en titel) en zet zijn inhoud in eigen `Grid.Cell`'s van de `Grid` in `DefaultLayout`. Een cel is standaard een wit blok; `appearance="transparent"` voor iets op de grijze achtergrond (een melding, een knop onder de blokken).
-- **Koppen:** een blok of deel van een pagina krijgt een h2 met `SectionHeading`. De actie van dat blok (zoals "Contactpersoon toevoegen") staat rechts op dezelfde regel, niet op een eigen regel. Sla geen kopniveau over.
-- **Knoppen:** alleen de hoofdactie is een primaire knop; andere acties zijn `variant="secondary"`.
+- **Koppen:** een blok of deel van een pagina krijgt een h2 met `SectionHeading`. De actie van dat blok (zoals "Contactpersoon toevoegen") staat rechts op dezelfde regel, niet op een eigen regel. Een link naar meer detail over de inhoud (zoals "Bekijk eigenaren per woning") staat onder de inhoud, niet naast de kop. Sla geen kopniveau over.
+- **Knoppen en links:** een knop doet iets, een link gaat ergens heen. Alleen de hoofdactie van een pagina (zoals "Nieuwe zaak aanmaken") is een primaire knop; andere acties zijn `variant="secondary"`. Wat alleen naar een andere pagina gaat, is een link (`RouterLink`, of een ADS-`StandaloneLink` met `useLinkClickHandler`), geen knop.
 - **Laden:** een `Skeleton` van ADS in de vorm van wat er komt, geen spinner op een wit blok. De Amsterdam-spinner (drie kruisen) is alleen voor het inloggen.
 - **Meldingen:** een geslaagde actie geeft een toast (`app/components/toasts`, `useToast`), alleen als de response er is. Een fout gaat via de foutafhandeling van de API of een ADS-`Alert`, geen toast. Een venster sluit pas na een geslaagde actie.
 - **Tabellen:** gebruik het gedeelde `Table`. Rijen zijn klikbaar (`onClickRow` met `useNavigateWithModifier`, zodat Ctrl/Cmd-klik een nieuw tabblad opent). Sorteren gaat via een apart veld "Sorteren op", niet via de kolomkop. Een kleine tabel zonder dat veld heeft een vaste volgorde.
