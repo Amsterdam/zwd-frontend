@@ -1,6 +1,5 @@
 import { DefaultLayout } from "app/components"
 import {
-  AuthPage,
   AddressPage,
   ApartmentsPage,
   CaseCreatePage,
@@ -70,10 +69,6 @@ const router = createBrowserRouter([
       {
         path: "import",
         element: <ImportPage />
-      },
-      {
-        path: "/auth",
-        element: <AuthPage />
       },
       {
         path: "vve",

@@ -1,13 +1,5 @@
-import {
-  Button,
-  DescriptionList,
-  Page,
-  Paragraph
-} from "@amsterdam/design-system-react"
-import { LogOutIcon } from "@amsterdam/design-system-react-icons"
-import { Spinner, PageHeading, PageGrid } from "app/components"
-import { useDecodedToken } from "app/hooks"
-import { useAuth } from "react-oidc-context"
+import { Page, Paragraph } from "@amsterdam/design-system-react"
+import { Spinner } from "app/components"
 import styles from "./AuthPage.module.css"
 
 type WrapperProps = {
@@ -37,39 +29,3 @@ export const LoggingInErrorPage: React.FC = () => (
     </Paragraph>
   </Wrapper>
 )
-
-export const AuthPage: React.FC = () => {
-  const auth = useAuth()
-  const decodedToken = useDecodedToken()
-
-  if (!decodedToken) return null
-
-  return (
-    <PageGrid>
-      <PageHeading label="Gebruiker gegevens" />
-      <DescriptionList>
-        <DescriptionList.Term>E-mail</DescriptionList.Term>
-        <DescriptionList.Description>
-          {decodedToken.email}
-        </DescriptionList.Description>
-        <DescriptionList.Term>Voornaam</DescriptionList.Term>
-        <DescriptionList.Description>
-          {decodedToken.given_name}
-        </DescriptionList.Description>
-        <DescriptionList.Term>Achternaam</DescriptionList.Term>
-        <DescriptionList.Description>
-          {decodedToken.family_name}
-        </DescriptionList.Description>
-      </DescriptionList>
-      <div>
-        <Button
-          variant="primary"
-          onClick={() => void auth.signoutRedirect()}
-          icon={LogOutIcon}
-        >
-          Uitloggen
-        </Button>
-      </div>
-    </PageGrid>
-  )
-}
