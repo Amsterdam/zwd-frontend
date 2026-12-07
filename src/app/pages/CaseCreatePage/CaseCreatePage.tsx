@@ -1,19 +1,21 @@
 import React, { useState } from "react"
-import { PencilIcon } from "@amsterdam/design-system-react-icons"
-import { Heading } from "@amsterdam/design-system-react"
-import { useNavigate, useParams } from "react-router-dom"
+import {
+  Column,
+  Grid,
+  Heading,
+  Paragraph,
+  Skeleton
+} from "@amsterdam/design-system-react"
+import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import {
   DateInputField,
   PageHeading,
   Form,
   RadioGroupFieldSet,
   TextAreaField,
-  FormActionButtons,
-  HoaName,
-  SectionDivider,
-  PageSpinner,
-  PageGrid
+  FormActionButtons
 } from "app/components"
+import { useToast } from "app/components/toasts/useToast"
 import { useCaseCreate, useHomeownerAssociation } from "app/state/rest"
 import ContactsFormFields from "./ContactsFormFields"
 import ActivationTeamFormFields from "./ActivationTeamFormFields"
@@ -25,9 +27,10 @@ import {
   APPLICATION_TYPES,
   ACTIVATIETEAM_TYPES
 } from "./formOptions"
-import mapData, { dummyValuesActivationTeam } from "./mapData"
+import mapData, { defaultDummyValues } from "./mapData"
 import type { CaseCreateFormTypes } from "./mapData"
-import { env } from "app/config/env"
+
+const DUMMY_DATA_PARAM = "dummydata"
 
 type ExecPostResponse = {
   data: {
@@ -41,6 +44,15 @@ export const CaseCreatePage: React.FC = () => {
   const [, { execPost }] = useCaseCreate()
   const [hoa, { isBusy }] = useHomeownerAssociation(Number(hoaId))
   const navigate = useNavigate()
+  const { showToast } = useToast()
+  const [searchParams] = useSearchParams()
+
+  // ?dummydata=true fills in the form with an energy advice, to test with
+  // (see the README).
+  const defaultValues =
+    searchParams.get(DUMMY_DATA_PARAM) === "true"
+      ? defaultDummyValues
+      : undefined
 
   const onSubmit = (data: CaseCreateFormTypes) => {
     if (!hoaId) return
@@ -52,6 +64,7 @@ export const CaseCreatePage: React.FC = () => {
         const zaakId = (resp as ExecPostResponse)?.data?.id
         if (zaakId) {
           void navigate(`/zaken/${zaakId}`)
+          showToast({ severity: "success", title: "Zaak aangemaakt" })
         }
       })
       .catch((err) => {
@@ -67,76 +80,88 @@ export const CaseCreatePage: React.FC = () => {
     : adviceOptionsForLargeHoa
 
   return (
-    <PageGrid>
-      <PageHeading label="Nieuwe zaak aanmaken" icon={PencilIcon} />
-      <>
-        <Heading level={3}>VvE</Heading>
-        {hoaId && <HoaName id={Number(hoaId)} />}
-        <SectionDivider text="Vul dit formulier in om een nieuwe zaak aan te maken" />
-        {isBusy ? (
-          <PageSpinner />
-        ) : (
-          <Form
-            onSubmit={onSubmit}
-            hasDummyButton={env.VITE_ENV === "LOCAL" || env.VITE_ENV === "ONT"}
-            dummyValues={dummyValuesActivationTeam}
-            formGrid={{ narrow: 4, medium: 6, wide: 6 }}
-          >
-            <DateInputField
-              name="request_date"
-              label="Wat is de aanvraagdatum?"
-              validation={{ required: true }}
-            />
-            <RadioGroupFieldSet
-              name="application_type"
-              label="Waarvoor is de aanvraag?"
-              options={optionsApplicationTypes}
-              validation={{ required: true }}
-            />
-            <RadioGroupFieldSet
-              name="advice_type"
-              label="Wat is het adviestype?"
-              options={adviceOptions}
-              validation={{ required: true }}
-              shouldShow={(formValues) =>
-                formValues.application_type === APPLICATION_TYPES.ADVIES
-              }
-            />
-            <ActivationTeamFormFields
-              name="ACTIVATION_TEAM_FORM"
-              shouldShow={(formValues) =>
-                formValues.application_type === APPLICATION_TYPES.ACTIVATIETEAM
-              }
-            />
-            <ContactsFormFields
-              name="CONTACTS_FORM"
-              shouldShow={(formValues) =>
-                (formValues.application_type === APPLICATION_TYPES.ADVIES &&
-                  (formValues.advice_type === ADVIES_TYPES.ENERGIEADVIES ||
-                    formValues.advice_type ===
-                      ADVIES_TYPES.HAALBAARHEIDSONDERZOEK)) ||
-                (formValues.application_type ===
-                  APPLICATION_TYPES.ACTIVATIETEAM &&
-                  (formValues.activationteam_type ===
-                    ACTIVATIETEAM_TYPES.INFORMATIEBIJEENKOMST ||
-                    formValues.activationteam_type ===
-                      ACTIVATIETEAM_TYPES.LEDENVERGADERING))
-              }
-            />
-            <TextAreaField
-              name="description"
-              label="Toelichting"
-              validation={{ required: false, maxLength: 1000 }}
-            />
-            <FormActionButtons
-              okText="Zaak aanmaken"
-              onCancel={() => void navigate(-1)}
-              loading={loading}
-              name="ACTION_BUTTONS"
-            />
-          </Form>
-        )}
-      </>
-    </PageGrid>
+    <>
+      <PageHeading label="Nieuwe zaak aanmaken" />
+      {/* As a form page in zaken-frontend: what it is about, then the form. */}
+      <Grid.Cell span="all">
+        <Column gap="x-large">
+          <Column gap="small">
+            <Heading level={2}>VvE</Heading>
+            {isBusy ? (
+              <Skeleton>
+                <Skeleton.Paragraph lines={1} />
+              </Skeleton>
+            ) : (
+              <Paragraph>{hoa?.name}</Paragraph>
+            )}
+          </Column>
+          {isBusy ? (
+            <Skeleton>
+              <Skeleton.Paragraph lines={6} />
+            </Skeleton>
+          ) : (
+            <Form
+              onSubmit={onSubmit}
+              defaultValues={defaultValues}
+              formGrid={{ narrow: 4, medium: 6, wide: 6 }}
+            >
+              <DateInputField
+                name="request_date"
+                label="Wat is de aanvraagdatum?"
+                validation={{ required: true }}
+              />
+              <RadioGroupFieldSet
+                name="application_type"
+                label="Waarvoor is de aanvraag?"
+                options={optionsApplicationTypes}
+                validation={{ required: true }}
+              />
+              <RadioGroupFieldSet
+                name="advice_type"
+                label="Wat is het adviestype?"
+                options={adviceOptions}
+                validation={{ required: true }}
+                shouldShow={(formValues) =>
+                  formValues.application_type === APPLICATION_TYPES.ADVIES
+                }
+              />
+              <ActivationTeamFormFields
+                name="ACTIVATION_TEAM_FORM"
+                shouldShow={(formValues) =>
+                  formValues.application_type ===
+                  APPLICATION_TYPES.ACTIVATIETEAM
+                }
+              />
+              <ContactsFormFields
+                name="CONTACTS_FORM"
+                shouldShow={(formValues) =>
+                  (formValues.application_type === APPLICATION_TYPES.ADVIES &&
+                    (formValues.advice_type === ADVIES_TYPES.ENERGIEADVIES ||
+                      formValues.advice_type ===
+                        ADVIES_TYPES.HAALBAARHEIDSONDERZOEK)) ||
+                  (formValues.application_type ===
+                    APPLICATION_TYPES.ACTIVATIETEAM &&
+                    (formValues.activationteam_type ===
+                      ACTIVATIETEAM_TYPES.INFORMATIEBIJEENKOMST ||
+                      formValues.activationteam_type ===
+                        ACTIVATIETEAM_TYPES.LEDENVERGADERING))
+                }
+              />
+              <TextAreaField
+                name="description"
+                label="Toelichting"
+                validation={{ required: false, maxLength: 1000 }}
+              />
+              <FormActionButtons
+                okText="Zaak aanmaken"
+                onCancel={() => void navigate(-1)}
+                loading={loading}
+                name="ACTION_BUTTONS"
+              />
+            </Form>
+          )}
+        </Column>
+      </Grid.Cell>
+    </>
   )
 }

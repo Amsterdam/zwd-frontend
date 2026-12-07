@@ -46,6 +46,16 @@ npm start
 ```
 This will start the development server and open the app in your default browser. http://localhost:5173/
 
+### Dummy data
+
+To test creating a case without filling in the whole form, add `?dummydata=true` to the URL of the form:
+
+```
+http://localhost:5173/vve/<id>/zaken/nieuw?dummydata=true
+```
+
+The form is then filled in with an energy advice (Advies - Energieadvies) with two contacts. Check the values and click "Zaak aanmaken". The values are in `defaultDummyValues` in `src/app/pages/CaseCreatePage/mapData.ts`.
+
 # Directory tree structure
 
 ```typescript

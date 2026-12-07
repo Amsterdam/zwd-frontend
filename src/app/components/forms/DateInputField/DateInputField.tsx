@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useId } from "react"
 import type {
   FieldValues,
   RegisterOptions,
@@ -24,13 +24,16 @@ export const DateInputField: React.FC<Props> = ({
 }) => {
   const { formState, register } = formMethods as UseFormReturn<FieldValues>
   const hasError = !!formState?.errors?.[name]
+  // Unique: the same field can be in several dialogs on one page.
+  const id = useId()
 
   return (
     <Field>
-      <Label htmlFor={name} optional={!validation?.required}>
+      <Label htmlFor={id} optional={!validation?.required}>
         {label}
       </Label>
       <DateInput
+        id={id}
         aria-describedby="date"
         invalid={hasError}
         type={type}

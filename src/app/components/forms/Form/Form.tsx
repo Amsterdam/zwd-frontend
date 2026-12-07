@@ -1,11 +1,11 @@
-import React, { ReactNode, useCallback, useEffect } from "react"
+import React, { ReactNode, useEffect } from "react"
 import {
   useForm,
   UseFormReturn,
   FieldValues,
   DefaultValues
 } from "react-hook-form"
-import { Button, Grid, GridColumnNumbers } from "@amsterdam/design-system-react"
+import { Grid, GridColumnNumbers } from "@amsterdam/design-system-react"
 import withExceptionCapturing from "app/utils/withExceptionCapturing"
 
 type FormProps<T extends FieldValues> = {
@@ -13,8 +13,6 @@ type FormProps<T extends FieldValues> = {
   children: ReactNode
   onSubmit: (data: T) => void
   formGrid?: GridColumnNumbers
-  hasDummyButton?: boolean
-  dummyValues?: DefaultValues<T>
 }
 
 const DEFAULT_GRID: GridColumnNumbers = { narrow: 4, medium: 8, wide: 12 }
@@ -28,9 +26,7 @@ export const Form = <T extends FieldValues>({
   defaultValues,
   children,
   onSubmit,
-  formGrid = DEFAULT_GRID,
-  hasDummyButton,
-  dummyValues
+  formGrid = DEFAULT_GRID
 }: FormProps<T>) => {
   const formMethods: UseFormReturn<T> = useForm<T>({
     defaultValues,
@@ -44,16 +40,11 @@ export const Form = <T extends FieldValues>({
     }
   }, [defaultValues, reset])
 
-  const handleReset = useCallback(() => {
-    if (hasDummyButton && dummyValues) {
-      reset(dummyValues)
-    }
-  }, [reset, dummyValues, hasDummyButton])
-
   return (
     <>
-      <Grid paddingBottom="x-large" style={{ paddingLeft: 0 }}>
-        <Grid.Cell span={formGrid} style={{ paddingLeft: 0 }}>
+      {/* The fields are narrower than the area they are in (as in zaken). */}
+      <Grid className="grid-in-cell">
+        <Grid.Cell span={formGrid} appearance="transparent">
           <form
             className="ams-gap-m"
             onSubmit={withExceptionCapturing(handleSubmit(onSubmit))}
@@ -74,11 +65,6 @@ export const Form = <T extends FieldValues>({
           </form>
         </Grid.Cell>
       </Grid>
-      {hasDummyButton && (
-        <Button variant="primary" onClick={handleReset}>
-          Voer dummy waarden in
-        </Button>
-      )}
     </>
   )
 }
