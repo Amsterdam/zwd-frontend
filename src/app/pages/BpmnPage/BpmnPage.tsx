@@ -36,11 +36,12 @@ export const BpmnPage: React.FC = () => {
       <Grid.Cell span="all">
         <Column>
           <Paragraph>
-            Een BPMN is een visuele weergave van een werkproces. Je ziet welke
-            stappen het proces bevat, in welke volgorde ze worden uitgevoerd en
-            waar keuzes of beslissingen worden gemaakt. Selecteer een proces en
-            een versie om het bijbehorende diagram te bekijken. Je kunt het
-            diagram verplaatsen door{" "}
+            Een BPMN (Business Process Model and Notation) is een visuele
+            weergave van een werkproces. Je ziet welke stappen het proces bevat,
+            in welke volgorde ze worden uitgevoerd en waar keuzes of
+            beslissingen worden gemaakt. Selecteer een proces en een versie om
+            het bijbehorende diagram te bekijken. Je kunt het diagram
+            verplaatsen door{" "}
             <strong>
               erop te klikken, de muisknop ingedrukt te houden en te slepen
             </strong>
