@@ -35,17 +35,17 @@ export const getColumns = (): ColumnType<DataType>[] => [
   {
     header: "Aanvraagtype",
     dataIndex: "case.application_type",
-    render: (text) => text || "–"
+    render: (text) => text || "-"
   },
   {
     header: "Adviestype",
     dataIndex: "case.advice_type",
-    render: (text) => text || "–"
+    render: (text) => text || "-"
   },
   {
     header: "Adviseur",
     dataIndex: "case.advisor",
-    render: (text) => text || "–"
+    render: (text) => text || "-"
   },
   {
     header: "Open taak",

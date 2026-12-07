@@ -39,7 +39,7 @@ const ImportResult: React.FC<ImportResultProps> = ({ result }) => {
     {
       header: "Kolomnaam",
       dataIndex: "field",
-      render: (_text: string, record: RowError) => record.field || "–"
+      render: (_text: string, record: RowError) => record.field || "-"
     },
     {
       header: "Foutmelding",

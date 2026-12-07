@@ -31,7 +31,7 @@ describe("error routes", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "404 – Oeps! We zijn de weg even kwijt."
+        name: "404 - Oeps! We zijn de weg even kwijt."
       })
     ).toBeInTheDocument()
     // Inside the layout: the menu is there.

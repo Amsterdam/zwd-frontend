@@ -42,17 +42,17 @@ const getColumns = (): ColumnType<DataType>[] => [
   {
     header: "Aanvraagtype",
     dataIndex: "application_type",
-    render: (text) => text || "–"
+    render: (text) => text || "-"
   },
   {
     header: "Adviestype",
     dataIndex: "advice_type",
-    render: (text) => text || "–"
+    render: (text) => text || "-"
   },
   {
     header: "Adviseur",
     dataIndex: "advisor",
-    render: (text) => text || "–"
+    render: (text) => text || "-"
   },
   {
     header: "Status",
@@ -66,7 +66,7 @@ const getColumns = (): ColumnType<DataType>[] => [
   {
     header: "Einddatum",
     dataIndex: "end_date",
-    render: (text) => (text ? formatDate(text) : "–")
+    render: (text) => (text ? formatDate(text) : "-")
   },
   {
     header: "Laatst gewijzigd",
