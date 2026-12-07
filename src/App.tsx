@@ -29,12 +29,19 @@ const App = () => {
     }
   }, [auth, hasTriedSignin])
 
-  if (auth.isLoading) {
+  if (auth.isLoading || auth.activeNavigator) {
     return <LoggingInPage />
   }
 
-  if (!auth.isAuthenticated) {
+  // A failed login: an error, or back from the login page without a user.
+  if (auth.error || (!auth.isAuthenticated && hasAuthParams())) {
     return <LoggingInErrorPage />
+  }
+
+  // On the way to the login page. Not the error page: react-oidc-context
+  // clears activeNavigator before the browser has left, so it would flash.
+  if (!auth.isAuthenticated) {
+    return <LoggingInPage />
   }
 
   return (
