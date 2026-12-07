@@ -27,6 +27,7 @@ export const TasksPage: React.FC = () => {
     isSmallHoa,
     updateContextTasks
   } = useContext(ContextValues)["tasks"]
+  const context = useContext(ContextValues)["tasks"]
   const [dataSource, { isBusy }] = useTasks(
     pagination,
     district,
@@ -83,7 +84,11 @@ export const TasksPage: React.FC = () => {
     <PageGrid>
       <PageHeading label={`Takenoverzicht (${count})`} />
       <TasksFilters />
-      <ActiveFilters contextName="tasks" />
+      <ActiveFilters
+        contextName="tasks"
+        filters={context}
+        onChange={updateContextTasks}
+      />
       <Table
         columns={columnsFiltered}
         data={results}

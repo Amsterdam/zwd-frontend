@@ -1,5 +1,6 @@
 import React from "react"
 import { Field, Label, Select } from "@amsterdam/design-system-react"
+import styles from "../filters.module.css"
 
 type Props = {
   onChangeFilter: (value: number) => void
@@ -17,9 +18,14 @@ export const CountSelectFilter: React.FC<Props> = ({
   }
 
   return (
-    <Field>
+    <Field className={styles.field}>
       <Label htmlFor="count">{label}</Label>
-      <Select id="count" onChange={onChange} value={value}>
+      <Select
+        id="count"
+        className={styles.select}
+        onChange={onChange}
+        value={value}
+      >
         <Select.Option key="Nul" value={0}>
           Alle aantallen
         </Select.Option>

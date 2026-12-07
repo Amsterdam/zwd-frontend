@@ -1,19 +1,18 @@
-import React, { useContext } from "react"
+import React from "react"
 import { Field, Label } from "@amsterdam/design-system-react"
-import { ContextValues } from "app/state/context/ValueProvider"
 import { useNeighborhoods } from "app/state/rest"
 import { MultiSelectField } from "app/components/MultiSelectField/MultiSelectField"
+import styles from "../filters.module.css"
 
 type Props = {
   onChangeFilter: (values: string[]) => void
-  contextName: "cases" | "tasks" | "hoas"
+  value: string[]
 }
 
 export const NeighborhoodFilter: React.FC<Props> = ({
-  contextName,
+  value,
   onChangeFilter
 }) => {
-  const { neighborhood } = useContext(ContextValues)[contextName]
   const [neighborhoods] = useNeighborhoods()
 
   const options: Option[] =
@@ -23,11 +22,12 @@ export const NeighborhoodFilter: React.FC<Props> = ({
     })) || []
 
   return (
-    <Field>
+    <Field className={styles.multiSelect}>
       <Label htmlFor="buurten">Buurten</Label>
       <MultiSelectField
+        id="buurten"
         onChange={onChangeFilter}
-        value={neighborhood}
+        value={value}
         options={options}
         placeholder="Selecteer buurten"
       />

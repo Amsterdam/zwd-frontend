@@ -1,5 +1,6 @@
 import {
   Column,
+  Grid,
   Heading,
   Icon,
   type IconProps,
@@ -15,20 +16,20 @@ type Props = {
 }
 
 /**
- * The top of a page: the breadcrumbs and the title (from zaken-frontend).
- * Every page starts with one.
- *
- * TODO step 4: becomes its own transparent Grid.Cell once the pages render
- * their own cells.
+ * The top of a page: the breadcrumbs and the title in one transparent
+ * Grid.Cell, as in zaken-frontend. In cells of their own the gap of the Grid
+ * would come between them. Every page starts with one.
  */
 export const PageHeading: React.FC<Props> = ({ label, icon }) => (
-  <Column gap="small">
-    <Breadcrumbs />
-    <Row gap="small" alignVertical="center">
-      {icon && <Icon svg={icon} size="heading-1" />}
-      <Heading level={1}>{label}</Heading>
-    </Row>
-  </Column>
+  <Grid.Cell span="all" appearance="transparent">
+    <Column gap="small">
+      <Breadcrumbs />
+      <Row gap="small" alignVertical="center">
+        {icon && <Icon svg={icon} size="heading-1" />}
+        <Heading level={1}>{label}</Heading>
+      </Row>
+    </Column>
+  </Grid.Cell>
 )
 
 export default PageHeading

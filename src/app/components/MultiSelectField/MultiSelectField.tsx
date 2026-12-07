@@ -5,6 +5,8 @@ const COLOR_HIGHLIGHT = "#2f68d5"
 const COLOR_HOVER_CLEAR_INDICATOR = "#767676"
 
 type Props = {
+  /** For the Label (htmlFor) of the field. */
+  id?: string
   options: Option[]
   onChange: (value: string[]) => void
   value: string[]
@@ -12,6 +14,7 @@ type Props = {
 }
 
 export const MultiSelectField = ({
+  id,
   options,
   onChange,
   value,
@@ -21,8 +24,9 @@ export const MultiSelectField = ({
   const customStyles: StylesConfig = {
     control: (base, state) => ({
       ...base,
-      width: "auto",
-      minWidth: "250px",
+      // As high as an ADS Select, next to which it stands in the filters.
+      minHeight:
+        "calc(2 * var(--ams-select-padding-block) + var(--ams-select-line-height) * var(--ams-select-font-size) + 2 * var(--ams-select-border-width))",
       backgroundColor: "var(--ams-select-background-color)",
       borderColor: state.isFocused
         ? "var(--ams-select-hover-border-color)"
@@ -108,7 +112,7 @@ export const MultiSelectField = ({
   return (
     <Select
       isMulti
-      name="neighborhoods"
+      inputId={id}
       options={options}
       styles={customStyles}
       placeholder={placeholder}

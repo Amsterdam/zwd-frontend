@@ -1,6 +1,5 @@
 import React, { useMemo } from "react"
-import { SmallSkeleton } from "app/components"
-import TableCell from "./components/TableCell/TableCell"
+import { Skeleton, Table as ADSTable } from "@amsterdam/design-system-react"
 import TableHeader from "./components/TableHeader/TableHeader"
 import TablePagination from "./components/TablePagination/TablePagination"
 import devWarning from "app/utils/devWarning"
@@ -9,12 +8,6 @@ import useSorter from "./hooks/useSorter"
 import { TableType, SortingType, DESCEND } from "./types"
 import { getValueByPath } from "app/utils/getValueByPath"
 import styles from "./Table.module.css"
-
-// Create dummydata for loading skeleton based on the columns.length and numLoadingRows property.
-const createLoadingData = (numColumns: number, numRows: number): string[][] =>
-  Array.from({ length: numRows }, () =>
-    Array.from({ length: numColumns }, () => "")
-  )
 
 export const Table = <R extends object = object>(props: TableType<R>) => {
   const {
@@ -124,9 +117,11 @@ export const Table = <R extends object = object>(props: TableType<R>) => {
   }, [pagination, sortedData, mergedPagination])
 
   // ============================ Render ============================
+  // A clickable row is reachable with the keyboard through a link in it
+  // (e.g. "Zaakdetails"); its click reaches the row.
   return (
     <div className={styles.wrap} data-testid="table">
-      <table className={styles.styledTable}>
+      <ADSTable className={styles.table}>
         {(showHeadWhenEmpty || !isEmpty) && (
           <TableHeader
             columns={columns}
@@ -134,15 +129,17 @@ export const Table = <R extends object = object>(props: TableType<R>) => {
             sorting={mergedSorting}
           />
         )}
-        <tbody>
+        <ADSTable.Body>
           {!loading &&
             pageData?.map((rowData, index) => (
-              <tr
+              <ADSTable.Row
                 key={index}
                 onClick={(event: React.MouseEvent) =>
                   onClickRow?.(rowData, index, event)
                 }
-                className={`${styles.row} ${onClickRow !== undefined ? styles.rowClickable : ""}`.trim()}
+                className={
+                  onClickRow !== undefined ? styles.rowClickable : undefined
+                }
               >
                 {columns.map((column, index) => {
                   const text: string = column.dataIndex
@@ -152,43 +149,43 @@ export const Table = <R extends object = object>(props: TableType<R>) => {
                     ? column.render(text, rowData)
                     : text
                   return (
-                    <TableCell
+                    <ADSTable.Cell
                       key={index}
-                      borderLeft={column.borderLeft}
+                      className={
+                        column.borderLeft ? styles.borderLeft : undefined
+                      }
                       data-testid="table-cell"
                     >
                       {node}
-                    </TableCell>
+                    </ADSTable.Cell>
                   )
                 })}
-              </tr>
+              </ADSTable.Row>
             ))}
           {loading &&
-            createLoadingData(columns.length, numLoadingRows).map(
-              (row, index) => (
-                <tr key={index} className={styles.row}>
-                  {row.map((_, index) => (
-                    <TableCell data-testid="table-cell" key={index}>
-                      <SmallSkeleton
-                        maxRandomWidth={columns[index].width ?? 30}
-                      />
-                    </TableCell>
-                  ))}
-                </tr>
-              )
-            )}
+            Array.from({ length: numLoadingRows }, (_, rowIndex) => (
+              <ADSTable.Row key={rowIndex}>
+                {columns.map((_, index) => (
+                  <ADSTable.Cell data-testid="table-cell" key={index}>
+                    <Skeleton>
+                      <Skeleton.Paragraph lines={1} />
+                    </Skeleton>
+                  </ADSTable.Cell>
+                ))}
+              </ADSTable.Row>
+            ))}
           {!loading && isEmpty && (
-            <tr>
-              <TableCell
-                className={styles.noValuesPlaceholder}
+            <ADSTable.Row>
+              <ADSTable.Cell
+                className={styles.emptyPlaceholder}
                 colSpan={columns.length}
               >
                 {emptyPlaceholder}
-              </TableCell>
-            </tr>
+              </ADSTable.Cell>
+            </ADSTable.Row>
           )}
-        </tbody>
-      </table>
+        </ADSTable.Body>
+      </ADSTable>
       {pagination !== false && !isEmpty && (
         <TablePagination {...mergedPagination} />
       )}

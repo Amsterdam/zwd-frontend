@@ -1,4 +1,3 @@
-import { useMemo } from "react"
 import type { Options } from "./"
 import { makeApiUrl, useErrorHandler } from "./hooks/utils"
 import useApiRequest from "./hooks/useApiRequest"
@@ -7,6 +6,7 @@ import { getOrderingQueryParam, cleanParamObject } from "./utils"
 
 // You can add multiple sorting options here like `request_date: "request_date, id"`
 export const SORTING_INDEX_MAPPING: Record<string, string> = {
+  id: "id",
   advice_type: "advice_type",
   advisor: "advisor",
   application_type: "application_type",
@@ -30,72 +30,60 @@ export const SORTING_INDEX_MAPPING: Record<string, string> = {
   activationteam_cases_count: "activationteam_cases_count"
 }
 
+/** The filters, sorting and page of the cases overview (see useCasesFilters). */
+export type CasesQuery = {
+  adviceType: string
+  advisor: string[]
+  applicationType: string
+  caseCloseReason: string[]
+  district: string[]
+  endDateRangeAfter: string
+  endDateRangeBefore: string
+  isClosedFilter: string
+  isSmallHoa: string
+  neighborhood: string[]
+  requestDateRangeAfter: string
+  requestDateRangeBefore: string
+  searchString: string
+  sorting: TABLE.Sorting
+  status: string[]
+}
+
+/** The query parameters of the API for the cases overview (and its Excel). */
+export const getCasesQueryParams = (
+  query: CasesQuery
+): Record<string, Value> => ({
+  advice_type: query.adviceType,
+  application_type: query.applicationType,
+  request_date_range_after: query.requestDateRangeAfter,
+  request_date_range_before: query.requestDateRangeBefore,
+  end_date_range_after: query.endDateRangeAfter,
+  end_date_range_before: query.endDateRangeBefore,
+  closed: query.isClosedFilter,
+  district: query.district,
+  is_small_hoa: query.isSmallHoa,
+  neighborhood: query.neighborhood,
+  advisor: query.advisor,
+  case_close_reason: query.caseCloseReason,
+  search: query.searchString,
+  status: query.status,
+  ordering: getOrderingQueryParam(query.sorting, SORTING_INDEX_MAPPING)
+})
+
 export const useCases = (
-  pagination: TABLE.Pagination,
-  adviceType?: string,
-  applicationType?: string,
-  requestDateRangeAfter?: string,
-  requestDateRangeBefore?: string,
-  district?: string[],
-  endDateRangeAfter?: string,
-  endDateRangeBefore?: string,
-  isClosedFilter?: string,
-  isSmallHoa?: string,
-  neighborhood?: string[],
-  advisor?: string[],
-  caseCloseReason?: string[],
-  searchString?: string,
-  sorting?: TABLE.Sorting,
-  status?: string[],
-  wijk?: string,
+  query: CasesQuery & { pagination: TABLE.Pagination },
   options?: Options
 ) => {
   const handleError = useErrorHandler()
+  const { pagination } = query
 
-  const queryString = useMemo(() => {
-    const params: Record<string, Value> = {
-      page: pagination?.page ?? 1,
-      page_size: pagination?.pageSize ?? 25,
-      advice_type: adviceType,
-      application_type: applicationType,
-      request_date_range_after: requestDateRangeAfter,
-      request_date_range_before: requestDateRangeBefore,
-      end_date_range_after: endDateRangeAfter,
-      end_date_range_before: endDateRangeBefore,
-      closed: isClosedFilter,
-      district,
-      is_small_hoa: isSmallHoa,
-      neighborhood,
-      advisor,
-      case_close_reason: caseCloseReason,
-      search: searchString,
-      status,
-      wijk,
-      ordering: sorting
-        ? getOrderingQueryParam(sorting, SORTING_INDEX_MAPPING)
-        : undefined
-    }
-    return stringifyQueryParams(cleanParamObject(params))
-  }, [
-    pagination.page,
-    pagination.pageSize,
-    adviceType,
-    applicationType,
-    requestDateRangeAfter,
-    requestDateRangeBefore,
-    district,
-    endDateRangeAfter,
-    endDateRangeBefore,
-    isClosedFilter,
-    isSmallHoa,
-    neighborhood,
-    advisor,
-    caseCloseReason,
-    searchString,
-    status,
-    wijk,
-    sorting
-  ])
+  const queryString = stringifyQueryParams(
+    cleanParamObject({
+      page: pagination.page ?? 1,
+      page_size: pagination.pageSize ?? 25,
+      ...getCasesQueryParams(query)
+    })
+  )
 
   return useApiRequest<components["schemas"]["PaginatedCaseListList"]>({
     ...options,

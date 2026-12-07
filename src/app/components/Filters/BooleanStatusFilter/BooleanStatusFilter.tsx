@@ -1,5 +1,6 @@
-import React from "react"
+import React, { useId } from "react"
 import { Field, Label, Select } from "@amsterdam/design-system-react"
+import styles from "../filters.module.css"
 
 type Props = {
   label: string
@@ -18,14 +19,21 @@ export const BooleanStatusFilter: React.FC<Props> = ({
   onChangeFilter,
   value
 }) => {
+  const id = useId()
+
   const onChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     onChangeFilter(e.currentTarget.value)
   }
 
   return (
-    <Field>
-      <Label htmlFor={label}>{label}</Label>
-      <Select id={label} onChange={onChange} value={value}>
+    <Field className={styles.field}>
+      <Label htmlFor={id}>{label}</Label>
+      <Select
+        id={id}
+        className={styles.select}
+        onChange={onChange}
+        value={value}
+      >
         <Select.Option value="">{allLabel}</Select.Option>
         <Select.Option value="true">{trueLabel}</Select.Option>
         <Select.Option value="false">{falseLabel}</Select.Option>

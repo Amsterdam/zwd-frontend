@@ -27,7 +27,14 @@ export const TasksFilters = () => {
     isSmallHoa,
     pagination,
     showAllFilters,
-    updateContextTasks
+    updateContextTasks,
+    advisor,
+    adviceType,
+    applicationType,
+    district,
+    neighborhood,
+    searchString,
+    status
   } = useContext(ContextValues)[TASKS]
 
   const onChangeFilter = (key: string, item: string | boolean | string[]) => {
@@ -54,44 +61,47 @@ export const TasksFilters = () => {
   return (
     <Row wrap>
       <Search
-        contextName={TASKS}
+        value={searchString}
         onSearch={(value: string) => onChangeFilter("searchString", value)}
         placeholder="Zoek op zaak ID of statutaire naam"
       />
-      <PageSizeFilter contextName={TASKS} onChangePageSize={onChangePageSize} />
+      <PageSizeFilter
+        value={pagination.pageSize}
+        onChangePageSize={onChangePageSize}
+      />
       <TaskNameFilter
         onChangeFilter={(value: string) => onChangeFilter("taskName", value)}
       />
       <StatusFilter
-        contextName={TASKS}
+        value={status}
         onChangeFilter={(value: string[]) => onChangeFilter("status", value)}
       />
       <DistrictFilter
-        contextName={TASKS}
+        value={district}
         onChangeFilter={(value: string[]) => onChangeFilter("district", value)}
       />
       {showAllFilters ? (
         <>
           <NeighborhoodFilter
-            contextName={TASKS}
+            value={neighborhood}
             onChangeFilter={(value: string[]) =>
               onChangeFilter("neighborhood", value)
             }
           />
           <ApplicationTypeFilter
-            contextName={TASKS}
+            value={applicationType}
             onChangeFilter={(value: string) =>
               onChangeFilter("applicationType", value)
             }
           />
           <AdviceTypeFilter
-            contextName={TASKS}
+            value={adviceType}
             onChangeFilter={(value: string) =>
               onChangeFilter("adviceType", value)
             }
           />
           <AdvisorFilter
-            contextName={TASKS}
+            value={advisor}
             onChangeFilter={(value: string[]) =>
               onChangeFilter("advisor", value)
             }

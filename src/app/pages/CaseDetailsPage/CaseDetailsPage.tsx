@@ -6,7 +6,13 @@ import {
   ConnectedCirclesIcon,
   DocumentCheckMarkIcon
 } from "@amsterdam/design-system-react-icons"
-import { Icon, type IconProps, Row, Tabs } from "@amsterdam/design-system-react"
+import {
+  Grid,
+  Icon,
+  type IconProps,
+  Row,
+  Tabs
+} from "@amsterdam/design-system-react"
 import { useCase } from "app/state/rest"
 import { isNotFoundError } from "app/state/rest/utils/isNotFoundError"
 import { NotFoundPage } from "app/pages/NotFoundPage/NotFoundPage"
@@ -43,7 +49,11 @@ export const CaseDetailsPage: React.FC = () => {
   }
 
   if (isBusy) {
-    return <PageSpinner />
+    return (
+      <Grid.Cell span="all">
+        <PageSpinner />
+      </Grid.Cell>
+    )
   }
 
   return (

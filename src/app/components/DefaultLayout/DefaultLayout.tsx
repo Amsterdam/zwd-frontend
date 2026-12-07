@@ -81,11 +81,9 @@ export const DefaultLayout: React.FC = () => {
 
         <main className="ams-page__area--body" id="main">
           <Grid paddingVertical="large" gapVertical="large">
-            {/* TODO step 4: the pages render their own Grid.Cell's. Until
-                then each page sits in one white cell. */}
-            <Grid.Cell span="all">
-              <Outlet />
-            </Grid.Cell>
+            {/* The pages render one or more Grid.Cell's (white areas in
+                compact mode). */}
+            <Outlet />
           </Grid>
         </main>
       </Page>

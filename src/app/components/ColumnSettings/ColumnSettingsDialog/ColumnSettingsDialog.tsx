@@ -42,7 +42,7 @@ export const ColumnSettingsDialog = ({
 
   const allColumns =
     contextName === "cases"
-      ? getCasesColumns({ dataIndex: "", order: "DESCEND" })
+      ? getCasesColumns()
       : getTasksColumns({ dataIndex: "", order: "DESCEND" })
 
   const handleColumnToggle = (dataIndex: string, checked: boolean) => {

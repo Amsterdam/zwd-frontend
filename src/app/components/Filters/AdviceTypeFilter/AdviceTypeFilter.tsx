@@ -1,26 +1,29 @@
-import React, { useContext } from "react"
+import React from "react"
 import { Field, Label, Select } from "@amsterdam/design-system-react"
-import { ContextValues } from "app/state/context/ValueProvider"
+import styles from "../filters.module.css"
 
 type Props = {
   onChangeFilter: (value: string) => void
-  contextName: "cases" | "tasks"
+  value: string
 }
 
 export const AdviceTypeFilter: React.FC<Props> = ({
-  contextName,
+  value,
   onChangeFilter
 }) => {
-  const { adviceType } = useContext(ContextValues)[contextName]
-
   const onChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     onChangeFilter(e.currentTarget.value)
   }
 
   return (
-    <Field>
+    <Field className={styles.field}>
       <Label htmlFor="adviceType">Adviestype</Label>
-      <Select id="adviceType" onChange={onChange} value={adviceType}>
+      <Select
+        id="adviceType"
+        className={styles.select}
+        onChange={onChange}
+        value={value}
+      >
         <Select.Option key="" value="">
           Alle adviestypes
         </Select.Option>

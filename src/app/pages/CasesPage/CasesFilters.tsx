@@ -1,7 +1,6 @@
-import { useContext } from "react"
-import { Button, Field, Row } from "@amsterdam/design-system-react"
-import { FilterIcon } from "@amsterdam/design-system-react-icons"
-import { ContextValues } from "app/state/context/ValueProvider"
+import { useState } from "react"
+import { Button } from "@amsterdam/design-system-react"
+import { CloseIcon, FilterIcon } from "@amsterdam/design-system-react-icons"
 import {
   AdviceTypeFilter,
   ApplicationTypeFilter,
@@ -15,165 +14,186 @@ import {
   NeighborhoodFilter,
   BooleanStatusFilter,
   AdvisorFilter,
-  CaseCloseReasonFilter,
-  ResetFiltersButton
+  CaseCloseReasonFilter
 } from "app/components"
+import styles from "app/components/Filters/filters.module.css"
+import CasesSorting from "./CasesSorting"
+import {
+  type CasesFilters as Filters,
+  defaultCasesFilters as defaults,
+  hasActiveCasesFilters,
+  useCasesFilters
+} from "./useCasesFilters"
 
-const CASES = "cases"
+// The filters behind "Alle filters".
+const moreFilters: (keyof Filters)[] = [
+  "neighborhood",
+  "applicationType",
+  "adviceType",
+  "advisor",
+  "caseCloseReason",
+  "isSmallHoa",
+  "requestDateRangeAfter",
+  "requestDateRangeBefore",
+  "endDateRangeAfter",
+  "endDateRangeBefore"
+]
 
+/**
+ * The search, the filters and the sorting of the cases overview, in one
+ * wrapping row above the table (as in zaken-frontend). A filter applies as
+ * soon as you change it; the less used ones are behind "Alle filters".
+ */
 export const CasesFilters = () => {
-  const {
-    requestDateRangeAfter,
-    requestDateRangeBefore,
-    endDateRangeAfter,
-    endDateRangeBefore,
-    isClosedFilter,
-    isSmallHoa,
-    pagination,
-    showAllFilters,
-    updateContextCases
-  } = useContext(ContextValues)[CASES]
+  const { filters, update } = useCasesFilters()
 
-  const onChangeFilter = (key: string, item: string | boolean | string[]) => {
-    const casesContextItem = {
-      [key]: item,
-      pagination: {
-        ...pagination,
-        page: 1
-      }
-    }
-    updateContextCases(casesContextItem)
-  }
+  // Open when one of them is in use, e.g. after following a link.
+  const [showAllFilters, setShowAllFilters] = useState(() =>
+    moreFilters.some(
+      (key) => JSON.stringify(filters[key]) !== JSON.stringify(defaults[key])
+    )
+  )
 
-  const onChangePageSize = (pageSize: string) => {
-    updateContextCases({
-      pagination: {
-        ...pagination,
-        pageSize: parseInt(pageSize),
-        page: 1
-      }
-    })
-  }
+  // Each change of a filter goes back to page 1.
+  const onChangeFilter = <K extends keyof Filters>(key: K, value: Filters[K]) =>
+    update(({ pagination }) => ({
+      [key]: value,
+      pagination: { ...pagination, page: 1 }
+    }))
+
+  const onChangeSorting = (sorting: Filters["sorting"]) =>
+    update(({ pagination }) => ({
+      sorting,
+      pagination: { ...pagination, page: 1 }
+    }))
+
+  const onChangePageSize = (pageSize: string) =>
+    update({ pagination: { page: 1, pageSize: parseInt(pageSize) } })
+
+  // Back to the defaults, the search included; the sorting and the page size stay.
+  const onResetFilters = () =>
+    update(({ sorting, pagination }) => ({
+      ...defaults,
+      sorting,
+      pagination: { ...pagination, page: 1 }
+    }))
 
   return (
-    <Row wrap>
+    <div className={styles.filters}>
       <Search
-        contextName={CASES}
-        onSearch={(value: string) => onChangeFilter("searchString", value)}
+        value={filters.searchString}
+        onSearch={(value) => onChangeFilter("searchString", value)}
         placeholder="Zoek op ID, Excel ID of statutaire naam"
       />
-      <PageSizeFilter contextName={CASES} onChangePageSize={onChangePageSize} />
       <BooleanStatusFilter
         label="Toon zaken"
         allLabel="Alle zaken"
         trueLabel="Gesloten zaken"
         falseLabel="Open zaken"
-        onChangeFilter={(value: string) =>
-          onChangeFilter("isClosedFilter", value)
-        }
-        value={isClosedFilter}
+        onChangeFilter={(value) => onChangeFilter("isClosedFilter", value)}
+        value={filters.isClosedFilter}
       />
       <StatusFilter
-        contextName={CASES}
-        onChangeFilter={(value: string[]) => onChangeFilter("status", value)}
+        value={filters.status}
+        onChangeFilter={(value) => onChangeFilter("status", value)}
       />
       <DistrictFilter
-        contextName={CASES}
-        onChangeFilter={(value: string[]) => onChangeFilter("district", value)}
+        value={filters.district}
+        onChangeFilter={(value) => onChangeFilter("district", value)}
       />
-      {showAllFilters ? (
+      {showAllFilters && (
         <>
           <NeighborhoodFilter
-            contextName={CASES}
-            onChangeFilter={(value: string[]) =>
-              onChangeFilter("neighborhood", value)
-            }
+            value={filters.neighborhood}
+            onChangeFilter={(value) => onChangeFilter("neighborhood", value)}
           />
           <ApplicationTypeFilter
-            contextName={CASES}
-            onChangeFilter={(value: string) =>
-              onChangeFilter("applicationType", value)
-            }
+            value={filters.applicationType}
+            onChangeFilter={(value) => onChangeFilter("applicationType", value)}
           />
           <AdviceTypeFilter
-            contextName={CASES}
-            onChangeFilter={(value: string) =>
-              onChangeFilter("adviceType", value)
-            }
+            value={filters.adviceType}
+            onChangeFilter={(value) => onChangeFilter("adviceType", value)}
           />
           <AdvisorFilter
-            contextName={CASES}
-            onChangeFilter={(value: string[]) =>
-              onChangeFilter("advisor", value)
-            }
+            value={filters.advisor}
+            onChangeFilter={(value) => onChangeFilter("advisor", value)}
           />
           <CaseCloseReasonFilter
-            onChangeFilter={(value: string[]) =>
-              onChangeFilter("caseCloseReason", value)
-            }
+            value={filters.caseCloseReason}
+            onChangeFilter={(value) => onChangeFilter("caseCloseReason", value)}
           />
           <BooleanStatusFilter
             label="VvE grootte"
             allLabel="Alle VvE's"
             trueLabel="Kleine VvE's"
             falseLabel="Grote VvE's"
-            onChangeFilter={(value: string) =>
-              onChangeFilter("isSmallHoa", value)
-            }
-            value={isSmallHoa}
+            onChangeFilter={(value) => onChangeFilter("isSmallHoa", value)}
+            value={filters.isSmallHoa}
           />
           <DateFilter
-            value={requestDateRangeAfter}
+            value={filters.requestDateRangeAfter}
             label="Aanvraagdatum na"
-            onChangeFilter={(value: string) =>
+            onChangeFilter={(value) =>
               onChangeFilter("requestDateRangeAfter", value)
             }
           />
           <DateFilter
-            value={requestDateRangeBefore}
+            value={filters.requestDateRangeBefore}
             label="Aanvraagdatum voor"
-            onChangeFilter={(value: string) =>
+            onChangeFilter={(value) =>
               onChangeFilter("requestDateRangeBefore", value)
             }
           />
           <DateFilter
-            value={endDateRangeAfter}
+            value={filters.endDateRangeAfter}
             label="Einddatum na"
-            onChangeFilter={(value: string) =>
+            onChangeFilter={(value) =>
               onChangeFilter("endDateRangeAfter", value)
             }
           />
           <DateFilter
-            value={endDateRangeBefore}
+            value={filters.endDateRangeBefore}
             label="Einddatum voor"
-            onChangeFilter={(value: string) =>
+            onChangeFilter={(value) =>
               onChangeFilter("endDateRangeBefore", value)
             }
           />
         </>
-      ) : (
-        <Field className="align-bottom">
-          <Button
-            id="filter-button"
-            icon={FilterIcon}
-            iconBefore
-            onClick={() => onChangeFilter("showAllFilters", true)}
-          >
-            Alle filters
-          </Button>
-        </Field>
       )}
-
-      <ResetFiltersButton contextName={CASES} />
-
-      <Field className="align-bottom">
-        <DownloadExcel />
-      </Field>
-
-      <Field className="align-bottom">
-        <ColumnSettings contextName={CASES} />
-      </Field>
-    </Row>
+      {/* The settings of the view come after the filters. */}
+      <CasesSorting sorting={filters.sorting} onChange={onChangeSorting} />
+      <PageSizeFilter
+        value={filters.pagination.pageSize}
+        onChangePageSize={onChangePageSize}
+      />
+      {!showAllFilters && (
+        <Button
+          className={styles.alignBottom}
+          icon={FilterIcon}
+          iconBefore
+          onClick={() => setShowAllFilters(true)}
+        >
+          Alle filters
+        </Button>
+      )}
+      {hasActiveCasesFilters(filters) && (
+        <Button
+          className={styles.alignBottom}
+          icon={CloseIcon}
+          iconBefore
+          onClick={onResetFilters}
+        >
+          Wis alle filters
+        </Button>
+      )}
+      <div className={styles.alignBottom}>
+        <DownloadExcel filters={filters} />
+      </div>
+      <div className={styles.alignBottom}>
+        <ColumnSettings contextName="cases" />
+      </div>
+    </div>
   )
 }
 

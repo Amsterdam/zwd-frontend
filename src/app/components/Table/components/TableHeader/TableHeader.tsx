@@ -1,3 +1,4 @@
+import { Table as ADSTable } from "@amsterdam/design-system-react"
 import Sorter from "./Sorter"
 import { ColumnType, SortingType } from "../../types"
 import styles from "./TableHeader.module.css"
@@ -9,10 +10,10 @@ type Props<T> = {
 }
 
 const TableHeader = <T,>({ columns, onChangeSorting, sorting }: Props<T>) => (
-  <thead>
-    <tr>
+  <ADSTable.Header>
+    <ADSTable.Row>
       {columns.map(({ header, width, sorter }, index) => (
-        <th
+        <ADSTable.HeaderCell
           key={index}
           className={styles.tableHeader}
           style={{ width: width ?? "auto" }}
@@ -27,10 +28,10 @@ const TableHeader = <T,>({ columns, onChangeSorting, sorting }: Props<T>) => (
           ) : (
             header
           )}
-        </th>
+        </ADSTable.HeaderCell>
       ))}
-    </tr>
-  </thead>
+    </ADSTable.Row>
+  </ADSTable.Header>
 )
 
 export default TableHeader

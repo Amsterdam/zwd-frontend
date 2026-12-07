@@ -20,7 +20,10 @@ export const HoasFilters = () => {
     isSmallHoa,
     participantCount,
     letterCount,
-    updateContextHoas
+    updateContextHoas,
+    district,
+    neighborhood,
+    searchString
   } = useContext(ContextValues)[HOAS]
   const onChangeFilter = (
     key: string,
@@ -49,17 +52,20 @@ export const HoasFilters = () => {
   return (
     <Row wrap>
       <Search
-        contextName={HOAS}
+        value={searchString}
         onSearch={(value: string) => onChangeFilter("searchString", value)}
         placeholder="Zoek op ID, Excel ID of statutaire naam"
       />
-      <PageSizeFilter contextName={HOAS} onChangePageSize={onChangePageSize} />
+      <PageSizeFilter
+        value={pagination.pageSize}
+        onChangePageSize={onChangePageSize}
+      />
       <DistrictFilter
-        contextName={HOAS}
+        value={district}
         onChangeFilter={(value: string[]) => onChangeFilter("district", value)}
       />
       <NeighborhoodFilter
-        contextName={HOAS}
+        value={neighborhood}
         onChangeFilter={(value: string[]) =>
           onChangeFilter("neighborhood", value)
         }

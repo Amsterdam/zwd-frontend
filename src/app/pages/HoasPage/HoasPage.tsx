@@ -20,6 +20,7 @@ export const HoasPage: React.FC = () => {
     neighborhood,
     updateContextHoas
   } = useContext(ContextValues)["hoas"]
+  const context = useContext(ContextValues)["hoas"]
   const navigateWithModifier = useNavigateWithModifier()
   const [dataSource, { isBusy }] = useHomeownerAssociations(
     pagination,
@@ -59,7 +60,11 @@ export const HoasPage: React.FC = () => {
     <PageGrid>
       <PageHeading label={`VvE-overzicht (${count})`} />
       <HoaFilters />
-      <ActiveFilters contextName="hoas" />
+      <ActiveFilters
+        contextName="hoas"
+        filters={context}
+        onChange={updateContextHoas}
+      />
       <Table
         columns={columns}
         data={results}
