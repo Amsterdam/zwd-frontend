@@ -1,50 +1,63 @@
-import { SORTING_INDEX_MAPPING, type Options } from "."
+import type { Options } from "."
 import { makeApiUrl, useErrorHandler } from "./hooks/utils"
 import useApiRequest from "./hooks/useApiRequest"
 import stringifyQueryParams from "app/routing/utils/stringifyQueryParams"
-import { useMemo } from "react"
 import { cleanParamObject, getOrderingQueryParam } from "./utils"
 
+// Only what the API can sort on (the fields of its serializer).
+const SORTING_INDEX_MAPPING: Record<string, string> = {
+  name: "name",
+  number_of_apartments: "number_of_apartments",
+  course_participant_count: "course_participant_count",
+  letter_count: "letter_count",
+  advice_cases_count: "advice_cases_count",
+  activationteam_cases_count: "activationteam_cases_count"
+}
+
+/** The filters and sorting of the HOA overview (see useHoasFilters). */
+export type HoasQuery = {
+  district: string[]
+  isSmallHoa: string
+  /** At least this many letters ("" for all). */
+  letterCount: string
+  neighborhood: string[]
+  /** At least this many course participants ("" for all). */
+  participantCount: string
+  searchString: string
+  sorting: TABLE.Sorting
+}
+
+/** The query parameters of the API for the HOA overview (and its Excel). */
+export const getHoasQueryParams = (
+  query: HoasQuery
+): Record<string, Value> => ({
+  search: query.searchString,
+  district: query.district,
+  is_small_hoa: query.isSmallHoa,
+  course_participant_count: query.participantCount,
+  letter_count: query.letterCount,
+  neighborhood: query.neighborhood,
+  ordering: getOrderingQueryParam(query.sorting, SORTING_INDEX_MAPPING)
+})
+
 export const useHomeownerAssociations = (
-  pagination: TABLE.Pagination,
-  sorting?: TABLE.Sorting,
-  searchString?: string,
-  district?: string[],
-  isSmallHoa?: string,
-  participantCount?: number,
-  letterCount?: number,
-  neighborhood?: string[],
+  query: HoasQuery & { pagination: TABLE.Pagination },
   options?: Options
 ) => {
   const handleError = useErrorHandler()
+  const { pagination } = query
 
-  const queryString = useMemo(() => {
-    const params: Record<string, Value> = {
-      page: pagination?.page ?? 1,
-      page_size: pagination?.pageSize ?? 25,
-      ordering: sorting
-        ? getOrderingQueryParam(sorting, SORTING_INDEX_MAPPING)
-        : undefined,
-      search: searchString,
-      district,
-      is_small_hoa: isSmallHoa,
-      course_participant_count: participantCount,
-      letter_count: letterCount,
-      neighborhood
-    }
-    return stringifyQueryParams(cleanParamObject(params))
-  }, [
-    pagination.page,
-    pagination.pageSize,
-    sorting,
-    searchString,
-    district,
-    isSmallHoa,
-    participantCount,
-    letterCount,
-    neighborhood
-  ])
-  return useApiRequest<components["schemas"]["PaginatedCaseListList"]>({
+  const queryString = stringifyQueryParams(
+    cleanParamObject({
+      page: pagination.page ?? 1,
+      page_size: pagination.pageSize ?? 25,
+      ...getHoasQueryParams(query)
+    })
+  )
+
+  return useApiRequest<
+    components["schemas"]["PaginatedHomeownerAssociationList"]
+  >({
     ...options,
     url: `${makeApiUrl("homeowner-association")}${queryString}`,
     groupName: "hoas",
@@ -129,7 +142,7 @@ export const useHomeownerAssociationContacts = (
   })
 }
 
-export type CreateOrUpdateHoaContactsPayload = {
+type CreateOrUpdateHoaContactsPayload = {
   contacts: Array<
     Pick<
       components["schemas"]["Contact"],

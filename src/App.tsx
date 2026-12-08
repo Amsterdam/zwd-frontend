@@ -5,6 +5,7 @@ import router from "app/routing/router"
 import { LoggingInPage, LoggingInErrorPage } from "app/pages"
 import ApiProvider from "app/state/rest/provider/ApiProvider"
 import ValueProvider from "app/state/context/ValueProvider"
+import { ToastProvider } from "app/components/toasts/ToastProvider"
 
 const App = () => {
   const auth = useAuth()
@@ -28,19 +29,28 @@ const App = () => {
     }
   }, [auth, hasTriedSignin])
 
-  if (auth.isLoading) {
+  if (auth.isLoading || auth.activeNavigator) {
     return <LoggingInPage />
   }
 
-  if (!auth.isAuthenticated) {
+  // A failed login: an error, or back from the login page without a user.
+  if (auth.error || (!auth.isAuthenticated && hasAuthParams())) {
     return <LoggingInErrorPage />
+  }
+
+  // On the way to the login page. Not the error page: react-oidc-context
+  // clears activeNavigator before the browser has left, so it would flash.
+  if (!auth.isAuthenticated) {
+    return <LoggingInPage />
   }
 
   return (
     <ApiProvider>
-      <ValueProvider>
-        <RouterProvider router={router} />
-      </ValueProvider>
+      <ToastProvider>
+        <ValueProvider>
+          <RouterProvider router={router} />
+        </ValueProvider>
+      </ToastProvider>
     </ApiProvider>
   )
 }

@@ -1,101 +1,73 @@
-import { useMemo } from "react"
 import type { Options } from "./"
 import { makeApiUrl, useErrorHandler } from "./hooks/utils"
 import useApiRequest from "./hooks/useApiRequest"
 import stringifyQueryParams from "app/routing/utils/stringifyQueryParams"
 import { getOrderingQueryParam, cleanParamObject } from "./utils"
 
-// You can add multiple sorting options here like `request_date: "request_date, id"`
+// Only what the API can sort on (ordering_fields in zwd-backend).
 export const SORTING_INDEX_MAPPING: Record<string, string> = {
-  advice_type: "advice_type",
-  advisor: "advisor",
-  application_type: "application_type",
-  "homeowner_association.district": "homeowner_association__district",
+  id: "id",
   "homeowner_association.name": "homeowner_association__name",
-  "homeowner_association.neighborhood": "homeowner_association__neighborhood",
-  "homeowner_association.number_of_apartments":
-    "homeowner_association__number_of_apartments",
   legacy_id: "legacy_id",
-  prefixed_dossier_id: "prefixed_dossier_id",
   request_date: "request_date",
   status: "status",
-  updated: "updated",
-  name: "name",
-  number_of_apartments: "number_of_apartments",
-  district: "district",
-  neighborhood: "neighborhood",
-  course_participant_count: "course_participant_count",
-  letter_count: "letter_count",
-  advice_cases_count: "advice_cases_count",
-  activationteam_cases_count: "activationteam_cases_count"
+  updated: "updated"
 }
 
+/** The filters, sorting and page of the cases overview (see useCasesFilters). */
+export type CasesQuery = {
+  adviceType: string
+  advisor: string[]
+  applicationType: string
+  caseCloseReason: string[]
+  district: string[]
+  endDateRangeAfter: string
+  endDateRangeBefore: string
+  isClosedFilter: string
+  isSmallHoa: string
+  neighborhood: string[]
+  requestDateRangeAfter: string
+  requestDateRangeBefore: string
+  searchString: string
+  sorting: TABLE.Sorting
+  status: string[]
+}
+
+/** The query parameters of the API for the cases overview (and its Excel). */
+export const getCasesQueryParams = (
+  query: CasesQuery
+): Record<string, Value> => ({
+  advice_type: query.adviceType,
+  application_type: query.applicationType,
+  request_date_range_after: query.requestDateRangeAfter,
+  request_date_range_before: query.requestDateRangeBefore,
+  end_date_range_after: query.endDateRangeAfter,
+  end_date_range_before: query.endDateRangeBefore,
+  closed: query.isClosedFilter,
+  district: query.district,
+  is_small_hoa: query.isSmallHoa,
+  neighborhood: query.neighborhood,
+  advisor: query.advisor,
+  case_close_reason: query.caseCloseReason,
+  search: query.searchString,
+  status: query.status,
+  ordering: getOrderingQueryParam(query.sorting, SORTING_INDEX_MAPPING)
+})
+
 export const useCases = (
-  pagination: TABLE.Pagination,
-  adviceType?: string,
-  applicationType?: string,
-  requestDateRangeAfter?: string,
-  requestDateRangeBefore?: string,
-  district?: string[],
-  endDateRangeAfter?: string,
-  endDateRangeBefore?: string,
-  isClosedFilter?: string,
-  isSmallHoa?: string,
-  neighborhood?: string[],
-  advisor?: string[],
-  caseCloseReason?: string[],
-  searchString?: string,
-  sorting?: TABLE.Sorting,
-  status?: string[],
-  wijk?: string,
+  query: CasesQuery & { pagination: TABLE.Pagination },
   options?: Options
 ) => {
   const handleError = useErrorHandler()
+  const { pagination } = query
 
-  const queryString = useMemo(() => {
-    const params: Record<string, Value> = {
-      page: pagination?.page ?? 1,
-      page_size: pagination?.pageSize ?? 25,
-      advice_type: adviceType,
-      application_type: applicationType,
-      request_date_range_after: requestDateRangeAfter,
-      request_date_range_before: requestDateRangeBefore,
-      end_date_range_after: endDateRangeAfter,
-      end_date_range_before: endDateRangeBefore,
-      closed: isClosedFilter,
-      district,
-      is_small_hoa: isSmallHoa,
-      neighborhood,
-      advisor,
-      case_close_reason: caseCloseReason,
-      search: searchString,
-      status,
-      wijk,
-      ordering: sorting
-        ? getOrderingQueryParam(sorting, SORTING_INDEX_MAPPING)
-        : undefined
-    }
-    return stringifyQueryParams(cleanParamObject(params))
-  }, [
-    pagination.page,
-    pagination.pageSize,
-    adviceType,
-    applicationType,
-    requestDateRangeAfter,
-    requestDateRangeBefore,
-    district,
-    endDateRangeAfter,
-    endDateRangeBefore,
-    isClosedFilter,
-    isSmallHoa,
-    neighborhood,
-    advisor,
-    caseCloseReason,
-    searchString,
-    status,
-    wijk,
-    sorting
-  ])
+  const queryString = stringifyQueryParams(
+    cleanParamObject({
+      page: pagination.page ?? 1,
+      page_size: pagination.pageSize ?? 25,
+      ...getCasesQueryParams(query)
+    })
+  )
 
   return useApiRequest<components["schemas"]["PaginatedCaseListList"]>({
     ...options,

@@ -1,81 +1,81 @@
-import { useContext, useEffect, useMemo } from "react"
-import { Table, PageHeading, PageGrid, ActiveFilters } from "app/components"
-import { ContextValues } from "app/state/context/ValueProvider"
+import { useState } from "react"
+import { Column, Grid } from "@amsterdam/design-system-react"
+import { Table, PageHeading, ActiveFilters } from "app/components"
 import { useNavigateWithModifier } from "app/hooks"
-import getColumns from "./columns"
 import { useHomeownerAssociations } from "app/state/rest"
-import HoaFilters from "./HoasFilters"
+import { RestoreLastSearch } from "app/routing/RestoreLastSearch"
+import getColumns from "./columns"
+import HoasFilters from "./HoasFilters"
+import {
+  getLastHoasSearch,
+  setLastHoasSearch,
+  useHoasFilters
+} from "./useHoasFilters"
 
-export const HoasPage: React.FC = () => {
-  const {
-    count,
-    results,
-    pagination,
-    sorting,
-    searchString,
-    district,
-    isSmallHoa,
-    participantCount,
-    letterCount,
-    neighborhood,
-    updateContextHoas
-  } = useContext(ContextValues)["hoas"]
+const columns = getColumns()
+
+const Hoas: React.FC = () => {
+  const { filters, update } = useHoasFilters()
   const navigateWithModifier = useNavigateWithModifier()
-  const [dataSource, { isBusy }] = useHomeownerAssociations(
-    pagination,
-    sorting,
-    searchString,
-    district,
-    isSmallHoa,
-    participantCount,
-    letterCount,
-    neighborhood
-  )
+  const [dataSource, { isBusy }] = useHomeownerAssociations(filters)
 
-  useEffect(() => {
-    if (dataSource?.results) {
-      updateContextHoas({
-        results: dataSource?.results,
-        count: dataSource.count
-      })
-    } else {
-      updateContextHoas({
-        results: [],
-        count: 0
-      })
-    }
-  }, [dataSource, updateContextHoas])
-
-  const onChangeTable = (
-    pagination: TABLE.Pagination,
-    sorting: TABLE.Sorting
-  ) => {
-    updateContextHoas({ pagination, sorting })
+  // The last known number stays while the next page or filter loads.
+  const [count, setCount] = useState(0)
+  if (dataSource && dataSource.count !== count) {
+    setCount(dataSource.count)
   }
 
-  const columns = useMemo(() => getColumns(sorting), [sorting])
-
   return (
-    <PageGrid>
+    <>
       <PageHeading label={`VvE-overzicht (${count})`} />
-      <HoaFilters />
-      <ActiveFilters contextName="hoas" />
-      <Table
-        columns={columns}
-        data={results}
-        loading={isBusy}
-        onClickRow={(obj, _index, e) =>
-          navigateWithModifier(e, `/vve/${obj.id}`)
-        }
-        onChange={onChangeTable}
-        pagination={{
-          page: pagination.page,
-          pageSize: pagination.pageSize,
-          collectionSize: count || 1
-        }}
-      />
-    </PageGrid>
+      <Grid.Cell span="all">
+        <Column gap="large">
+          <HoasFilters />
+          <ActiveFilters
+            contextName="hoas"
+            filters={filters}
+            // Like any change of a filter: back to page 1.
+            onChange={(change) =>
+              update(({ pagination }) => ({
+                ...change,
+                pagination: { ...pagination, page: 1 }
+              }))
+            }
+          />
+          <Table
+            columns={columns}
+            data={dataSource?.results ?? []}
+            loading={isBusy}
+            // As many as a page has, so the table keeps its height.
+            numLoadingRows={Math.min(filters.pagination.pageSize, 25)}
+            emptyPlaceholder="Er zijn geen VvE's gevonden voor de gekozen filters."
+            onClickRow={(obj, _index, e) =>
+              navigateWithModifier(e, `/vve/${obj.id}`)
+            }
+            onChange={({ page = 1 }) =>
+              update(({ pagination }) => ({
+                pagination: { ...pagination, page }
+              }))
+            }
+            pagination={{
+              page: filters.pagination.page,
+              pageSize: filters.pagination.pageSize,
+              collectionSize: count || 1
+            }}
+          />
+        </Column>
+      </Grid.Cell>
+    </>
   )
 }
+
+export const HoasPage: React.FC = () => (
+  <RestoreLastSearch
+    getLastSearch={getLastHoasSearch}
+    setLastSearch={setLastHoasSearch}
+  >
+    <Hoas />
+  </RestoreLastSearch>
+)
 
 export default HoasPage

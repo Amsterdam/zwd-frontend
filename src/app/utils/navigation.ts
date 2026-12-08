@@ -1,7 +1,7 @@
 /**
  * Checks if a modifier key (Cmd on Mac, Ctrl on Windows/Linux) is pressed.
  */
-export const isModifierKeyPressed = (
+const isModifierKeyPressed = (
   event: React.MouseEvent | MouseEvent
 ): boolean => {
   const isMac = /Mac/.test(navigator.userAgent)
@@ -11,7 +11,7 @@ export const isModifierKeyPressed = (
 /**
  * Opens a URL in a new tab with security best practices.
  */
-export const openInNewTab = (url: string): void => {
+const openInNewTab = (url: string): void => {
   window.open(url, "_blank", "noopener,noreferrer")
 }
 

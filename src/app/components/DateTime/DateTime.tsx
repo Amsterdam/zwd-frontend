@@ -1,4 +1,5 @@
 import { formatDate, formatTime } from "app/utils"
+import styles from "./DateTime.module.css"
 
 type Props = {
   text: string
@@ -6,17 +7,9 @@ type Props = {
 }
 
 export const DateTime = ({ text, includeTime = false }: Props) => (
-  <span
-    style={{
-      display: "inline-flex",
-      flexWrap: "wrap",
-      gap: "0 0.25ch"
-    }}
-  >
-    <span style={{ whiteSpace: "nowrap" }}>{formatDate(text)}</span>
-    {includeTime && (
-      <span style={{ whiteSpace: "nowrap" }}>{formatTime(text)}</span>
-    )}
+  <span className={styles.dateTime}>
+    <span className={styles.part}>{formatDate(text)}</span>
+    {includeTime && <span className={styles.part}>{formatTime(text)}</span>}
   </span>
 )
 

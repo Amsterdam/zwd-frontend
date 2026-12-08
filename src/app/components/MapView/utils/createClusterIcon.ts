@@ -16,7 +16,7 @@ const iconDefault = L.icon({
 
 L.Marker.prototype.options.icon = iconDefault
 
-export type ClusterStyles = {
+type ClusterStyles = {
   default: string
   small: string
   medium: string

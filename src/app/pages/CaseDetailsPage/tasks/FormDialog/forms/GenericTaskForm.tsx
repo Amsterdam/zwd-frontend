@@ -67,11 +67,11 @@ export const GenericTaskForm: React.FC<Props> = ({
                 name={formItem.name}
                 label={formItem.label}
                 validation={{ required: formItem.required }}
-                style={{ maxWidth: "320px" }}
+                size={30}
               />
             )
           default:
-            console.log(
+            console.warn(
               `Form item "${formItem.type}" not supported. Type must be "select" or "text"`
             )
             return null // or handle other field types

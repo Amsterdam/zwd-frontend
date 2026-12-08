@@ -1,79 +1,50 @@
-import { useMemo } from "react"
 import { useParams } from "react-router-dom"
-import {
-  FolderIcon,
-  DocumentsIcon,
-  ConnectedCirclesIcon,
-  DocumentCheckMarkIcon
-} from "@amsterdam/design-system-react-icons"
-import { Icon, type IconProps, Row, Tabs } from "@amsterdam/design-system-react"
+import { Grid, Skeleton } from "@amsterdam/design-system-react"
 import { useCase } from "app/state/rest"
-import { PageHeading, PageSpinner, DetailsList, PageGrid } from "app/components"
-import { useURLState } from "app/hooks"
-import Workflows from "./Workflows/Workflows"
+import { isNotFoundError } from "app/state/rest/utils/isNotFoundError"
+import { NotFoundPage } from "app/pages/NotFoundPage/NotFoundPage"
+import { PageHeading, SectionHeading } from "app/components"
 import CaseEvents from "./CaseEvents/CaseEvents"
-import Documents from "./Documents"
-import WorkflowInstances from "./WorkflowInstances/WorkflowInstances"
-import AddSubtask from "./AddSubtask/AddSubtask"
-import DownloadPdf from "./DownloadPdf/DownloadPdf"
-import createDataDetailsList from "./utils/createDataDetailsList"
+import CaseInformation from "./CaseInformation"
+import CaseWork from "./CaseWork"
 
-const TabHeader: React.FC<{ svg: IconProps["svg"]; label: string }> = ({
-  svg,
-  label
-}) => (
-  <div style={{ display: "flex", gap: "0.5rem" }}>
-    <Icon svg={svg} />
-    {label}
-  </div>
+const LoadingBlock: React.FC = () => (
+  <Skeleton>
+    <Skeleton.Paragraph lines={4} />
+  </Skeleton>
 )
 
+/**
+ * A case, in blocks below each other (as in zaken-frontend): its facts, what
+ * is done on it (tasks, documents, processes) and its history. While the case
+ * loads, skeletons are in place of the content.
+ */
 export const CaseDetailsPage: React.FC = () => {
   const { caseId } = useParams()
-  const [data, { isBusy }] = useCase(Number(caseId))
-  const [activeTab, setActiveTab] = useURLState("tab", "taken")
-  const dataDetailsList = useMemo(() => createDataDetailsList(data), [data])
+  const id = Number(caseId)
+  const isValidId = Number.isInteger(id) && id > 0
+  const [data, { isBusy }, errors] = useCase(isValidId ? id : undefined)
 
-  if (isBusy) {
-    return <PageSpinner />
+  if (!isValidId || isNotFoundError(errors)) {
+    return <NotFoundPage />
   }
 
+  const caseItem = isBusy ? undefined : data
+
   return (
-    <PageGrid>
-      <PageHeading label="Zaakdetails" icon={FolderIcon} />
-      <Row align="between" alignVertical="start" wrap>
-        <DetailsList data={dataDetailsList} />
-        <DownloadPdf caseId={Number(caseId)} />
-      </Row>
-      <Tabs activeTab={activeTab} onTabChange={setActiveTab}>
-        <Tabs.List>
-          <Tabs.Button aria-controls="taken">
-            <TabHeader svg={DocumentCheckMarkIcon} label="Open taken" />
-          </Tabs.Button>
-          <Tabs.Button aria-controls="documenten">
-            <TabHeader svg={DocumentsIcon} label="Documenten" />
-          </Tabs.Button>
-          <Tabs.Button aria-controls="processen">
-            <TabHeader svg={ConnectedCirclesIcon} label="Processen" />
-          </Tabs.Button>
-        </Tabs.List>
-        <Tabs.Panel id="taken">
-          {data?.id && (
-            <>
-              <AddSubtask />
-              <Workflows caseId={data?.id} />
-              <CaseEvents caseId={data?.id} />
-            </>
-          )}
-        </Tabs.Panel>
-        <Tabs.Panel id="documenten">
-          <Documents />
-        </Tabs.Panel>
-        <Tabs.Panel id="processen">
-          {data?.id && <WorkflowInstances caseId={data?.id} />}
-        </Tabs.Panel>
-      </Tabs>
-    </PageGrid>
+    <>
+      <PageHeading label="Zaakdetails" />
+      <Grid.Cell span="all">
+        <CaseInformation caseItem={caseItem} loading={!caseItem} />
+      </Grid.Cell>
+      <Grid.Cell span="all">
+        {caseItem ? <CaseWork caseId={caseItem.id} /> : <LoadingBlock />}
+      </Grid.Cell>
+      <Grid.Cell span="all">
+        <SectionHeading title="Zaakhistorie" />
+        {caseItem ? <CaseEvents caseId={caseItem.id} /> : <LoadingBlock />}
+      </Grid.Cell>
+    </>
   )
 }
 

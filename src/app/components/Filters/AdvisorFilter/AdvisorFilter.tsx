@@ -1,19 +1,15 @@
-import React, { useContext } from "react"
+import React from "react"
 import { Field, Label } from "@amsterdam/design-system-react"
-import { ContextValues } from "app/state/context/ValueProvider"
 import { useAdvisorsList } from "app/state/rest"
 import { MultiSelectField } from "app/components/MultiSelectField/MultiSelectField"
+import styles from "../filters.module.css"
 
 type Props = {
   onChangeFilter: (value: string[]) => void
-  contextName: "cases" | "tasks"
+  value: string[]
 }
 
-export const AdvisorFilter: React.FC<Props> = ({
-  contextName,
-  onChangeFilter
-}) => {
-  const { advisor } = useContext(ContextValues)[contextName]
+export const AdvisorFilter: React.FC<Props> = ({ value, onChangeFilter }) => {
   const [advisors] = useAdvisorsList()
 
   const options: Option[] =
@@ -23,11 +19,12 @@ export const AdvisorFilter: React.FC<Props> = ({
     })) || []
 
   return (
-    <Field>
+    <Field className={styles.multiSelect}>
       <Label htmlFor="advisor">Adviseurs</Label>
       <MultiSelectField
+        id="advisor"
         onChange={onChangeFilter}
-        value={advisor}
+        value={value}
         options={options}
         placeholder="Selecteer adviseurs"
       />

@@ -1,16 +1,15 @@
-import { useContext, useState } from "react"
+import { useState } from "react"
 import { Button } from "@amsterdam/design-system-react"
 import { DownloadIcon } from "@amsterdam/design-system-react-icons"
 import { saveAs } from "file-saver"
 import { useAuth } from "react-oidc-context"
-import { ContextValues } from "app/state/context/ValueProvider"
 import { createExcel } from "./createExcel"
 import type { ExpandedHoa } from "./createExcel"
 import stringifyQueryParams from "app/routing/utils/stringifyQueryParams"
-import { cleanParamObject, getOrderingQueryParam } from "app/state/rest/utils"
+import { cleanParamObject } from "app/state/rest/utils"
 import { makeApiUrl } from "app/state/rest/hooks/utils"
 import { Spinner } from "app/components"
-import { SORTING_INDEX_MAPPING } from "app/state/rest"
+import { getHoasQueryParams, type HoasQuery } from "app/state/rest/hoa"
 
 const PAGE_SIZE = 1000
 
@@ -38,31 +37,17 @@ const fetchHoasByPage = async (url: string, token?: string) => {
   return response.json()
 }
 
-export const DownloadHoaExcel = () => {
+type Props = {
+  /** The filters and sorting of the overview: the Excel has the same HOAs. */
+  filters: HoasQuery
+}
+
+export const DownloadHoaExcel: React.FC<Props> = ({ filters }) => {
   const auth = useAuth()
   const token = auth.user?.access_token
-  const {
-    searchString,
-    district,
-    isSmallHoa,
-    participantCount,
-    letterCount,
-    neighborhood,
-    sorting
-  } = useContext(ContextValues)["hoas"]
   const [loading, setLoading] = useState(false)
 
-  const queryParams = {
-    search: searchString,
-    district,
-    is_small_hoa: isSmallHoa,
-    course_participant_count: participantCount,
-    letter_count: letterCount,
-    neighborhood,
-    ordering: sorting
-      ? getOrderingQueryParam(sorting, SORTING_INDEX_MAPPING)
-      : undefined
-  }
+  const queryParams = getHoasQueryParams(filters)
 
   const fetchAllHoas = async () => {
     setLoading(true)

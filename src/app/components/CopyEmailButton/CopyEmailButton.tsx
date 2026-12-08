@@ -4,6 +4,7 @@ import {
   CopyIcon,
   CheckMarkCircleIcon
 } from "@amsterdam/design-system-react-icons"
+import styles from "./CopyEmailButton.module.css"
 
 type Props = {
   email: string
@@ -26,11 +27,7 @@ export const CopyEmailButton = ({ email, name }: Props) => {
       title={copied ? "Gekopieerd" : "Kopieer e-mailadres"}
       svg={copied ? CheckMarkCircleIcon : CopyIcon}
       onClick={handleCopy}
-      style={{
-        color: copied ? "var(--ams-color-highlight-green)" : undefined,
-        transition: "transform 0.2s ease, color 0.3s ease",
-        transform: copied ? "scale(1.2)" : "scale(1)"
-      }}
+      className={copied ? `${styles.button} ${styles.copied}` : styles.button}
       size="large"
     />
   )

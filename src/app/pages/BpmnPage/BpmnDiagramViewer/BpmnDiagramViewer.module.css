@@ -1,6 +1,6 @@
 .container {
-  width: 100%;
-  height: 500px;
+  inline-size: 100%;
+  block-size: 500px;
 }
 
 .currentTask :global(.djs-visual) > :first-child {

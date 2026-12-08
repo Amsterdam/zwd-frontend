@@ -1,10 +1,6 @@
 import { useParams } from "react-router-dom"
-import {
-  ColumnType,
-  createDateSorter,
-  createStringSorter,
-  Table
-} from "app/components"
+import { useMemo } from "react"
+import { ColumnType, Table } from "app/components"
 import { useCaseDocuments } from "app/state/rest"
 import { formatDate } from "app/utils"
 import DoucumentsActions from "./DocumentActions"
@@ -12,15 +8,12 @@ import DoucumentsActions from "./DocumentActions"
 const columns: ColumnType<components["schemas"]["CaseDocument"]>[] = [
   {
     header: "Naam",
-    dataIndex: "name",
-    sorter: createStringSorter<components["schemas"]["CaseDocument"]>("name")
+    dataIndex: "name"
   },
   {
     header: "Aangemaakt op",
     dataIndex: "created",
-    sorter: createDateSorter<components["schemas"]["CaseDocument"]>("created"),
-    render: (text) => formatDate(text, true),
-    defaultSortOrder: "DESCEND"
+    render: (text) => formatDate(text, true)
   },
   {
     header: "",
@@ -34,9 +27,18 @@ const DocumentsTable: React.FC = () => {
   const { caseId } = useParams()
   const [documents, { isBusy }] = useCaseDocuments(Number(caseId))
 
+  // A fixed order: the newest first.
+  const sortedDocuments = useMemo(
+    () =>
+      [...(documents ?? [])].sort(
+        (a, b) => new Date(b.created).getTime() - new Date(a.created).getTime()
+      ),
+    [documents]
+  )
+
   return (
     <Table
-      data={documents ?? []}
+      data={sortedDocuments}
       columns={columns}
       emptyPlaceholder="Geen documenten gevonden"
       loading={isBusy}

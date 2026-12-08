@@ -1,0 +1,5 @@
+/* On one line, also in a narrow table column: "Zaak-de-tails" over three
+   lines is hard to read. The table scrolls instead. */
+.link {
+  white-space: nowrap;
+}

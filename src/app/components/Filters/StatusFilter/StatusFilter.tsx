@@ -1,19 +1,15 @@
-import React, { useContext } from "react"
+import React from "react"
 import { Field, Label } from "@amsterdam/design-system-react"
-import { ContextValues } from "app/state/context/ValueProvider"
 import { useCaseStatuses } from "app/state/rest"
 import { MultiSelectField } from "app/components/MultiSelectField/MultiSelectField"
+import styles from "../filters.module.css"
 
 type Props = {
   onChangeFilter: (value: string[]) => void
-  contextName: "cases" | "tasks"
+  value: string[]
 }
 
-export const StatusFilter: React.FC<Props> = ({
-  contextName,
-  onChangeFilter
-}) => {
-  const { status } = useContext(ContextValues)[contextName]
+export const StatusFilter: React.FC<Props> = ({ value, onChangeFilter }) => {
   const [caseStatuses] = useCaseStatuses()
 
   const options: Option[] =
@@ -23,11 +19,12 @@ export const StatusFilter: React.FC<Props> = ({
     })) || []
 
   return (
-    <Field>
+    <Field className={styles.multiSelect}>
       <Label htmlFor="status">Status</Label>
       <MultiSelectField
+        id="status"
         onChange={onChangeFilter}
-        value={status}
+        value={value}
         options={options}
         placeholder="Selecteer statussen"
       />

@@ -1,6 +1,7 @@
 import { Icon } from "@amsterdam/design-system-react"
 import { WarningIcon } from "@amsterdam/design-system-react-icons"
 import { useDecodedToken } from "app/hooks"
+import styles from "./TaskReviewGuard.module.css"
 
 type Props = {
   task: CustomCaseUserTask
@@ -20,7 +21,7 @@ export const TaskReviewGuard: React.FC<Props> = ({
 
   if (requiresReviewer) {
     return displayMode === "icon" ? (
-      <Icon svg={WarningIcon} style={{ color: "#FF9100" }} />
+      <Icon svg={WarningIcon} className={styles.warning} />
     ) : (
       <span>Deze taak moet door iemand anders worden afgerond</span>
     )

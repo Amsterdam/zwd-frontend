@@ -19,14 +19,6 @@ const reducer = (state: StateType, action: ActionType) => {
           ...action.payload
         }
       }
-    case actions.UPDATE_HOAS:
-      return {
-        ...state,
-        hoas: {
-          ...state.hoas,
-          ...action.payload
-        }
-      }
     default:
       return state
   }

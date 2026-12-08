@@ -1,11 +1,11 @@
-export type FilterType = "array" | "select" | "date" | "search" | "boolean"
+type FilterType = "array" | "select" | "date" | "search" | "boolean"
 
-export type FilterLabelHelpers = {
+type FilterLabelHelpers = {
   advisors?: components["schemas"]["CaseAdvisor"][]
   caseCloseReasons?: components["schemas"]["CaseCloseReason"][]
 }
 
-export type FilterConfig = {
+type FilterConfig = {
   key: string
   type: FilterType
   contexts: ("cases" | "tasks" | "hoas")[]

@@ -1,22 +1,47 @@
-/* This file is used to override the default design system styles */
-:root {
-  --ams-page-max-inline-size: 100rem;
-  --ams-page-background-color: #fff;
+/* Overrides of the default Amsterdam Design System styles. */
+
+/*
+ * A menu label does not break where the browser thinks fit ("Invorde-ring"),
+ * only where it has a soft hyphen (\u00AD).
+ */
+.ams-menu__link {
+  hyphens: manual;
 }
 
-body,
-html {
-  padding: 0;
+/* A jump to a field (an error link, the browser on an invalid field) lands on
+   its own id, right below its label. This keeps the label in view. */
+input,
+select,
+textarea {
+  scroll-margin-top: 6rem;
 }
 
-h2.ams-heading:has(+ div > table) {
-  margin-block-end: 0.5em;
+/* A grid inside a grid cell: no page margins of its own. */
+.grid-in-cell {
+  padding-inline: 0;
 }
 
+/* The heading of a dialog: ADS gives it the size of an h3; here the size of
+   an h2, so it stands out more above the fields of a form. */
 .ams-dialog h1 {
   font-size: var(--ams-heading-2-font-size);
 }
 
+/* A dialog with its buttons in the form instead of in the footer: the room
+   below them that the footer would give (the body has none). */
+.ams-dialog__body:last-child {
+  padding-block-end: var(--ams-dialog-footer-padding-block-end);
+}
+
+@media (min-width: 37.5rem) {
+  .ams-dialog__body:last-child {
+    padding-block-end: var(--ams-dialog-footer-vi-medium-padding-block-end);
+  }
+}
+
+/* An open accordion panel has no room below it, so its text runs into the next
+   heading; and its lists stick to the text above (the explanation on the
+   import page). */
 .ams-accordion__panel {
   padding-block-end: 1rem;
 }
@@ -24,50 +49,4 @@ h2.ams-heading:has(+ div > table) {
 .ams-accordion__panel .ams-ordered-list {
   margin-block-start: 0.5rem;
   margin-block-end: 1rem;
-}
-
-.ams-page-header__menu-link {
-  display: flex;
-}
-
-/* PageHeader › mega menu tweaks */
-.ams-page-header__mega-menu {
-  margin-top: 1rem;
-}
-.ams-page-header__mega-menu .ams-link-list__link {
-  display: inline-flex;
-  font-size: clamp(1.125rem, 1.0893rem + 0.1786vw, 1.25rem);
-}
-.ams-page-header__mega-menu .ams-link-list__link > span {
-  align-self: center;
-}
-.ams-page-header__mega-menu svg {
-  width: 1.5em;
-  height: 1.5em;
-}
-
-/* PageHeader › hide menu button on large screens */
-@media screen and (min-width: 93rem) {
-  .ams-page-header__mega-menu-button-item--hide-on-wide-window {
-    display: none;
-  }
-}
-
-/* PageHeader › show menu button and hide menu items except fixed and core items on medium screens */
-@media screen and (max-width: 93rem) {
-  .ams-page-header__mega-menu-button-item--hide-on-wide-window {
-    display: block;
-  }
-  .ams-page-header__menu-item:not(.ams-page-header__menu-item--fixed):not(
-      :has([data-core="true"])
-    ) {
-    display: none;
-  }
-}
-
-/* PageHeader › hide menu items except fixed items on small screens */
-@media screen and (max-width: 79.5rem) {
-  .ams-page-header__menu-item:not(.ams-page-header__menu-item--fixed) {
-    display: none;
-  }
 }

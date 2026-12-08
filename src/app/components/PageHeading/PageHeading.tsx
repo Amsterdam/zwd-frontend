@@ -1,58 +1,45 @@
-import { Heading, Icon, IconProps } from "@amsterdam/design-system-react"
+import {
+  Column,
+  Grid,
+  Heading,
+  Icon,
+  type IconProps,
+  Row,
+  Skeleton
+} from "@amsterdam/design-system-react"
+import { Breadcrumbs } from "./Breadcrumbs"
 import styles from "./PageHeading.module.css"
-import clsx from "clsx"
-import { StandaloneLink } from "@amsterdam/design-system-react"
-import { ChevronBackwardIcon } from "@amsterdam/design-system-react-icons"
-import { useNavigate } from "react-router-dom"
 
 type Props = {
+  /** The title of the page (the h1). */
   label: string
-  level?: 1 | 2 | 3 | 4 | 5
+  /** An icon in front of the title, of the title's size. */
   icon?: IconProps["svg"]
-  border?: boolean
-  backLinkUrl?: string
-  backLinkLabel?: string
+  /** While the title is not known yet: a skeleton in its place (as in zaken). */
+  loading?: boolean
 }
 
-type Size = "level-1" | "level-2" | "level-3" | "level-4" | "level-5"
-
-export const PageHeading: React.FC<Props> = ({
-  label,
-  level = 2,
-  icon,
-  border = false,
-  backLinkUrl,
-  backLinkLabel
-}) => {
-  const size: Size = `level-${level}`
-  const navigate = useNavigate()
-
-  return (
-    <div className={clsx(styles.wrapper, border && styles.withBorder)}>
-      {backLinkUrl && backLinkLabel && (
-        <div className={styles.backLink}>
-          <StandaloneLink
-            href={backLinkUrl}
-            onClick={(e) => {
-              e.preventDefault()
-              navigate(backLinkUrl)
-            }}
-            icon={ChevronBackwardIcon}
-          >
-            {backLinkLabel}
-          </StandaloneLink>
-        </div>
-      )}
-      <div style={{ display: "flex" }}>
-        {icon && (
-          <Icon size={`heading-${level}`} className={styles.icon} svg={icon} />
+/**
+ * The top of a page: the breadcrumbs and the title in one transparent
+ * Grid.Cell, as in zaken-frontend. In cells of their own the gap of the Grid
+ * would come between them. Every page starts with one.
+ */
+export const PageHeading: React.FC<Props> = ({ label, icon, loading }) => (
+  <Grid.Cell span="all" appearance="transparent">
+    <Column gap="x-small">
+      <Breadcrumbs />
+      <Row gap="small" alignVertical="center">
+        {icon && <Icon svg={icon} size="heading-1" />}
+        {loading ? (
+          <Skeleton className={styles.skeleton}>
+            <Skeleton.Heading />
+          </Skeleton>
+        ) : (
+          <Heading level={1}>{label}</Heading>
         )}
-        <Heading size={size} level={1}>
-          {label}
-        </Heading>
-      </div>
-    </div>
-  )
-}
+      </Row>
+    </Column>
+  </Grid.Cell>
+)
 
 export default PageHeading

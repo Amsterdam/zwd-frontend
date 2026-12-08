@@ -1,98 +1,94 @@
 import { useMemo } from "react"
 import { useParams } from "react-router-dom"
+import { Column, Grid } from "@amsterdam/design-system-react"
 import {
-  PageGrid,
   PageHeading,
+  SortingFilter,
   Table,
-  ColumnType,
-  createStringSorter,
-  createNumberSorter
+  type ColumnType
 } from "app/components"
+import { useURLState } from "app/hooks"
 import {
   useHomeownerAssociation,
   useHomeownerAssociationApartments
 } from "app/state/rest"
-import { HouseIcon } from "@amsterdam/design-system-react-icons"
+import styles from "app/components/Filters/filters.module.css"
+import {
+  parseSorting,
+  serializeSorting,
+  sortApartments,
+  sortingOptions
+} from "./sortApartments"
+
+type Apartment = components["schemas"]["Apartment"]
+
+const formatHouseNumber = (_text: string, row: Apartment) => {
+  const toevoeging = row.huisnummertoevoeging
+    ? `-${row.huisnummertoevoeging}`
+    : ""
+  return `${row.huisnummer ?? ""}${row.huisletter ?? ""}${toevoeging}`
+}
+
+// Sorting is done with "Sorteren op" above the table.
+const columns: ColumnType<Apartment>[] = [
+  { header: "Straat", dataIndex: "straatnaam" },
+  { header: "Huisnummer", dataIndex: "huisnummer", render: formatHouseNumber },
+  { header: "Postcode", dataIndex: "postcode" },
+  {
+    header: "Eigenaar type",
+    dataIndex: "eigenaar_type",
+    render: (text) => text || "-"
+  },
+  {
+    header: "Eigenaar naam",
+    dataIndex: "eigenaar_naam",
+    render: (text) => text || "-"
+  }
+]
 
 export const ApartmentsPage: React.FC = () => {
   const { hoaId } = useParams()
-
   const [hoa] = useHomeownerAssociation(Number(hoaId))
   const [apartments, { isBusy }] = useHomeownerAssociationApartments(
     Number(hoaId)
   )
+  // In the URL, like the order of the overviews ("sorteer").
+  const [sort, setSort] = useURLState("sorteer", "")
+  const sorting = parseSorting(sort)
 
-  const huisnummerRender = (
-    _text: string,
-    row: components["schemas"]["Apartment"]
-  ) => {
-    const huisnummer = row.huisnummer ?? ""
-    const huisletter = row.huisletter ?? ""
-    const toevoeging = row.huisnummertoevoeging
-      ? `-${row.huisnummertoevoeging}`
-      : ""
-    return `${huisnummer}${huisletter}${toevoeging}`
-  }
-
-  const columns = useMemo(
-    () =>
-      [
-        {
-          header: "Straat",
-          dataIndex: "straatnaam",
-          sorter:
-            createStringSorter<components["schemas"]["Apartment"]>("straatnaam")
-        },
-        {
-          header: "Huisnummer",
-          dataIndex: "huisnummer",
-          render: huisnummerRender,
-          sorter:
-            createNumberSorter<components["schemas"]["Apartment"]>("huisnummer")
-        },
-        {
-          header: "Postcode",
-          dataIndex: "postcode",
-          sorter:
-            createStringSorter<components["schemas"]["Apartment"]>("postcode")
-        },
-        {
-          header: "Eigenaar type",
-          dataIndex: "eigenaar_type",
-          render: (text: string) => text || "-",
-          sorter:
-            createStringSorter<components["schemas"]["Apartment"]>(
-              "eigenaar_type"
-            )
-        },
-        {
-          header: "Eigenaar naam",
-          dataIndex: "eigenaar_naam",
-          render: (text: string) => text || "-",
-          sorter:
-            createStringSorter<components["schemas"]["Apartment"]>(
-              "eigenaar_naam"
-            )
-        }
-      ] satisfies ColumnType<components["schemas"]["Apartment"]>[],
-    []
+  const data = useMemo(
+    () => sortApartments(apartments ?? [], parseSorting(sort)),
+    [apartments, sort]
   )
 
+  const count = hoa?.number_of_apartments
+    ? ` (${hoa.number_of_apartments})`
+    : ""
+
   return (
-    <PageGrid>
+    <>
       <PageHeading
-        label={`Woningen ${hoa?.number_of_apartments ? `(${hoa?.number_of_apartments})` : ""} — ${hoa?.name}`}
-        icon={HouseIcon}
-        backLinkUrl={`/vve/${hoaId}`}
-        backLinkLabel="Terug naar VvE"
+        label={hoa ? `Woningen${count} - ${hoa.name}` : "Woningen"}
       />
-      <Table<components["schemas"]["Apartment"]>
-        columns={columns}
-        data={apartments ?? []}
-        loading={isBusy}
-        pagination={{ pageSize: 100 }}
-      />
-    </PageGrid>
+      <Grid.Cell span="all">
+        <Column gap="large">
+          <div className={styles.filters}>
+            <SortingFilter
+              options={sortingOptions}
+              sorting={sorting}
+              onChange={(sorting) => setSort(serializeSorting(sorting))}
+            />
+          </div>
+          <Table<Apartment>
+            columns={columns}
+            data={data}
+            loading={isBusy}
+            emptyPlaceholder="Er zijn geen woningen gevonden."
+            pagination={{ pageSize: 100 }}
+          />
+        </Column>
+      </Grid.Cell>
+    </>
   )
 }
 

@@ -1,0 +1,36 @@
+/* The case information in two columns, when there is room for them. */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  column-gap: var(--ams-space-xl);
+}
+
+/* The tabs and the action of the active tab on one line, above one line.
+   ADS Tabs wants its list as the first child: the action is the second, put
+   beside the list; the panel spans both. */
+.tabs {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 0;
+}
+
+.tabs > [role="tablist"] {
+  grid-column: 1;
+  grid-row: 1;
+  /* The tabs stay on the line when the action makes the row higher. */
+  align-items: end;
+}
+
+.tabsAction {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  /* Some room between the action and the line below it. */
+  padding-block-end: var(--ams-space-s);
+  padding-inline-start: var(--ams-space-s);
+  box-shadow: var(--ams-tabs-list-box-shadow);
+}
+
+.tabs > [role="tabpanel"] {
+  grid-column: 1 / -1;
+}

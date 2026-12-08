@@ -1,20 +1,13 @@
-import React, { useMemo } from "react"
-import { SmallSkeleton } from "app/components"
-import TableCell from "./components/TableCell/TableCell"
+import React, { useMemo, useRef } from "react"
+import { Skeleton, Table as ADSTable } from "@amsterdam/design-system-react"
 import TableHeader from "./components/TableHeader/TableHeader"
 import TablePagination from "./components/TablePagination/TablePagination"
 import devWarning from "app/utils/devWarning"
 import usePagination, { DEFAULT_PAGE_SIZE } from "./hooks/usePagination"
-import useSorter from "./hooks/useSorter"
-import { TableType, SortingType, DESCEND } from "./types"
+import useHorizontalScroll from "./hooks/useHorizontalScroll"
+import { TableType } from "./types"
 import { getValueByPath } from "app/utils/getValueByPath"
 import styles from "./Table.module.css"
-
-// Create dummydata for loading skeleton based on the columns.length and numLoadingRows property.
-const createLoadingData = (numColumns: number, numRows: number): string[][] =>
-  Array.from({ length: numRows }, () =>
-    Array.from({ length: numColumns }, () => "")
-  )
 
 export const Table = <R extends object = object>(props: TableType<R>) => {
   const {
@@ -31,46 +24,16 @@ export const Table = <R extends object = object>(props: TableType<R>) => {
 
   const isEmpty = (data?.length ?? 0) === 0
 
-  // ============================ Sorter =============================
-  const onSortingTrigger = (sortingObj: SortingType) => {
-    onChange?.(getPaginationData(), {
-      dataIndex:
-        sortingObj?.index !== undefined
-          ? columns?.[sortingObj?.index].dataIndex
-          : undefined,
-      order: sortingObj?.order
-    })
-  }
-
-  const [mergedSorting, sorter, onChangeSorting, getSortingObj] = useSorter(
-    columns,
-    onSortingTrigger
-  )
-
-  const sortedDataAscend = useMemo<R[]>(() => {
-    if (sorter !== undefined && typeof sorter === "function") {
-      return [...data].sort(sorter)
-    }
-    return data
-  }, [data, sorter])
-
-  const sortedData = useMemo<R[]>(() => {
-    if (sortedDataAscend !== undefined && mergedSorting?.order === DESCEND) {
-      return [...sortedDataAscend].reverse()
-    }
-    return sortedDataAscend
-  }, [sortedDataAscend, mergedSorting?.order])
+  // The order is the order of `data`: a page sorts it itself.
+  const sortedData = data
 
   // ========================== Pagination ==========================
   const onPaginationTrigger = (page: number) => {
-    onChange?.(
-      {
-        page,
-        pageSize: mergedPagination.pageSize,
-        collectionSize: mergedPagination.collectionSize
-      },
-      getSortingObj()
-    )
+    onChange?.({
+      page,
+      pageSize: mergedPagination.pageSize,
+      collectionSize: mergedPagination.collectionSize
+    })
   }
 
   // Set warning if pagination prop page is given but not higher than 0.
@@ -88,12 +51,6 @@ export const Table = <R extends object = object>(props: TableType<R>) => {
     pagination,
     onPaginationTrigger
   )
-
-  const getPaginationData = () => ({
-    page: mergedPagination.page,
-    pageSize: mergedPagination.pageSize,
-    collectionSize: mergedPagination.collectionSize
-  })
 
   // Get paged data...
   const pageData = useMemo<R[]>(() => {
@@ -123,72 +80,83 @@ export const Table = <R extends object = object>(props: TableType<R>) => {
     return sortedData.slice((page - 1) * pageSize, page * pageSize)
   }, [pagination, sortedData, mergedPagination])
 
+  // ============================ Scroll ============================
+  // With many columns the table scrolls sideways: a shadow shows on which
+  // side there is more, and the first column stays in view.
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const { hasMoreStart, hasMoreEnd } = useHorizontalScroll(scrollRef)
+
   // ============================ Render ============================
+  // A clickable row is reachable with the keyboard through a link in it
+  // (e.g. "Zaakdetails"); its click reaches the row.
   return (
     <div className={styles.wrap} data-testid="table">
-      <table className={styles.styledTable}>
-        {(showHeadWhenEmpty || !isEmpty) && (
-          <TableHeader
-            columns={columns}
-            onChangeSorting={onChangeSorting}
-            sorting={mergedSorting}
-          />
-        )}
-        <tbody>
-          {!loading &&
-            pageData?.map((rowData, index) => (
-              <tr
-                key={index}
-                onClick={(event: React.MouseEvent) =>
-                  onClickRow?.(rowData, index, event)
-                }
-                className={`${styles.row} ${onClickRow !== undefined ? styles.rowClickable : ""}`.trim()}
-              >
-                {columns.map((column, index) => {
-                  const text: string = column.dataIndex
-                    ? (getValueByPath(rowData, column.dataIndex) as string)
-                    : ""
-                  const node = column.render
-                    ? column.render(text, rowData)
-                    : text
-                  return (
-                    <TableCell
-                      key={index}
-                      borderLeft={column.borderLeft}
-                      data-testid="table-cell"
-                    >
-                      {node}
-                    </TableCell>
-                  )
-                })}
-              </tr>
-            ))}
-          {loading &&
-            createLoadingData(columns.length, numLoadingRows).map(
-              (row, index) => (
-                <tr key={index} className={styles.row}>
-                  {row.map((_, index) => (
-                    <TableCell data-testid="table-cell" key={index}>
-                      <SmallSkeleton
-                        maxRandomWidth={columns[index].width ?? 30}
-                      />
-                    </TableCell>
+      <div
+        ref={scrollRef}
+        className={styles.scroll}
+        data-more-start={hasMoreStart || undefined}
+        data-more-end={hasMoreEnd || undefined}
+      >
+        <ADSTable className={styles.table}>
+          {(showHeadWhenEmpty || !isEmpty) && <TableHeader columns={columns} />}
+          <ADSTable.Body>
+            {!loading &&
+              pageData?.map((rowData, index) => (
+                <ADSTable.Row
+                  key={index}
+                  onClick={(event: React.MouseEvent) =>
+                    onClickRow?.(rowData, index, event)
+                  }
+                  className={
+                    onClickRow !== undefined ? styles.rowClickable : undefined
+                  }
+                >
+                  {columns.map((column, index) => {
+                    const text: string = column.dataIndex
+                      ? (getValueByPath(rowData, column.dataIndex) as string)
+                      : ""
+                    const node = column.render
+                      ? column.render(text, rowData)
+                      : text
+                    return (
+                      <ADSTable.Cell
+                        key={index}
+                        className={
+                          column.borderLeft ? styles.borderLeft : undefined
+                        }
+                        data-testid="table-cell"
+                      >
+                        {node}
+                      </ADSTable.Cell>
+                    )
+                  })}
+                </ADSTable.Row>
+              ))}
+            {loading &&
+              Array.from({ length: numLoadingRows }, (_, rowIndex) => (
+                <ADSTable.Row key={rowIndex}>
+                  {columns.map((_, index) => (
+                    <ADSTable.Cell data-testid="table-cell" key={index}>
+                      <Skeleton>
+                        <Skeleton.Paragraph lines={1} />
+                      </Skeleton>
+                    </ADSTable.Cell>
                   ))}
-                </tr>
-              )
+                </ADSTable.Row>
+              ))}
+            {!loading && isEmpty && (
+              <ADSTable.Row>
+                <ADSTable.Cell
+                  className={styles.emptyPlaceholder}
+                  colSpan={columns.length}
+                >
+                  {emptyPlaceholder}
+                </ADSTable.Cell>
+              </ADSTable.Row>
             )}
-          {!loading && isEmpty && (
-            <tr>
-              <TableCell
-                className={styles.noValuesPlaceholder}
-                colSpan={columns.length}
-              >
-                {emptyPlaceholder}
-              </TableCell>
-            </tr>
-          )}
-        </tbody>
-      </table>
+          </ADSTable.Body>
+        </ADSTable>
+      </div>
       {pagination !== false && !isEmpty && (
         <TablePagination {...mergedPagination} />
       )}

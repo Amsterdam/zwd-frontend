@@ -1,19 +1,25 @@
 import { DefaultLayout } from "app/components"
 import {
-  AuthPage,
   AddressPage,
   ApartmentsPage,
   CaseCreatePage,
   CaseDetailsPage,
   CasesPage,
   NotFoundPage,
+  RouteErrorPage,
   SearchPage,
   TasksPage,
   BpmnPage,
   ImportPage
 } from "app/pages"
 import { HoasPage } from "app/pages/HoasPage/HoasPage"
-import { createBrowserRouter, Navigate, useLocation } from "react-router-dom"
+import { setRoutes, titled } from "./routeTitles"
+import {
+  createBrowserRouter,
+  Navigate,
+  useLocation,
+  type RouteObject
+} from "react-router-dom"
 
 const RedirectToSearch = () => {
   const location = useLocation()
@@ -21,11 +27,12 @@ const RedirectToSearch = () => {
   return <Navigate to={`/zoeken${searchParams}`} replace />
 }
 
-const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
     path: "/",
     element: <DefaultLayout />,
-    errorElement: <NotFoundPage />,
+    errorElement: <RouteErrorPage />,
+    ...titled("Home"),
     children: [
       {
         index: true,
@@ -33,54 +40,77 @@ const router = createBrowserRouter([
       },
       {
         path: "zoeken",
-        element: <SearchPage />
+        element: <SearchPage />,
+        ...titled("Zoeken")
       },
       {
         path: "adres/:bagId",
-        element: <AddressPage />
+        element: <AddressPage />,
+        ...titled("VvE-details")
       },
       {
         path: "bpmn",
-        element: <BpmnPage />
+        element: <BpmnPage />,
+        ...titled("BPMN")
       },
       {
         path: "taken",
-        element: <TasksPage />
-      },
-      {
-        path: "vve/:hoaId",
-        element: <AddressPage />
-      },
-      {
-        path: "vve/:hoaId/zaken/nieuw",
-        element: <CaseCreatePage />
-      },
-      {
-        path: "vve/:hoaId/woningen",
-        element: <ApartmentsPage />
-      },
-      {
-        path: "zaken",
-        element: <CasesPage />
-      },
-      {
-        path: "zaken/:caseId",
-        element: <CaseDetailsPage />
-      },
-      {
-        path: "import",
-        element: <ImportPage />
-      },
-      {
-        path: "/auth",
-        element: <AuthPage />
+        element: <TasksPage />,
+        ...titled("Takenoverzicht")
       },
       {
         path: "vve",
-        element: <HoasPage />
+        ...titled("VvE-overzicht"),
+        children: [
+          { index: true, element: <HoasPage /> },
+          {
+            path: ":hoaId",
+            ...titled("VvE-details"),
+            children: [
+              { index: true, element: <AddressPage /> },
+              {
+                path: "zaken/nieuw",
+                element: <CaseCreatePage />,
+                ...titled("Nieuwe zaak aanmaken")
+              },
+              {
+                path: "woningen",
+                element: <ApartmentsPage />,
+                ...titled("Woningen")
+              }
+            ]
+          }
+        ]
+      },
+      {
+        path: "zaken",
+        ...titled("Zakenoverzicht"),
+        children: [
+          { index: true, element: <CasesPage /> },
+          {
+            path: ":caseId",
+            element: <CaseDetailsPage />,
+            ...titled("Zaakdetails")
+          }
+        ]
+      },
+      {
+        path: "import",
+        element: <ImportPage />,
+        ...titled("Import")
+      },
+      {
+        // Any other path: the 404 page, inside the layout.
+        path: "*",
+        element: <NotFoundPage />
       }
     ]
   }
-])
+]
+
+// The breadcrumbs need the routes, see routeTitles.ts.
+setRoutes(routes)
+
+const router = createBrowserRouter(routes)
 
 export default router

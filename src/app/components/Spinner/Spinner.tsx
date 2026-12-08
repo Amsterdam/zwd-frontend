@@ -27,9 +27,3 @@ export const Spinner: React.FC<Props> = ({
   ) : (
     <></>
   )
-
-export const PageSpinner: React.FC = () => (
-  <div className={styles.pageSpinner}>
-    <Spinner size={48} />
-  </div>
-)
