@@ -19,6 +19,25 @@ describe("isValidDate", () => {
     const result = isValidDate(emptyDate)
     expect(result).toBe(false)
   })
+
+  it.each([
+    "2026-12-14 11:42",
+    "2026-12-14T11:42:00",
+    "2026-12-14T11:42:00Z",
+    "2026-12-14T11:42:00.926331Z",
+    "2026-12-14T11:42:00+01:00"
+  ])("should return true for an ISO date with time: %s", (value) => {
+    expect(isValidDate(value)).toBe(true)
+  })
+
+  it.each([
+    "eindpresentatie ivm ziekte verzet naar 17 december",
+    "test 1",
+    "2026-12-14 eindpresentatie",
+    "20261214"
+  ])("should return false for text that is not a date: %s", (value) => {
+    expect(isValidDate(value)).toBe(false)
+  })
 })
 
 describe("formatDate", () => {

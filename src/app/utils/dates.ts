@@ -1,10 +1,13 @@
 import dayjs from "dayjs"
 
-export const isValidDate = (dateString: string): boolean => {
-  // Regex to exclude strings consisting only of digits which dayjs may misinterpret as timestamps.
-  if (/^\d+$/.test(dateString)) return false
-  return dayjs(dateString).isValid()
-}
+// Only ISO dates, optionally with a time. Other text must not reach dayjs: it falls back to
+// new Date(), and Chrome then reads a date in free text such as "verzet naar 17 december".
+const ISO_DATE_REGEX =
+  /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/
+
+export const isValidDate = (dateString: string): boolean =>
+  ISO_DATE_REGEX.test(dateString) && dayjs(dateString).isValid()
+
 const DEFAULT_DATE_FORMAT = "DD-MM-YYYY"
 const DEFAULT_DATE_FORMAT_TIME = "DD-MM-YYYY HH:mm"
 const DEFAULT_TIME_FORMAT = "HH:mm"
