@@ -18,6 +18,7 @@ import {
 import HoaDescription from "./HoaDescription"
 import HoaCases from "./HoaCases"
 import HoaOwners from "./HoaOwners"
+import HoaApartments from "./Apartments/HoaApartments"
 import HoaContacts from "./HoaContacts"
 import Annotation from "./Annotation/Annotation"
 import Communication from "./Communication"
@@ -148,6 +149,11 @@ export const AddressPage: React.FC = () => {
       id: "eigenaren",
       label: "Eigenaren",
       content: content((hoa) => inCell(<HoaOwners hoa={hoa} />))
+    },
+    {
+      id: "woningen",
+      label: "Woningen",
+      content: content((hoa) => inCell(<HoaApartments hoa={hoa} />))
     },
     {
       id: "communicatie",

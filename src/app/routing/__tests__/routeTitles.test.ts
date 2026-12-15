@@ -15,12 +15,6 @@ describe("the titles of the routes", () => {
       ["Zakenoverzicht", "/zaken"],
       ["Zaakdetails", "/zaken/12"]
     ])
-    expect(titles("/vve/7/woningen")).toEqual([
-      ["Home", "/"],
-      ["VvE-overzicht", "/vve"],
-      ["VvE-details", "/vve/7"],
-      ["Woningen", "/vve/7/woningen"]
-    ])
     expect(titles("/vve/7/zaken/nieuw")).toEqual([
       ["Home", "/"],
       ["VvE-overzicht", "/vve"],

@@ -63,7 +63,7 @@ describe("the tables of a HOA", () => {
     expect(firstCells(screen.getByRole("table"))).toEqual(["Anna", "Zeynep"])
   })
 
-  it("links to the owners per apartment, as a link and not a button", () => {
+  it("links to the tab with the owners per apartment, as a link", () => {
     const hoa = {
       id: 7,
       number_of_apartments: 10,
@@ -73,7 +73,7 @@ describe("the tables of a HOA", () => {
 
     expect(
       screen.getByRole("link", { name: "Bekijk eigenaren per woning" })
-    ).toHaveAttribute("href", "/vve/7/woningen")
+    ).toHaveAttribute("href", "/?tab=woningen")
     expect(screen.queryByRole("button")).toBeNull()
   })
 })

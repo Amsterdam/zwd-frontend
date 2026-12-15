@@ -1,7 +1,6 @@
 import { DefaultLayout } from "app/components"
 import {
   AddressPage,
-  ApartmentsPage,
   CaseCreatePage,
   CaseDetailsPage,
   CasesPage,
@@ -72,11 +71,6 @@ export const routes: RouteObject[] = [
                 path: "zaken/nieuw",
                 element: <CaseCreatePage />,
                 ...titled("Nieuwe zaak aanmaken")
-              },
-              {
-                path: "woningen",
-                element: <ApartmentsPage />,
-                ...titled("Woningen")
               }
             ]
           }

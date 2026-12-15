@@ -18,6 +18,9 @@ vi.mock("app/state/rest", async (importOriginal) => ({
 // The content of the tabs is tested on its own.
 vi.mock("../HoaCases", () => ({ default: () => <p>De zaken</p> }))
 vi.mock("../HoaDescription", () => ({ default: () => <p>De gegevens</p> }))
+vi.mock("../Apartments/HoaApartments", () => ({
+  default: () => <p>De woningen</p>
+}))
 
 const renderPage = (search = "") => {
   const router = createMemoryRouter(
@@ -70,6 +73,16 @@ describe("AddressPage", () => {
     expect(screen.queryByText("De zaken")).toBeNull()
     expect(router.state.location.search).toBe("?tab=details")
     expect(router.state.location.state).toEqual({ from: "/" })
+  })
+
+  it("shows the apartments in a tab", () => {
+    renderPage("?tab=woningen")
+
+    expect(screen.getByRole("link", { name: "Woningen" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    )
+    expect(screen.getByText("De woningen")).toBeInTheDocument()
   })
 
   it("opens the tab in the URL, or the cases for an unknown one", () => {

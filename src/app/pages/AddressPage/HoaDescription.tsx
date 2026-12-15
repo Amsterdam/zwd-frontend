@@ -1,5 +1,5 @@
-import { DataList } from "@amsterdam/design-system-react"
-import { RouterLink } from "app/components"
+import { DataList, Link } from "@amsterdam/design-system-react"
+import { useHoaTabLink } from "./HoaTabLink"
 
 type Props = {
   hoa: components["schemas"]["HomeownerAssociation"]
@@ -13,6 +13,7 @@ export const capitalizeOrDash = (value?: string | number | null) => {
 
 /** The details of a HOA as a Data List (as in zaken-frontend). */
 export const HoaDescription: React.FC<Props> = ({ hoa }) => {
+  const apartmentsLink = useHoaTabLink("?tab=woningen")
   const items = [
     { label: "KVK-nummer", value: capitalizeOrDash(hoa.kvk_nummer) },
     { label: "Postcode", value: capitalizeOrDash(hoa.zip_code) },
@@ -27,9 +28,7 @@ export const HoaDescription: React.FC<Props> = ({ hoa }) => {
     {
       label: "Aantal woningen",
       value: (
-        <RouterLink to={`/vve/${hoa.id}/woningen`}>
-          {hoa.number_of_apartments} woningen
-        </RouterLink>
+        <Link {...apartmentsLink}>{hoa.number_of_apartments} woningen</Link>
       )
     },
     {
