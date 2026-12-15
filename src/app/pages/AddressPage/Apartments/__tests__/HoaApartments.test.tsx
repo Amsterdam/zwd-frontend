@@ -1,13 +1,10 @@
 import { describe, it, expect, vi } from "vitest"
 import { render, screen, fireEvent, within } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router-dom"
-import { ApartmentsPage } from "../ApartmentsPage"
+import { HoaApartments } from "../HoaApartments"
 
 vi.mock("app/state/rest", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useHomeownerAssociation: () => [
-    { name: "VvE Voorbeeld", number_of_apartments: 2 }
-  ],
   useHomeownerAssociationApartments: () => [
     [
       { straatnaam: "Zeedijk", huisnummer: 1, postcode: "1012AA" },
@@ -17,10 +14,16 @@ vi.mock("app/state/rest", async (importOriginal) => ({
   ]
 }))
 
+const hoa = {
+  id: 7,
+  name: "VvE Voorbeeld",
+  number_of_apartments: 2
+} as components["schemas"]["HomeownerAssociation"]
+
 const renderPage = () => {
   const router = createMemoryRouter(
-    [{ path: "/vve/:hoaId/woningen", element: <ApartmentsPage /> }],
-    { initialEntries: ["/vve/7/woningen"] }
+    [{ path: "/vve/:hoaId", element: <HoaApartments hoa={hoa} /> }],
+    { initialEntries: ["/vve/7?tab=woningen"] }
   )
   render(<RouterProvider router={router} />)
   return router
@@ -32,14 +35,14 @@ const streets = () =>
     .slice(1)
     .map((row) => within(row).getAllByRole("cell")[0].textContent)
 
-describe("ApartmentsPage", () => {
+describe("HoaApartments", () => {
   it("shows the apartments of the HOA, sorted on the address", () => {
     renderPage()
 
     expect(
       screen.getByRole("heading", {
-        level: 1,
-        name: "Woningen (2) - VvE Voorbeeld"
+        level: 2,
+        name: "Woningen (2)"
       })
     ).toBeInTheDocument()
     expect(streets()).toEqual(["Amstel", "Zeedijk"])
@@ -53,6 +56,6 @@ describe("ApartmentsPage", () => {
     })
 
     expect(streets()).toEqual(["Zeedijk", "Amstel"])
-    expect(router.state.location.search).toBe("?sorteer=-adres")
+    expect(router.state.location.search).toBe("?tab=woningen&sorteer=-adres")
   })
 })

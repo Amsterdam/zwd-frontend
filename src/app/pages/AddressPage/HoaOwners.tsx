@@ -1,7 +1,6 @@
 import { ColumnType, Table, SectionHeading } from "app/components"
 import { Column, StandaloneLink } from "@amsterdam/design-system-react"
-import { useHref, useLinkClickHandler } from "react-router-dom"
-import { useLinkState } from "app/routing/linkState"
+import { useHoaTabLink } from "./HoaTabLink"
 
 type HomeownerAssociationOwner = {
   homeowner_association: number
@@ -49,12 +48,7 @@ export const HoaOwners: React.FC<Props> = ({ hoa }) => {
       (a.name ?? "").localeCompare(b.name ?? "", "nl")
   )
   const columns = getColumns(hoa.number_of_apartments)
-  const woningenPath = `/vve/${hoa.id}/woningen`
-  const woningenHref = useHref(woningenPath)
-  // The current page goes along, for the breadcrumbs back to the VvE.
-  const handleWoningenClick = useLinkClickHandler(woningenPath, {
-    state: useLinkState()
-  })
+  const apartmentsLink = useHoaTabLink("?tab=woningen")
 
   return (
     <Column gap="large">
@@ -68,12 +62,13 @@ export const HoaOwners: React.FC<Props> = ({ hoa }) => {
           emptyPlaceholder="Geen eigenaren gevonden"
         />
       </section>
-      {/* Below the table: the way to the details of this summary. Only goes
-      to another page: a link, not a button (also opens in a new tab). */}
+      {/* Below the table: the way to the details of this summary, the tab
+      "Woningen". Only goes there: a link, not a button (also opens in a new
+      tab). */}
       <StandaloneLink
-        href={woningenHref}
+        href={apartmentsLink.href}
         onClick={(event) => {
-          handleWoningenClick(event)
+          apartmentsLink.onClick(event)
           if (!event.defaultPrevented) return
           window.scrollTo(0, 0)
         }}

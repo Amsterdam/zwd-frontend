@@ -18,6 +18,7 @@ import {
 import HoaDescription from "./HoaDescription"
 import HoaCases from "./HoaCases"
 import HoaOwners from "./HoaOwners"
+import HoaApartments from "./Apartments/HoaApartments"
 import HoaContacts from "./HoaContacts"
 import Annotation from "./Annotation/Annotation"
 import Communication from "./Communication"
@@ -91,8 +92,7 @@ export const AddressPage: React.FC = () => {
   const [dataByHoaId, { isBusy: isLoading }] =
     useHomeownerAssociation(hoaIdNumber)
   const hoa = bagId ? dataByBagId : dataByHoaId
-  const [dataSubsidy, { isBusy: isLoadingSubsidy }] =
-    useHomeownerAssociationSubsidy(hoa?.id)
+  const [dataSubsidy] = useHomeownerAssociationSubsidy(hoa?.id)
   const [searchParams] = useSearchParams()
 
   const hasId = bagId || hoaId
@@ -123,10 +123,11 @@ export const AddressPage: React.FC = () => {
   const content = (render: (hoa: Hoa) => React.ReactNode) =>
     hoa?.id ? render(hoa) : <LoadingTab />
 
+  // Only when there are subsidies. Until they are loaded, only when the URL
+  // asks for that tab: otherwise it would show for a moment and go again.
   const subsidyCount = dataSubsidy?.length ?? 0
-  const showSubsidies = loading
-    ? tabParam === "subsidies"
-    : isLoadingSubsidy || subsidyCount > 0
+  const showSubsidies =
+    subsidyCount > 0 || (dataSubsidy === undefined && tabParam === "subsidies")
 
   const tabs: Tab[] = [
     {
@@ -150,6 +151,11 @@ export const AddressPage: React.FC = () => {
       content: content((hoa) => inCell(<HoaOwners hoa={hoa} />))
     },
     {
+      id: "woningen",
+      label: "Woningen",
+      content: content((hoa) => inCell(<HoaApartments hoa={hoa} />))
+    },
+    {
       id: "communicatie",
       label: "Communicatie",
       content: content((hoa) => inCell(<Communication hoaId={hoa.id} />))
@@ -159,13 +165,13 @@ export const AddressPage: React.FC = () => {
       label: "Aantekeningen",
       content: content((hoa) => inCell(<Annotation hoaId={hoa.id} />))
     },
-    // Only when there are subsidies; the number comes when they are loaded.
+    // The number comes when the subsidies are loaded.
     ...(showSubsidies
       ? [
           {
             id: "subsidies",
             label:
-              loading || isLoadingSubsidy
+              dataSubsidy === undefined
                 ? "Subsidies"
                 : `Subsidies (${subsidyCount})`,
             content: content(() => <Subsidy data={dataSubsidy} />)
