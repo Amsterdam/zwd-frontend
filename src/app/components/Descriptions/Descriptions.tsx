@@ -18,9 +18,7 @@ export const Descriptions: React.FC<Props> = ({
   items,
   variant = "default"
 }) => (
-  <DescriptionList
-    className={`${variant === "subtle" ? styles.subtle : ""} ${styles.breakAnywhere}`}
-  >
+  <DescriptionList className={variant === "subtle" ? styles.subtle : undefined}>
     {items.map((item, index) => (
       <Fragment key={index}>
         <DescriptionList.Term>{item.label}</DescriptionList.Term>

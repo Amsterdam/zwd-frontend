@@ -1,0 +1,6 @@
+/* As wide as the icon button it replaces, so the other buttons stay put. */
+.loading {
+  display: flex;
+  justify-content: center;
+  inline-size: 25.6px;
+}

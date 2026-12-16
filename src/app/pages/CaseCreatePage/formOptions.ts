@@ -45,7 +45,7 @@ export const adviceOptionsForSmallHoa = allAdviceOptions.filter(
 
 export const CUSTOM_ROLE = "CUSTOM_ROLE"
 
-export const ROLE_FUNCTIONS = {
+const ROLE_FUNCTIONS = {
   BESTUURSLID: "Bestuurslid",
   COMMISSIELID_DUURZAAM: "Commissielid duurzaam",
   COMMISSIELID_TECHNISCH: "Commissielid technisch",

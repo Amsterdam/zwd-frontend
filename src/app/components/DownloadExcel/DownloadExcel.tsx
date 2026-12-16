@@ -1,14 +1,13 @@
-import { useContext, useState } from "react"
+import { useState } from "react"
 import { Button } from "@amsterdam/design-system-react"
 import { DownloadIcon } from "@amsterdam/design-system-react-icons"
 import { saveAs } from "file-saver"
 import { useAuth } from "react-oidc-context"
-import { ContextValues } from "app/state/context/ValueProvider"
 import { createExcel } from "./createExcel"
 import type { ExpandedCase } from "./createExcel"
-import { SORTING_INDEX_MAPPING } from "app/state/rest"
+import { getCasesQueryParams, type CasesQuery } from "app/state/rest/cases"
 import stringifyQueryParams from "app/routing/utils/stringifyQueryParams"
-import { cleanParamObject, getOrderingQueryParam } from "app/state/rest/utils"
+import { cleanParamObject } from "app/state/rest/utils"
 import { makeApiUrl } from "app/state/rest/hooks/utils"
 import { Spinner } from "app/components"
 
@@ -39,49 +38,17 @@ const fetchCasesByPage = async (url: string, token?: string) => {
   return response.json()
 }
 
-export const DownloadExcel = () => {
+type Props = {
+  /** The filters and sorting of the overview: the Excel has the same cases. */
+  filters: CasesQuery
+}
+
+export const DownloadExcel: React.FC<Props> = ({ filters }) => {
   const auth = useAuth()
   const token = auth.user?.access_token
-  const {
-    adviceType,
-    applicationType,
-    requestDateRangeAfter,
-    requestDateRangeBefore,
-    district,
-    endDateRangeAfter,
-    endDateRangeBefore,
-    isClosedFilter,
-    isSmallHoa,
-    neighborhood,
-    advisor,
-    caseCloseReason,
-    searchString,
-    sorting,
-    status,
-    wijk
-  } = useContext(ContextValues)["cases"]
   const [loading, setLoading] = useState(false)
 
-  const queryParams = {
-    advice_type: adviceType,
-    application_type: applicationType,
-    request_date_range_after: requestDateRangeAfter,
-    request_date_range_before: requestDateRangeBefore,
-    end_date_range_after: endDateRangeAfter,
-    end_date_range_before: endDateRangeBefore,
-    closed: isClosedFilter,
-    district,
-    is_small_hoa: isSmallHoa,
-    neighborhood,
-    advisor,
-    case_close_reason: caseCloseReason,
-    search: searchString,
-    status,
-    wijk,
-    ordering: sorting
-      ? getOrderingQueryParam(sorting, SORTING_INDEX_MAPPING)
-      : undefined
-  }
+  const queryParams = getCasesQueryParams(filters)
 
   const fetchAllCases = async () => {
     setLoading(true)

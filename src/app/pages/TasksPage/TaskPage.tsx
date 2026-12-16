@@ -1,105 +1,94 @@
-import { useContext, useEffect, useMemo } from "react"
+import { useContext, useMemo, useState } from "react"
+import { Column, Grid } from "@amsterdam/design-system-react"
 import { useNavigateWithModifier } from "app/hooks"
-import { PageGrid, PageHeading, Table, ActiveFilters } from "app/components"
+import { PageHeading, Table, ActiveFilters } from "app/components"
 import { useTasks } from "app/state/rest"
-import getColumns from "./columns"
 import { ContextValues } from "app/state/context/ValueProvider"
+import { RestoreLastSearch } from "app/routing/RestoreLastSearch"
+import getColumns from "./columns"
 import TasksFilters from "./TasksFilters"
+import {
+  getLastTasksSearch,
+  setLastTasksSearch,
+  useTasksFilters
+} from "./useTasksFilters"
 
-export const TasksPage: React.FC = () => {
-  const {
-    columnsVisible,
-    count,
-    district,
-    neighborhood,
-    results,
-    pagination,
-    searchString,
-    sorting,
-    taskName,
-    status,
-    wijk,
-    adviceType,
-    advisor,
-    applicationType,
-    requestDateRangeAfter,
-    requestDateRangeBefore,
-    isSmallHoa,
-    updateContextTasks
-  } = useContext(ContextValues)["tasks"]
-  const [dataSource, { isBusy }] = useTasks(
-    pagination,
-    district,
-    neighborhood,
-    searchString,
-    sorting,
-    taskName,
-    status,
-    wijk,
-    adviceType,
-    advisor,
-    applicationType,
-    requestDateRangeAfter,
-    requestDateRangeBefore,
-    isSmallHoa
-  )
+// Always visible, whatever the column settings say.
+const ALWAYS_VISIBLE = ["case.prefixed_dossier_id", "case.id"]
+
+const Tasks: React.FC = () => {
+  const { columnsVisible } = useContext(ContextValues)["tasks"]
+  const { filters, update } = useTasksFilters()
   const navigateWithModifier = useNavigateWithModifier()
+  const [dataSource, { isBusy }] = useTasks(filters)
 
-  useEffect(() => {
-    if (dataSource?.results) {
-      updateContextTasks({
-        results: dataSource?.results,
-        count: dataSource.count
-      })
-    } else {
-      updateContextTasks({
-        results: [],
-        count: 0
-      })
-    }
-  }, [dataSource, updateContextTasks])
-
-  const onChangeTable = (
-    pagination: TABLE.Pagination,
-    sorting: TABLE.Sorting
-  ) => {
-    updateContextTasks({ pagination, sorting })
+  // The last known number stays while the next page or filter loads.
+  const [count, setCount] = useState(0)
+  if (dataSource && dataSource.count !== count) {
+    setCount(dataSource.count)
   }
 
-  const columns = useMemo(() => getColumns(sorting), [sorting])
-  const columnsFiltered = useMemo(
+  const columns = useMemo(
     () =>
-      columns.filter((column) => {
-        const alwaysVisible = ["case.prefixed_dossier_id", "case.id"]
-        if (alwaysVisible.includes(column?.dataIndex ?? "")) {
-          return true
-        }
-        return columnsVisible.includes(column.dataIndex ?? "")
-      }),
-    [columns, columnsVisible]
+      getColumns().filter(
+        ({ dataIndex = "" }) =>
+          ALWAYS_VISIBLE.includes(dataIndex) ||
+          columnsVisible.includes(dataIndex)
+      ),
+    [columnsVisible]
   )
 
   return (
-    <PageGrid>
+    <>
       <PageHeading label={`Takenoverzicht (${count})`} />
-      <TasksFilters />
-      <ActiveFilters contextName="tasks" />
-      <Table
-        columns={columnsFiltered}
-        data={results}
-        loading={isBusy}
-        onClickRow={(obj, _index, e) =>
-          navigateWithModifier(e, `/zaken/${obj.case.id}`)
-        }
-        onChange={onChangeTable}
-        pagination={{
-          page: pagination.page,
-          pageSize: pagination.pageSize,
-          collectionSize: count || 1
-        }}
-      />
-    </PageGrid>
+      <Grid.Cell span="all">
+        <Column gap="large">
+          <TasksFilters />
+          <ActiveFilters
+            contextName="tasks"
+            filters={filters}
+            // Like any change of a filter: back to page 1.
+            onChange={(change) =>
+              update(({ pagination }) => ({
+                ...change,
+                pagination: { ...pagination, page: 1 }
+              }))
+            }
+          />
+          <Table
+            columns={columns}
+            data={dataSource?.results ?? []}
+            loading={isBusy}
+            // As many as a page has, so the table keeps its height.
+            numLoadingRows={Math.min(filters.pagination.pageSize, 25)}
+            emptyPlaceholder="Er zijn geen taken gevonden voor de gekozen filters."
+            onClickRow={(obj, _index, e) =>
+              navigateWithModifier(e, `/zaken/${obj.case.id}`)
+            }
+            onChange={({ page = 1 }) =>
+              update(({ pagination }) => ({
+                pagination: { ...pagination, page }
+              }))
+            }
+            pagination={{
+              page: filters.pagination.page,
+              pageSize: filters.pagination.pageSize,
+              collectionSize: count || 1
+            }}
+          />
+        </Column>
+      </Grid.Cell>
+    </>
   )
 }
+
+export const TasksPage: React.FC = () => (
+  <RestoreLastSearch
+    getLastSearch={getLastTasksSearch}
+    setLastSearch={setLastTasksSearch}
+  >
+    <Tasks />
+  </RestoreLastSearch>
+)
 
 export default TasksPage

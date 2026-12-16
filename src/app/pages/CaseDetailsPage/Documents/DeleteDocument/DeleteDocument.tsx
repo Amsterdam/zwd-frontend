@@ -3,6 +3,7 @@ import { TrashBinIcon } from "@amsterdam/design-system-react-icons"
 import { useCaseDocumentDelete } from "app/state/rest"
 import { ConfirmationDialog } from "app/components"
 import { useDialog } from "app/hooks"
+import { useToast } from "app/components/toasts/useToast"
 
 type Props = {
   record: components["schemas"]["CaseDocument"]
@@ -13,9 +14,22 @@ export const DeleteDocument: React.FC<Props> = ({ record }) => {
   const dialogId = `confirmation-dialog-${record.id}`
   const { openDialog } = useDialog(dialogId)
 
-  const deleteDocument = () => {
-    void execDelete()
-  }
+  const { showToast } = useToast()
+
+  const deleteDocument = () =>
+    void execDelete().then((response) => {
+      // On an error the response is empty: then no toast.
+      if (response)
+        showToast({
+          severity: "success",
+          title: "Document verwijderd",
+          description: (
+            <>
+              <strong>{record.name}</strong> is verwijderd.
+            </>
+          )
+        })
+    })
 
   return (
     <>
@@ -31,7 +45,7 @@ export const DeleteDocument: React.FC<Props> = ({ record }) => {
         title="Document verwijderen"
         content={
           <span>
-            Weet u zeker dat u het document{" "}
+            Weet je zeker dat je het document{" "}
             <strong>&quot;{record.name}&quot;</strong> wilt verwijderen?
           </span>
         }

@@ -1,5 +1,6 @@
-import React from "react"
+import React, { useId } from "react"
 import { DateInput, Field, Label } from "@amsterdam/design-system-react"
+import styles from "../filters.module.css"
 
 type Props = {
   label: string
@@ -12,14 +13,16 @@ export const DateFilter: React.FC<Props> = ({
   label,
   value
 }) => {
+  const id = useId()
+
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onChangeFilter(e.currentTarget.value)
   }
 
   return (
-    <Field>
-      <Label htmlFor={label}>{label}</Label>
-      <DateInput id={label} onChange={onChange} value={value} />
+    <Field className={styles.field}>
+      <Label htmlFor={id}>{label}</Label>
+      <DateInput id={id} onChange={onChange} value={value} />
     </Field>
   )
 }

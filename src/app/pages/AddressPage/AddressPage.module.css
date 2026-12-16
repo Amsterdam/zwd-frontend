@@ -1,0 +1,6 @@
+/* The cells of a Grid.Subgrid align at the top: this one stretches, so the
+   map is as high as the details beside it. */
+.mapCell {
+  align-self: stretch;
+  display: grid;
+}

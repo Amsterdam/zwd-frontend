@@ -20,7 +20,11 @@ export const useURLState = (
     } else {
       params.delete(key)
     }
-    void navigate({ search: params.toString() }, { replace: true })
+    // Keep the state of the location (e.g. `from` for the breadcrumbs).
+    void navigate(
+      { search: params.toString() },
+      { replace: true, state: location.state as unknown }
+    )
   }
 
   const [state, setState] = useState<string>(

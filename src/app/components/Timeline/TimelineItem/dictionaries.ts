@@ -19,7 +19,7 @@ export const getEventTitle = (event: CaseEvent): string => {
   return type
 }
 
-export const EVENT_VALUES: Record<string, string> = {
+const EVENT_VALUES: Record<string, string> = {
   activation_team_meeting_date: "Datum bijeenkomst",
   activation_team_subject: "Onderwerp",
   activation_team_type: "Soort bijeenkomst",

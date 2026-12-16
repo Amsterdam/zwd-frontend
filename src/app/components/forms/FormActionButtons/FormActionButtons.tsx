@@ -3,6 +3,7 @@ import { Row } from "@amsterdam/design-system-react"
 import type { FieldValues, UseFormReturn } from "react-hook-form"
 import { CancelButton } from "./CancelButton"
 import { SubmitButton } from "./SubmitButton"
+import styles from "./FormActionButtons.module.css"
 
 type Props = {
   okText: string
@@ -22,7 +23,7 @@ export const FormActionButtons: React.FC<Props> = ({
   loading = false,
   formMethods
 }) => (
-  <Row style={{ marginTop: 24 }}>
+  <Row className={styles.actions}>
     <SubmitButton
       label={okText}
       loading={loading}

@@ -14,6 +14,7 @@ import {
   OPTIONS_ROLE_FUNCTIONS
 } from "app/pages/CaseCreatePage/formOptions"
 import { validationRequired, validationEmail, validationPhone } from "app/utils"
+import { useToast } from "app/components/toasts/useToast"
 
 export const FormMode = {
   ADD: "add",
@@ -84,6 +85,7 @@ export const AddOrEditHoaContactDialog: React.FC<Props> = ({
 }) => {
   const { closeDialog } = useDialog(dialogId)
   const [, { execPost }] = useHomeownerAssociationContactsCreateOrUpdate(hoaId)
+  const { showToast } = useToast()
 
   const defaultValues = resolveDefaultValues(mode, contact)
 
@@ -102,8 +104,23 @@ export const AddOrEditHoaContactDialog: React.FC<Props> = ({
           course_date: values.course_date || null
         }
       ]
-    }).then(() => {
+    }).then((response) => {
+      const isAdd = mode === FormMode.ADD
+      // On an error the response is empty: the dialog stays open, without a toast.
+      if (!response) return
       closeDialog()
+      showToast({
+        severity: "success",
+        title: isAdd
+          ? "Contactpersoon toegevoegd"
+          : "Contactpersoon opgeslagen",
+        description: (
+          <>
+            <strong>{values.fullname}</strong>{" "}
+            {isAdd ? "is toegevoegd." : "is opgeslagen."}
+          </>
+        )
+      })
     })
   }
 
@@ -120,6 +137,8 @@ export const AddOrEditHoaContactDialog: React.FC<Props> = ({
           id={`${dialogId}_fullname`}
           label="Naam"
           validation={validationRequired}
+          // As wide as what goes in, as the other fields.
+          size={40}
         />
         <TextInputField
           name="email"
@@ -127,6 +146,7 @@ export const AddOrEditHoaContactDialog: React.FC<Props> = ({
           label="E-mail"
           type="email"
           validation={validationEmail}
+          size={40}
         />
         <TextInputField
           name="phone"
@@ -148,6 +168,7 @@ export const AddOrEditHoaContactDialog: React.FC<Props> = ({
           id={`${dialogId}_role_custom`}
           label="Specificeer functie"
           validation={validationRequired}
+          size={40}
           shouldShow={(values) => values.role === CUSTOM_ROLE}
         />
         <CheckboxField
@@ -165,7 +186,7 @@ export const AddOrEditHoaContactDialog: React.FC<Props> = ({
         <FormActionButtons
           name="actions"
           okText={okText}
-          cancelText="Annuleer"
+          cancelText="Annuleren"
           onCancel={closeDialog}
         />
       </Form>

@@ -1,5 +1,5 @@
 .pagination {
-  margin-top: 16px;
   display: flex;
   justify-content: center;
+  margin-top: var(--ams-space-m);
 }

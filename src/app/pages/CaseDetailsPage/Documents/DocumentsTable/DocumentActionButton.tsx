@@ -3,6 +3,7 @@ import { IconButton } from "@amsterdam/design-system-react"
 import { useFetchFile } from "app/utils/files"
 import { makeApiUrl } from "app/state/rest/hooks/utils"
 import { Spinner } from "app/components"
+import styles from "./DocumentActionButton.module.css"
 
 type Props = {
   record: components["schemas"]["CaseDocument"]
@@ -35,7 +36,7 @@ const DocumentActionButton: React.FC<Props> = ({
   }
 
   return loading ? (
-    <div style={{ width: "25.6px", display: "flex", justifyContent: "center" }}>
+    <div className={styles.loading}>
       <Spinner color="#004699" size={18} />
     </div>
   ) : (

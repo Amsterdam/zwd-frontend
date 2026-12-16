@@ -1,5 +1,10 @@
 import { useContext, useMemo } from "react"
-import { Dialog, Row, Checkbox, Button } from "@amsterdam/design-system-react"
+import {
+  ActionGroup,
+  Dialog,
+  Checkbox,
+  Button
+} from "@amsterdam/design-system-react"
 import { ContextValues } from "app/state/context/ValueProvider"
 import type { StateType, Payload } from "app/state/context/types"
 import { DEFAULT_COLUMNS as CASES_DEFAULT_COLUMNS } from "app/pages/CasesPage/columns"
@@ -41,9 +46,7 @@ export const ColumnSettingsDialog = ({
     contextName === "cases" ? CASES_DEFAULT_COLUMNS : TASKS_DEFAULT_COLUMNS
 
   const allColumns =
-    contextName === "cases"
-      ? getCasesColumns({ dataIndex: "", order: "DESCEND" })
-      : getTasksColumns({ dataIndex: "", order: "DESCEND" })
+    contextName === "cases" ? getCasesColumns() : getTasksColumns()
 
   const handleColumnToggle = (dataIndex: string, checked: boolean) => {
     const newColumnsVisible = checked
@@ -73,7 +76,20 @@ export const ColumnSettingsDialog = ({
     <Dialog
       heading="Kolomweergave aanpassen"
       id={dialogId}
-      style={{ userSelect: "none" }}
+      footer={
+        <ActionGroup>
+          <Button variant="primary" onClick={onClose}>
+            Sluiten
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={handleResetToDefaults}
+            disabled={isDefaultColumns}
+          >
+            Standaardinstellingen
+          </Button>
+        </ActionGroup>
+      }
     >
       <>
         {allColumns
@@ -102,19 +118,6 @@ export const ColumnSettingsDialog = ({
               </Checkbox>
             )
           })}
-
-        <Row align="between" style={{ marginTop: 24, marginBottom: 32 }}>
-          <Button variant="primary" onClick={onClose}>
-            Sluiten
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={handleResetToDefaults}
-            disabled={isDefaultColumns}
-          >
-            Standaardinstellingen
-          </Button>
-        </Row>
       </>
     </Dialog>
   )

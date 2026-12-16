@@ -7,6 +7,7 @@ import {
 import { ComletedTaskFormData } from "../forms/CompletedTaskForm"
 import type { GenericTaskFormData } from "./types"
 
+// Each submit gives whether it succeeded (on an error the response is empty).
 export const useFormSubmissionHandlers = (
   taskId: string,
   caseId: components["schemas"]["Case"]["id"]
@@ -21,13 +22,16 @@ export const useFormSubmissionHandlers = (
   ) => {
     setLoading(true)
     try {
-      await execPost({
-        case_user_task_id: taskId,
-        case: caseId,
-        variables
-      })
+      return Boolean(
+        await execPost({
+          case_user_task_id: taskId,
+          case: caseId,
+          variables
+        })
+      )
     } catch (err) {
       console.error("Error creating task:", err)
+      return false
     } finally {
       setLoading(false)
     }
@@ -45,7 +49,9 @@ export const useFormSubmissionHandlers = (
     formData.append("case_user_task_id", taskId)
 
     try {
-      await execPostFile(formData as unknown as Partial<GenericTaskFormData>)
+      return Boolean(
+        await execPostFile(formData as unknown as Partial<GenericTaskFormData>)
+      )
     } finally {
       setLoading(false)
     }
@@ -59,13 +65,16 @@ export const useFormSubmissionHandlers = (
   ) => {
     setLoading(true)
     try {
-      await execPostCaseClose({
-        ...variables,
-        case_user_task_id: taskId,
-        case: caseId
-      })
+      return Boolean(
+        await execPostCaseClose({
+          ...variables,
+          case_user_task_id: taskId,
+          case: caseId
+        })
+      )
     } catch (err) {
       console.error("Error closing case:", err)
+      return false
     } finally {
       setLoading(false)
     }

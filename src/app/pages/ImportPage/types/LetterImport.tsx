@@ -49,7 +49,7 @@ export const ImportFormFields: React.FC<{
   <>
     <DateInputField
       name="date"
-      label="Datum brief"
+      label="Wanneer is de brief verzonden?"
       type="date"
       validation={validationRequired}
       formMethods={formMethods}
@@ -58,6 +58,7 @@ export const ImportFormFields: React.FC<{
       name="author_name"
       label="Naam auteur"
       validation={validationRequired}
+      size={40}
       formMethods={formMethods}
     />
     <TextAreaField

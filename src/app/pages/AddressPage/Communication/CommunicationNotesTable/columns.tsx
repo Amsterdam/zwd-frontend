@@ -1,9 +1,5 @@
-import {
-  ColumnType,
-  createDateSorter,
-  createStringSorter
-} from "app/components"
-import { DateTime } from "app/components"
+import { Row } from "@amsterdam/design-system-react"
+import { ColumnType, DateTime } from "app/components"
 import DeleteCommunicationNote from "../actions/DeleteCommunicationNote"
 import UpdateCommunicationNote from "../actions/UpdateCommunicationNote"
 import { formatTextWithLineBreaks } from "app/utils/text.tsx"
@@ -17,19 +13,15 @@ export const createColumns = (
   {
     header: "Datum",
     dataIndex: "date",
-    sorter: createDateSorter<CommunicationNote>("date"),
-    defaultSortOrder: "DESCEND",
     render: (text) => <DateTime text={text} />
   },
   {
     header: "Naam",
-    dataIndex: "author_name",
-    sorter: createStringSorter<CommunicationNote>("author_name")
+    dataIndex: "author_name"
   },
   {
     header: "Notitie",
     dataIndex: "note",
-    sorter: createStringSorter<CommunicationNote>("note"),
     render: (text) => formatTextWithLineBreaks(text)
   },
   {
@@ -37,10 +29,10 @@ export const createColumns = (
     dataIndex: "id",
     width: 80,
     render: (_, record) => (
-      <div style={{ display: "flex", gap: "0.8rem" }}>
+      <Row gap="small">
         <UpdateCommunicationNote hoaId={hoaId} communicationNote={record} />
         <DeleteCommunicationNote hoaId={hoaId} communicationNote={record} />
-      </div>
+      </Row>
     )
   }
 ]

@@ -1,30 +1,30 @@
-import { useContext, useMemo } from "react"
+import { useMemo } from "react"
 import { Row } from "@amsterdam/design-system-react"
 import { CloseIcon } from "@amsterdam/design-system-react-icons"
-import { ContextValues } from "app/state/context/ValueProvider"
 import { useAdvisorsList, useCaseCloseReasons } from "app/state/rest"
 import { FILTER_CONFIGS } from "./filterConfigs"
 import { FilterValue, FilterChip } from "./types"
 import styles from "./ActiveFilters.module.css"
 
 type Props = {
+  /** Which filters of FILTER_CONFIGS belong to the overview. */
   contextName: "cases" | "tasks" | "hoas"
+  /** The current filters, by the keys of FILTER_CONFIGS. */
+  filters: Record<string, unknown>
+  /** Called with the filter without the removed value. */
+  onChange: (update: Record<string, string | string[]>) => void
 }
 
-const getFilterValueFromContext = (
-  context: Record<string, unknown>,
+const getFilterValue = (
+  filters: Record<string, unknown>,
   key: string
-): FilterValue => context[key] as FilterValue
+): FilterValue => filters[key] as FilterValue
 
-export const ActiveFilters: React.FC<Props> = ({ contextName }) => {
-  const fullContext = useContext(ContextValues)
-  const context = fullContext[contextName]
-  let updateContext = fullContext.cases.updateContextCases
-  if (contextName === "tasks") {
-    updateContext = fullContext.tasks.updateContextTasks
-  } else if (contextName === "hoas") {
-    updateContext = fullContext.hoas.updateContextHoas
-  }
+export const ActiveFilters: React.FC<Props> = ({
+  contextName,
+  filters,
+  onChange
+}) => {
   const [advisors] = useAdvisorsList()
   const [caseCloseReasons] = useCaseCloseReasons()
   const labelHelpers = useMemo(
@@ -38,7 +38,7 @@ export const ActiveFilters: React.FC<Props> = ({ contextName }) => {
 
     switch (config?.type) {
       case "array": {
-        const currentValue = getFilterValueFromContext(context, key)
+        const currentValue = getFilterValue(filters, key)
         update[key] = Array.isArray(currentValue)
           ? currentValue.filter((v) => v !== valueToRemove)
           : []
@@ -49,7 +49,7 @@ export const ActiveFilters: React.FC<Props> = ({ contextName }) => {
         break
     }
 
-    updateContext(update)
+    onChange(update)
   }
 
   const activeFilterChips = useMemo(() => {
@@ -60,7 +60,7 @@ export const ActiveFilters: React.FC<Props> = ({ contextName }) => {
         return
       }
 
-      const value = getFilterValueFromContext(context, key)
+      const value = getFilterValue(filters, key)
 
       if (!value || value === "") {
         return
@@ -88,7 +88,7 @@ export const ActiveFilters: React.FC<Props> = ({ contextName }) => {
     })
 
     return chips
-  }, [context, labelHelpers, contextName])
+  }, [filters, labelHelpers, contextName])
 
   if (activeFilterChips.length === 0) {
     return null

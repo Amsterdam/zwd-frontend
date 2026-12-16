@@ -11,7 +11,8 @@ const DEFAULT_SORT = "score desc, weergavenaam asc"
 const FIELD_LIST =
   "weergavenaam,adrestype,gemeentenaam,nummeraanduiding_id,adresseerbaarobject_id,straatnaam,huisnummer,huisletter,huisnummertoevoeging,postcode,woonplaatsnaam,centroide_ll,score"
 const START = 0
-const RESULTS_PER_PAGE = 25
+// The most addresses a search returns.
+export const BAG_PDOK_MAX_RESULTS = 25
 
 // Helper function to construct query
 const constructQuery = (searchString?: string): string =>
@@ -21,7 +22,7 @@ const constructQuery = (searchString?: string): string =>
       fq: `${MUNICIPALITY_FILTER}${ADDRESS_FILTER}`,
       fl: FIELD_LIST,
       start: START.toString(),
-      rows: RESULTS_PER_PAGE.toString(),
+      rows: BAG_PDOK_MAX_RESULTS.toString(),
       sort: DEFAULT_SORT
     },
     {
@@ -36,20 +37,6 @@ export const useBagPdok = (searchString?: string, options?: Options) => {
 
   return useApiRequest<BAGPdokResponse>({
     url: `${PDOK_URL}/suggest${query}`,
-    lazy: searchString === undefined,
-    ...options,
-    groupName: "bagPdok",
-    handleError
-  })
-}
-
-// The pdok /free endpoint is used to get the address details by bagId
-export const useBagPdokByBagId = (searchString?: string, options?: Options) => {
-  const handleError = useErrorHandler()
-  const query = constructQuery(searchString)
-
-  return useApiRequest<BAGPdokResponse>({
-    url: `${PDOK_URL}/free${query}`,
     lazy: searchString === undefined,
     ...options,
     groupName: "bagPdok",

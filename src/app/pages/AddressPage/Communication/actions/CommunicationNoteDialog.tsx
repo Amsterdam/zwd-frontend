@@ -49,7 +49,7 @@ export const CommunicationNoteDialog: React.FC<Props> = ({
       <FormActionButtons
         name="actions"
         okText={okText}
-        cancelText="Annuleer"
+        cancelText="Annuleren"
         onCancel={Dialog.close}
       />
     </Form>

@@ -1,21 +1,17 @@
 import { useState, useEffect, useMemo } from "react"
-import { PageGrid, PageHeading, Form, FormActionButtons } from "app/components"
+import { PageHeading, Form, FormActionButtons } from "app/components"
 import { useLetterImport, useCourseParticipantImport } from "app/state/rest"
 import {
-  ErrorMessage,
-  Field,
-  Label,
-  Select,
-  Accordion,
-  OrderedList,
   Button,
-  Row
+  Column,
+  ErrorMessage,
+  FieldSet,
+  Grid,
+  Heading,
+  Radio,
+  Accordion,
+  OrderedList
 } from "@amsterdam/design-system-react"
-import {
-  DocumentCheckMarkIcon,
-  DocumentIcon,
-  DownloadIcon
-} from "@amsterdam/design-system-react-icons"
 import { useUserFullName } from "app/hooks"
 import ImportResult from "./ImportResult"
 import { FileInputFieldCSV } from "app/components/forms"
@@ -40,25 +36,27 @@ const FormFieldsWrapper: React.FC<{
   <config.FormFieldsComponent formMethods={formMethods} />
 )
 
+// A few choices: radio buttons, so you see them all at once (ADS).
 const ImportTypeSelect: React.FC<{
   value: ImportTypeWithEmpty
   onChange: (value: ImportTypeWithEmpty) => void
 }> = ({ value, onChange }) => (
-  <Field>
-    <Label htmlFor="importType">Type</Label>
-    <Select
-      id="importType"
-      value={value}
-      onChange={(e) => onChange(e.target.value as ImportTypeWithEmpty)}
-    >
-      <Select.Option value="">Maak een keuze</Select.Option>
-      {Object.values(importTypeRegistry).map((config) => (
-        <Select.Option key={config.value} value={config.value}>
+  <FieldSet legend="Wat wil je importeren?">
+    {/* In alphabetical order. */}
+    {Object.values(importTypeRegistry)
+      .sort((a, b) => a.label.localeCompare(b.label, "nl"))
+      .map((config) => (
+        <Radio
+          key={config.value}
+          name="importType"
+          value={config.value}
+          checked={value === config.value}
+          onChange={() => onChange(config.value)}
+        >
           {config.label}
-        </Select.Option>
+        </Radio>
       ))}
-    </Select>
-  </Field>
+  </FieldSet>
 )
 
 export const ImportPage: React.FC = () => {
@@ -144,87 +142,105 @@ export const ImportPage: React.FC = () => {
   }, [importType])
 
   if (importResult) {
-    const hasFailedRows =
-      importResult.failed_rows_data &&
-      importResult.failed_rows_data.rows.length > 0
-
     return (
-      <PageGrid>
-        <PageHeading label="Resultaten import" icon={DocumentCheckMarkIcon} />
-        <ImportResult result={importResult} />
-        <Row>
-          {hasFailedRows && (
-            <Button
-              variant="primary"
-              onClick={handleDownloadFailedRows}
-              icon={DownloadIcon}
-              iconBefore
-            >
-              Download fouten
-            </Button>
-          )}
+      <>
+        <PageHeading label="Resultaat van de import" />
+        <ImportResult
+          result={importResult}
+          onDownloadFailedRows={
+            importResult.failed_rows_data?.rows.length
+              ? handleDownloadFailedRows
+              : undefined
+          }
+        />
+        <Grid.Cell span="all" appearance="transparent">
           <Button variant="secondary" onClick={handleReset}>
             Nieuwe import starten
           </Button>
-        </Row>
-      </PageGrid>
+        </Grid.Cell>
+      </>
     )
   }
 
   return (
-    <PageGrid>
-      <PageHeading label="Import" icon={DocumentIcon} />
-
-      <ImportTypeSelect value={importType} onChange={setImportType} />
-
-      {importConfig && (
-        <div style={{ maxWidth: "40rem" }}>
-          <importConfig.InstructionsComponent />
-
-          <Accordion headingLevel={3}>
-            <Accordion.Section label="Hoe exporteer ik een CSV-bestand vanuit Excel?">
-              <OrderedList>
-                <OrderedList.Item>Open het Excel-document</OrderedList.Item>
-                <OrderedList.Item>
-                  Ga naar Bestand → Opslaan als
-                </OrderedList.Item>
-                <OrderedList.Item>
-                  Kies het bestandsformaat &quot;CSV (komma&apos;s gescheiden)
-                  (*.csv)&quot;
-                </OrderedList.Item>
-                <OrderedList.Item>Sla het bestand op</OrderedList.Item>
-              </OrderedList>
-            </Accordion.Section>
-          </Accordion>
-
-          <Form<ImportFormData>
-            key={importType}
-            defaultValues={defaultValues}
-            onSubmit={onSubmit}
+    <>
+      <PageHeading label="Gegevens importeren" />
+      {/* As a form page in zaken-frontend: the explanation in a white area
+      of its own, beside the form on a wide window and above it otherwise. */}
+      <Grid.Subgrid span="all">
+        {importConfig && (
+          <Grid.Cell
+            as="aside"
+            span={{ narrow: 4, medium: 8, wide: 4 }}
+            start={{ narrow: 1, medium: 1, wide: 9 }}
+            rowStart={1}
           >
-            <FileInputFieldCSV
-              name="file"
-              label="CSV bestand"
-              validation={{
-                required: true
-              }}
-            />
+            {/* The accordions are h3: smaller than an h2. */}
+            <Column gap="small">
+              <Heading level={2}>Uitleg</Heading>
+              <importConfig.InstructionsComponent />
+              <Accordion headingLevel={3}>
+                <Accordion.Section label="Hoe exporteer ik een CSV-bestand vanuit Excel?">
+                  <OrderedList>
+                    <OrderedList.Item>Open het Excel-document</OrderedList.Item>
+                    <OrderedList.Item>
+                      Ga naar Bestand → Opslaan als
+                    </OrderedList.Item>
+                    <OrderedList.Item>
+                      Kies het bestandsformaat &quot;CSV (komma&apos;s
+                      gescheiden) (*.csv)&quot;
+                    </OrderedList.Item>
+                    <OrderedList.Item>Sla het bestand op</OrderedList.Item>
+                  </OrderedList>
+                </Accordion.Section>
+              </Accordion>
+            </Column>
+          </Grid.Cell>
+        )}
+        <Grid.Cell
+          span={{ narrow: 4, medium: 8, wide: 8 }}
+          start={1}
+          rowStart={importConfig ? { narrow: 2, medium: 2, wide: 1 } : 1}
+        >
+          <div className="ams-gap-l">
+            <ImportTypeSelect value={importType} onChange={setImportType} />
 
-            <FormFieldsWrapper config={importConfig} name="formFieldsWrapper" />
+            {importConfig && (
+              <Form<ImportFormData>
+                key={importType}
+                defaultValues={defaultValues}
+                onSubmit={onSubmit}
+                // Not the whole width: a field of a few lines reads best.
+                formGrid={{ narrow: 4, medium: 6, wide: 7 }}
+              >
+                <FileInputFieldCSV
+                  name="file"
+                  label="Welk bestand wil je importeren?"
+                  validation={{
+                    required: true
+                  }}
+                />
 
-            {error && <ErrorMessage>{error}</ErrorMessage>}
+                <FormFieldsWrapper
+                  config={importConfig}
+                  name="formFieldsWrapper"
+                />
 
-            <FormActionButtons
-              name="actions"
-              okText="Importeren"
-              cancelText="Annuleer"
-              loading={isSubmitting}
-              onCancel={() => setImportType("")}
-            />
-          </Form>
-        </div>
-      )}
-    </PageGrid>
+                {error && <ErrorMessage>{error}</ErrorMessage>}
+
+                <FormActionButtons
+                  name="actions"
+                  okText="Importeren"
+                  cancelText="Annuleren"
+                  loading={isSubmitting}
+                  onCancel={() => setImportType("")}
+                />
+              </Form>
+            )}
+          </div>
+        </Grid.Cell>
+      </Grid.Subgrid>
+    </>
   )
 }
 

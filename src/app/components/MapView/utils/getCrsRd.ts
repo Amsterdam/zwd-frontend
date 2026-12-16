@@ -6,7 +6,7 @@ type Coordinates = {
   y: number
 }
 
-export const CRS_CONFIG = {
+const CRS_CONFIG = {
   RD: {
     code: "EPSG:28992",
     projection:
@@ -27,7 +27,7 @@ export const CRS_CONFIG = {
   EARTH_RADIUS: 6378137
 }
 
-export const proj4RD = proj4(CRS_CONFIG.WGS84.code, CRS_CONFIG.RD.projection)
+const proj4RD = proj4(CRS_CONFIG.WGS84.code, CRS_CONFIG.RD.projection)
 
 /**
  * This method will return RD-coordinates (RD stands for "Rijksdriehoekscoördinaten") in the geodetic coordinate system

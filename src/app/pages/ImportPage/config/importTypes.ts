@@ -10,14 +10,14 @@ import {
 
 export type ImportType = "letters" | "course-participants"
 
-export type LetterFormData = {
+type LetterFormData = {
   file: FileList
   date: string
   author_name: string
   description: string
 }
 
-export type CourseParticipantFormData = {
+type CourseParticipantFormData = {
   file: FileList
 }
 
@@ -48,13 +48,13 @@ export type ImportTypeConfig<T extends FieldValues = FieldValues> = {
   buildFormData: (data: T) => FormData
 }
 
-export type ImportTypeRegistry = {
+type ImportTypeRegistry = {
   [K in ImportType]: ImportTypeConfig
 }
 
 export const importTypeRegistry: ImportTypeRegistry = {
   letters: {
-    label: "Brieven importeren",
+    label: "Verzonden brieven",
     labelShort: "Brieven",
     value: "letters",
     InstructionsComponent: LetterImportInstructions,
@@ -76,7 +76,7 @@ export const importTypeRegistry: ImportTypeRegistry = {
   },
 
   "course-participants": {
-    label: "Cursusdeelnemers importeren",
+    label: "Cursusdeelnemers",
     labelShort: "Cursusdeelnemers",
     value: "course-participants",
     InstructionsComponent: CourseParticipantImportInstructions,

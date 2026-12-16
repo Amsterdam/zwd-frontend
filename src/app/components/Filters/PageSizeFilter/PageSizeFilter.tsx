@@ -1,32 +1,30 @@
-import React, { useContext } from "react"
+import React from "react"
 import { Field, Label, Select } from "@amsterdam/design-system-react"
-import { ContextValues } from "app/state/context/ValueProvider"
+import styles from "../filters.module.css"
 
 type Props = {
   onChangePageSize: (value: string) => void
-  contextName: "cases" | "tasks" | "hoas"
+  value?: number
 }
 
-const PAGE_SIZES = [10, 25, 100, 1000]
+export const PAGE_SIZES = [10, 25, 100, 1000]
 
 export const PageSizeFilter: React.FC<Props> = ({
-  contextName,
+  value,
   onChangePageSize
 }) => {
-  const { pagination } = useContext(ContextValues)[contextName]
-
   const onPageSizeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const pageSize = e.currentTarget.value
-    onChangePageSize(pageSize)
+    onChangePageSize(e.currentTarget.value)
   }
 
   return (
-    <Field>
-      <Label htmlFor="resultaten per pagina">Resultaten per pagina</Label>
+    <Field className={styles.field}>
+      <Label htmlFor="pageSize">Resultaten per pagina</Label>
       <Select
+        id="pageSize"
+        className={styles.select}
         onChange={onPageSizeChange}
-        value={pagination.pageSize}
-        style={{ width: "100%" }}
+        value={value}
       >
         {PAGE_SIZES.map((size) => (
           <Select.Option key={size} value={size}>

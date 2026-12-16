@@ -1,3 +1,4 @@
+/* An input with a width in characters (the size attribute). */
 .inputTel {
   inline-size: initial;
   max-inline-size: 100%;

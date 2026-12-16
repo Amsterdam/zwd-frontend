@@ -1,6 +1,7 @@
 import { IconButton } from "@amsterdam/design-system-react"
 import { TrashBinIcon } from "@amsterdam/design-system-react-icons"
 import { useDialog } from "app/hooks"
+import { useToast } from "app/components/toasts/useToast"
 import { useCommunicationNote } from "app/state/rest"
 import { ConfirmationDialog } from "app/components"
 
@@ -17,9 +18,14 @@ export const DeleteCommunicationNote: React.FC<Props> = ({
   const dialogId = `delete-communication-note-${communicationNote.id}`
   const { openDialog } = useDialog(dialogId)
 
-  const onConfirm = () => {
-    void execDelete()
-  }
+  const { showToast } = useToast()
+
+  const onConfirm = () =>
+    void execDelete().then((response) => {
+      // On an error the response is empty: then no toast.
+      if (response)
+        showToast({ severity: "success", title: "Contactmelding verwijderd" })
+    })
 
   return (
     <>
@@ -35,7 +41,7 @@ export const DeleteCommunicationNote: React.FC<Props> = ({
         title="Contactmelding verwijderen"
         content={
           <span>
-            Weet u zeker dat u de contactmelding van{" "}
+            Weet je zeker dat je de contactmelding van{" "}
             <strong>&quot;{communicationNote.author_name}&quot;</strong> wilt
             verwijderen?
           </span>

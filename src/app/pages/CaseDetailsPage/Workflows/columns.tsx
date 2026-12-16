@@ -18,7 +18,8 @@ const getColumns = (
     )
   },
   {
-    header: "Open taken",
+    // Not "Open taken": that is the name of the tab above it.
+    header: "Taak",
     dataIndex: "name"
   },
   {

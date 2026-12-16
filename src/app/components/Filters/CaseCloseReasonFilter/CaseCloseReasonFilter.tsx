@@ -1,15 +1,18 @@
-import React, { useContext } from "react"
+import React from "react"
 import { Field, Label } from "@amsterdam/design-system-react"
-import { ContextValues } from "app/state/context/ValueProvider"
 import { useCaseCloseReasons } from "app/state/rest"
 import { MultiSelectField } from "app/components/MultiSelectField/MultiSelectField"
+import styles from "../filters.module.css"
 
 type Props = {
   onChangeFilter: (value: string[]) => void
+  value: string[]
 }
 
-export const CaseCloseReasonFilter: React.FC<Props> = ({ onChangeFilter }) => {
-  const { caseCloseReason } = useContext(ContextValues)["cases"]
+export const CaseCloseReasonFilter: React.FC<Props> = ({
+  onChangeFilter,
+  value
+}) => {
   const [reasons] = useCaseCloseReasons()
 
   const options: Option[] =
@@ -19,11 +22,12 @@ export const CaseCloseReasonFilter: React.FC<Props> = ({ onChangeFilter }) => {
     })) || []
 
   return (
-    <Field>
+    <Field className={styles.multiSelect}>
       <Label htmlFor="caseCloseReason">Afsluitreden</Label>
       <MultiSelectField
+        id="caseCloseReason"
         onChange={onChangeFilter}
-        value={caseCloseReason}
+        value={value}
         options={options}
         placeholder="Selecteer redenen"
       />

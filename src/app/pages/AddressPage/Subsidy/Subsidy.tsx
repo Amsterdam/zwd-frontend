@@ -1,6 +1,5 @@
-import React from "react"
-import { Descriptions } from "app/components"
-import { Heading } from "@amsterdam/design-system-react"
+import { DataList, Grid, Paragraph } from "@amsterdam/design-system-react"
+import { SectionHeading } from "app/components"
 
 type Props = {
   data?: components["schemas"]["SubsidyItem"][]
@@ -26,13 +25,21 @@ const formatValue = (value?: string | number | null): string => {
   return String(value)
 }
 
+/**
+ * The subsidies of a HOA: each application in a cell of its own, with its
+ * details as a Data List (like the tab "VvE-details").
+ */
 const Subsidy: React.FC<Props> = ({ data }) => {
   if (!data || data.length === 0) {
-    return <p>Geen subsidieaanvraag bekend</p>
+    return (
+      <Grid.Cell span="all">
+        <Paragraph>Geen subsidieaanvraag bekend</Paragraph>
+      </Grid.Cell>
+    )
   }
 
   return (
-    <div style={{ marginTop: "1rem" }}>
+    <>
       {data.map((item) => {
         const items = [
           { label: "Aanvrager", value: formatValue(item.aanvrager) },
@@ -72,15 +79,20 @@ const Subsidy: React.FC<Props> = ({ data }) => {
         ]
 
         return (
-          <div key={item.id} style={{ marginBottom: "3rem" }}>
-            <Heading size="level-3" level={3} style={{ marginBottom: "1rem" }}>
-              Subsidieaanvraag {item.dossiernummer}
-            </Heading>
-            <Descriptions items={items} />
-          </div>
+          <Grid.Cell key={item.id} span={{ narrow: 4, medium: 8, wide: 6 }}>
+            <SectionHeading title={`Subsidieaanvraag ${item.dossiernummer}`} />
+            <DataList>
+              {items.map(({ label, value }) => (
+                <DataList.Item key={label}>
+                  <DataList.Key>{label}</DataList.Key>
+                  <DataList.Value>{value}</DataList.Value>
+                </DataList.Item>
+              ))}
+            </DataList>
+          </Grid.Cell>
         )
       })}
-    </div>
+    </>
   )
 }
 

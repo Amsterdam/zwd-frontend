@@ -37,6 +37,7 @@ export const ContactsFormFields: React.FC<Props> = ({
             label={`Naam ${contact.label}`}
             validation={validationRequired}
             formMethods={formMethods}
+            size={40}
           />
           <TextInputField
             name={`phone[${contact.id}]`}
@@ -51,6 +52,7 @@ export const ContactsFormFields: React.FC<Props> = ({
             type="email"
             validation={validationEmail}
             formMethods={formMethods}
+            size={40}
           />
           <Row wrap alignVertical="end">
             <SelectField
@@ -66,6 +68,8 @@ export const ContactsFormFields: React.FC<Props> = ({
               name={`custom_role[${contact.id}]`}
               validation={{ required: true }}
               formMethods={formMethods}
+              // As wide as in the contact dialog.
+              size={40}
               shouldShow={(formValues) =>
                 formValues.role[contact.id] === CUSTOM_ROLE
               }

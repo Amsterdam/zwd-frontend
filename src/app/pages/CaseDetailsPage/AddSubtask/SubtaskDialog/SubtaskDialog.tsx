@@ -4,6 +4,8 @@ import { Form, FormActionButtons, SelectField } from "app/components/forms"
 import { useCaseProcesses, useCaseProcessesStart } from "app/state/rest"
 import { useMemo, useContext } from "react"
 import { ApiContext } from "app/state/rest/provider/ApiProvider"
+import { useDialog } from "app/hooks"
+import { useToast } from "app/components/toasts/useToast"
 
 type Props = {
   id: string
@@ -28,15 +30,17 @@ export const SubtaskDialog: React.FC<Props> = ({ id }) => {
     return data.map(({ id, name }) => ({ value: `${id}`, label: name }))
   }, [data])
 
+  const { closeDialog } = useDialog(id)
+  const { showToast } = useToast()
+
   const onSubmit = (variables: FormData) => {
-    execPost(variables)
-      .then((resp) => {
-        console.log("Succes:", resp)
-        clearTasksCache()
-      })
-      .catch((err) => {
-        console.log("Error creating case:", err)
-      })
+    void execPost(variables).then((response) => {
+      // On an error the response is empty: the dialog stays open.
+      if (!response) return
+      clearTasksCache()
+      closeDialog()
+      showToast({ severity: "success", title: "Extra taak opgevoerd" })
+    })
   }
 
   return (

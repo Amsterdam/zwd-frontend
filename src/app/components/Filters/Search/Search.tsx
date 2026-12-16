@@ -1,20 +1,15 @@
 import { Field, Label, SearchField } from "@amsterdam/design-system-react"
-import { ContextValues } from "app/state/context/ValueProvider"
-import { useContext, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
+import styles from "../filters.module.css"
 
 type Props = {
   onSearch: (value: string) => void
   placeholder?: string
-  contextName: "cases" | "tasks" | "hoas"
+  value: string
 }
 
-export const Search: React.FC<Props> = ({
-  onSearch,
-  placeholder,
-  contextName
-}) => {
-  const { searchString } = useContext(ContextValues)[contextName]
-  const [inputValue, setInputValue] = useState(searchString)
+export const Search: React.FC<Props> = ({ onSearch, placeholder, value }) => {
+  const [inputValue, setInputValue] = useState(value)
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -22,23 +17,24 @@ export const Search: React.FC<Props> = ({
   }
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.currentTarget.value
-    setInputValue(value)
-    if (!value) {
+    const input = e.currentTarget.value
+    setInputValue(input)
+    if (!input) {
       onSearch("")
     }
   }
 
   useEffect(() => {
-    setInputValue(searchString)
-  }, [searchString])
+    setInputValue(value)
+  }, [value])
 
   return (
-    <Field>
+    <Field className={styles.search}>
       <Label htmlFor="search-box">Zoeken</Label>
-      <SearchField onSubmit={onSubmit} style={{ width: 400 }}>
+      <SearchField onSubmit={onSubmit}>
         <SearchField.Input
           placeholder={placeholder}
+          id="search-box"
           name="search-box"
           value={inputValue}
           onChange={onChange}

@@ -57,27 +57,13 @@ const mapData = (
 
 export default mapData
 
-export type DefaultDummyValues = Omit<CaseCreateFormTypes, "id">
+type DefaultDummyValues = Omit<CaseCreateFormTypes, "id">
 
+// The values of ?dummydata=true: an energy advice with two contacts.
 export const defaultDummyValues: DefaultDummyValues = {
   request_date: "2025-09-15",
   application_type: "Advies",
   advice_type: "Energieadvies",
-  fullname: ["Chewbacca", "Han Solo"],
-  email: ["chewbacca@starwars.org", "hansolo@starwars.org"],
-  phone: ["0612345678", "0031611112222"],
-  role: ["Bestuurslid", "VvE-lid"],
-  description: "Dit is een toelichting test"
-}
-
-export const dummyValuesActivationTeam: DefaultDummyValues = {
-  request_date: "2025-09-15",
-  application_type: "Activatieteam",
-  activationteam_type: "Informatiebijeenkomst",
-  activationteam_subject: ACTIVATIETEAM_SUBJECTS.ANDERS,
-  activationteam_subject_other:
-    "Een andere reden om een bijeenkomst te organiseren",
-  activationteam_meeting_date: "2026-02-01",
   fullname: ["Chewbacca", "Han Solo"],
   email: ["chewbacca@starwars.org", "hansolo@starwars.org"],
   phone: ["0612345678", "0031611112222"],

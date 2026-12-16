@@ -1,15 +1,5 @@
-.searchContainer {
-  display: flex;
-  margin-bottom: 2rem;
-  gap: 2rem;
-}
-
+/* As wide as in zaken-frontend; narrower on a small screen. */
 .searchField {
-  width: 600px;
-}
-
-.switchContainer {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
+  flex: 1 1 30rem;
+  max-width: 600px;
 }
