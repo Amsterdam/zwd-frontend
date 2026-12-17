@@ -104,11 +104,7 @@ export const FaseItem: React.FC<{ hoaId: number }> = ({ hoaId }) => {
                 ))}
               </Select>
               <Row gap="small" wrap>
-                <Button
-                  // variant="secondary"
-                  onClick={onSave}
-                  disabled={isSaving}
-                >
+                <Button onClick={onSave} disabled={isSaving}>
                   Opslaan
                 </Button>
                 <Button variant="secondary" onClick={() => setIsEditing(false)}>

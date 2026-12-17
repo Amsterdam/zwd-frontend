@@ -146,7 +146,7 @@ export const TasksFilters = () => {
       />
       {!showAllFilters && (
         <Button
-          className={styles.alignBottom}
+          className={styles.alignWithInputs}
           icon={FilterIcon}
           iconBefore
           onClick={() => setShowAllFilters(true)}
@@ -156,7 +156,7 @@ export const TasksFilters = () => {
       )}
       {hasActiveTasksFilters(filters) && (
         <Button
-          className={styles.alignBottom}
+          className={styles.alignWithInputs}
           icon={CloseIcon}
           iconBefore
           onClick={onResetFilters}
@@ -164,7 +164,7 @@ export const TasksFilters = () => {
           Wis alle filters
         </Button>
       )}
-      <div className={styles.alignBottom}>
+      <div className={styles.alignWithInputs}>
         <ColumnSettings contextName="tasks" />
       </div>
     </div>

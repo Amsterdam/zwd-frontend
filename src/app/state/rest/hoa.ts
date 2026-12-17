@@ -17,6 +17,8 @@ const SORTING_INDEX_MAPPING: Record<string, string> = {
 /** The filters and sorting of the HOA overview (see useHoasFilters). */
 export type HoasQuery = {
   district: string[]
+  /** The ids of the fases. */
+  fase: string[]
   isSmallHoa: string
   /** At least this many letters ("" for all). */
   letterCount: string
@@ -25,6 +27,8 @@ export type HoasQuery = {
   participantCount: string
   searchString: string
   sorting: TABLE.Sorting
+  /** The ids of the tags: HOAs with one or more of them. */
+  tag: string[]
 }
 
 /** The query parameters of the API for the HOA overview (and its Excel). */
@@ -37,6 +41,8 @@ export const getHoasQueryParams = (
   course_participant_count: query.participantCount,
   letter_count: query.letterCount,
   neighborhood: query.neighborhood,
+  fase: query.fase,
+  tag: query.tag,
   ordering: getOrderingQueryParam(query.sorting, SORTING_INDEX_MAPPING)
 })
 

@@ -6,6 +6,7 @@ export type HoasFilters = HoasQuery & OverviewFilters
 
 export const defaultHoasFilters: HoasFilters = {
   district: [],
+  fase: [],
   // "true": small HOAs, "false": large HOAs, "": all.
   isSmallHoa: "",
   letterCount: "",
@@ -14,7 +15,8 @@ export const defaultHoasFilters: HoasFilters = {
   participantCount: "",
   searchString: "",
   // Without an order a HOA could show on two pages, or on none.
-  sorting: { dataIndex: "name", order: "ASCEND" }
+  sorting: { dataIndex: "name", order: "ASCEND" },
+  tag: []
 }
 
 const counts = { "1": "1", "2": "2" }
@@ -24,7 +26,12 @@ const hoasUrlFilters = createUrlFilters<HoasFilters>({
   storageKey: "zwd.hoasFilters",
   pageSizes: PAGE_SIZES,
   textParams: { searchString: "zoekterm" },
-  listParams: { district: "stadsdeel", neighborhood: "buurt" },
+  listParams: {
+    district: "stadsdeel",
+    neighborhood: "buurt",
+    fase: "fase",
+    tag: "tag"
+  },
   choiceParams: {
     isSmallHoa: {
       param: "vveGrootte",

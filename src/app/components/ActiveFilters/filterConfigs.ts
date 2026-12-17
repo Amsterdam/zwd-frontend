@@ -106,5 +106,19 @@ export const FILTER_CONFIGS: FilterConfigs = {
     type: "select",
     contexts: ["hoas"],
     getLabel: (value) => `${value} of meer brieven`
+  },
+  fase: {
+    key: "fase",
+    type: "array",
+    contexts: ["hoas"],
+    getLabel: (value, helpers) =>
+      helpers?.fases?.find(({ id }) => String(id) === value)?.name || value
+  },
+  tag: {
+    key: "tag",
+    type: "array",
+    contexts: ["hoas"],
+    getLabel: (value, helpers) =>
+      helpers?.tags?.find(({ id }) => String(id) === value)?.name || value
   }
 }

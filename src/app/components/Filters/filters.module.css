@@ -27,9 +27,14 @@
   max-width: 28rem;
 }
 
-/* A button without a label above it, in line with the inputs. */
-.alignBottom {
-  align-self: flex-end;
+/* A button has no label above it: this is the height of a label and the space
+   below it, so the button starts next to the inputs. Not aligned to the bottom:
+   a multiselect grows with its choices. */
+.alignWithInputs {
+  margin-block-start: calc(
+    var(--ams-label-font-size) * var(--ams-label-line-height) +
+      var(--ams-field-child-margin-block-end)
+  );
 }
 
 /* Task names are long: not wider than this. */

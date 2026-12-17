@@ -172,7 +172,7 @@ export const CasesFilters = () => {
       />
       {!showAllFilters && (
         <Button
-          className={styles.alignBottom}
+          className={styles.alignWithInputs}
           icon={FilterIcon}
           iconBefore
           onClick={() => setShowAllFilters(true)}
@@ -182,7 +182,7 @@ export const CasesFilters = () => {
       )}
       {hasActiveCasesFilters(filters) && (
         <Button
-          className={styles.alignBottom}
+          className={styles.alignWithInputs}
           icon={CloseIcon}
           iconBefore
           onClick={onResetFilters}
@@ -190,10 +190,10 @@ export const CasesFilters = () => {
           Wis alle filters
         </Button>
       )}
-      <div className={styles.alignBottom}>
+      <div className={styles.alignWithInputs}>
         <DownloadExcel filters={filters} />
       </div>
-      <div className={styles.alignBottom}>
+      <div className={styles.alignWithInputs}>
         <ColumnSettings contextName="cases" />
       </div>
     </div>

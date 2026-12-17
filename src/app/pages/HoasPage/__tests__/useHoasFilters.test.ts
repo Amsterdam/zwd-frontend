@@ -15,20 +15,22 @@ describe("the filters of the HOA overview in the URL", () => {
   it("reads back what it wrote", () => {
     const filters = {
       district: ["Noord"],
+      fase: ["1", "3"],
       isSmallHoa: "true",
       letterCount: "2",
       neighborhood: ["Buiksloot"],
       pagination: { page: 4, pageSize: 100 },
       participantCount: "1",
       searchString: "Voorbeeld",
-      sorting: { dataIndex: "letter_count", order: "DESCEND" as const }
+      sorting: { dataIndex: "letter_count", order: "DESCEND" as const },
+      tag: ["4"]
     }
 
     const params = serializeHoasFilters(filters)
 
     expect(params.toString()).toBe(
-      "zoekterm=Voorbeeld&stadsdeel=Noord&buurt=Buiksloot&vveGrootte=klein" +
-        "&minCursisten=1&minBrieven=2&pagina=4&perPagina=100&sorteer=-brieven"
+      "zoekterm=Voorbeeld&stadsdeel=Noord&buurt=Buiksloot&fase=1&fase=3&tag=4" +
+        "&vveGrootte=klein&minCursisten=1&minBrieven=2&pagina=4&perPagina=100&sorteer=-brieven"
     )
     expect(parseHoasFilters(params)).toEqual(filters)
   })

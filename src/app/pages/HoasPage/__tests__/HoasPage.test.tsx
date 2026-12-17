@@ -11,7 +11,16 @@ vi.mock("app/state/rest", async (importOriginal) => ({
   useHomeownerAssociations: (...args: unknown[]) =>
     useHomeownerAssociations(...args),
   useDistricts: () => [["Centrum", "Noord"]],
-  useNeighborhoods: () => [[]]
+  useNeighborhoods: () => [[]],
+  useAdvisorsList: () => [[]],
+  useCaseCloseReasons: () => [[]],
+  useFases: () => [
+    [
+      { id: 1, name: "Fase 0: Geen contact", position: 0 },
+      { id: 3, name: "Fase 2: Advies", position: 2 }
+    ]
+  ],
+  useTags: () => [[{ id: 4, name: "ALV" }]]
 }))
 
 const renderPage = (url: string) => {
@@ -56,6 +65,39 @@ describe("HoasPage", () => {
     })
 
     expect(router.state.location.search).toBe("?minBrieven=2")
+  })
+
+  it("has the filters on fases and tags behind 'Alle filters'", () => {
+    const router = renderPage("/vve?pagina=3")
+    expect(screen.queryByLabelText("Fases")).toBeNull()
+    expect(screen.queryByLabelText("Tags")).toBeNull()
+
+    fireEvent.click(screen.getByRole("button", { name: "Alle filters" }))
+    expect(screen.queryByRole("button", { name: "Alle filters" })).toBeNull()
+
+    fireEvent.keyDown(screen.getByLabelText("Fases"), { key: "ArrowDown" })
+    fireEvent.click(screen.getByRole("option", { name: "Fase 2: Advies" }))
+    fireEvent.keyDown(screen.getByLabelText("Tags"), { key: "ArrowDown" })
+    fireEvent.click(screen.getByRole("option", { name: "ALV" }))
+
+    expect(router.state.location.search).toBe("?fase=3&tag=4")
+    expect(useHomeownerAssociations).toHaveBeenLastCalledWith(
+      expect.objectContaining({ fase: ["3"], tag: ["4"] })
+    )
+  })
+
+  it("shows the filters on fases and tags when they are in the URL", () => {
+    const router = renderPage("/vve?fase=3&tag=4")
+
+    expect(screen.getByLabelText("Fases")).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Verwijder filter: ALV" })
+    ).toBeInTheDocument()
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Verwijder filter: Fase 2: Advies" })
+    )
+    expect(router.state.location.search).toBe("?tag=4")
   })
 
   it("goes to the HOA when you click its row", () => {
