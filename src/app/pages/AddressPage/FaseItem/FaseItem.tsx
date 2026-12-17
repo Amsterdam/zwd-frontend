@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react"
 import {
-  Badge,
   Button,
   Column,
   DataList,
@@ -11,15 +10,12 @@ import {
   Skeleton
 } from "@amsterdam/design-system-react"
 import { EditIcon } from "@amsterdam/design-system-react-icons"
+import { FaseBadge } from "app/components/FaseBadge/FaseBadge"
 import { useFases, useHomeownerAssociation } from "app/state/rest"
 import { useToast } from "app/components/toasts/useToast"
 import { formatDate } from "app/utils"
 
 const SELECT_ID = "hoa-fase"
-
-/** Green is the Badge without a color. */
-const getBadgeColor = (color?: components["schemas"]["ColorEnum"]) =>
-  color === "green" ? undefined : color
 
 /**
  * The fase of a HOA as an item of its Data List, chosen by hand (a HOA has
@@ -119,11 +115,7 @@ export const FaseItem: React.FC<{ hoaId: number }> = ({ hoaId }) => {
           <DataList.Value>
             {hoa ? (
               <Column gap="x-small" alignHorizontal="start">
-                {fase ? (
-                  <Badge label={fase.name} color={getBadgeColor(fase.color)} />
-                ) : (
-                  "-"
-                )}
+                {fase ? <FaseBadge fase={fase} /> : "-"}
                 {/* Also without a fase: then this is when it was removed. */}
                 {hoa.fase_changed_at && (
                   <Paragraph size="small">

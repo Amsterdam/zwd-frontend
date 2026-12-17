@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Button } from "@amsterdam/design-system-react"
 import { CloseIcon, FilterIcon } from "@amsterdam/design-system-react-icons"
 import {
+  ColumnSettings,
   DistrictFilter,
   FaseFilter,
   PageSizeFilter,
@@ -139,6 +140,9 @@ export const HoasFilters = () => {
       )}
       <div className={styles.alignWithInputs}>
         <DownloadHoaExcel filters={filters} />
+      </div>
+      <div className={styles.alignWithInputs}>
+        <ColumnSettings contextName="hoas" />
       </div>
     </div>
   )

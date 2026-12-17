@@ -7,20 +7,48 @@ import {
 } from "@amsterdam/design-system-react"
 import { ContextValues } from "app/state/context/ValueProvider"
 import type { StateType, Payload } from "app/state/context/types"
-import { DEFAULT_COLUMNS as CASES_DEFAULT_COLUMNS } from "app/pages/CasesPage/columns"
-import { DEFAULT_COLUMNS as TASKS_DEFAULT_COLUMNS } from "app/pages/TasksPage/columns"
-import getCasesColumns from "app/pages/CasesPage/columns"
-import getTasksColumns from "app/pages/TasksPage/columns"
+import getCasesColumns, {
+  DEFAULT_COLUMNS as CASES_DEFAULT_COLUMNS
+} from "app/pages/CasesPage/columns"
+import getHoasColumns, {
+  DEFAULT_COLUMNS as HOAS_DEFAULT_COLUMNS
+} from "app/pages/HoasPage/columns"
+import getTasksColumns, {
+  DEFAULT_COLUMNS as TASKS_DEFAULT_COLUMNS
+} from "app/pages/TasksPage/columns"
 
 type Props = {
-  contextName: string
+  contextName: keyof StateType
   dialogId: string
   onClose: () => void
 }
 
-type ContextData = StateType["cases"] | StateType["tasks"]
+type Overview = {
+  columns: { header?: React.ReactNode; dataIndex?: string }[]
+  defaultColumns: string[]
+  /** Always visible: what a row is about. */
+  mandatoryColumn: string
+}
 
-const MANDATORY_COLUMNS = ["prefixed_dossier_id", "case.prefixed_dossier_id"]
+// A function: the pages import the components and the other way around, so the
+// columns may not be there yet when this file loads.
+const getOverviews = (): Record<keyof StateType, Overview> => ({
+  cases: {
+    columns: getCasesColumns(),
+    defaultColumns: CASES_DEFAULT_COLUMNS,
+    mandatoryColumn: "prefixed_dossier_id"
+  },
+  hoas: {
+    columns: getHoasColumns(),
+    defaultColumns: HOAS_DEFAULT_COLUMNS,
+    mandatoryColumn: "name"
+  },
+  tasks: {
+    columns: getTasksColumns(),
+    defaultColumns: TASKS_DEFAULT_COLUMNS,
+    mandatoryColumn: "case.prefixed_dossier_id"
+  }
+})
 
 const ACTION_COLUMNS = ["id", "case.id"]
 
@@ -29,24 +57,21 @@ export const ColumnSettingsDialog = ({
   contextName,
   onClose
 }: Props) => {
-  const contextData = useContext(ContextValues)[
-    contextName as "cases" | "tasks"
-  ] as ContextData
-  const { columnsVisible } = contextData
+  const context = useContext(ContextValues)
+  const { columnsVisible } = context[contextName]
+  const { columns, defaultColumns, mandatoryColumn } =
+    getOverviews()[contextName]
 
   const updateContext = (payload: Payload) => {
-    if (contextName === "cases") {
-      ;(contextData as StateType["cases"]).updateContextCases(payload)
-    } else {
-      ;(contextData as StateType["tasks"]).updateContextTasks(payload)
+    switch (contextName) {
+      case "cases":
+        return context.cases.updateContextCases(payload)
+      case "hoas":
+        return context.hoas.updateContextHoas(payload)
+      case "tasks":
+        return context.tasks.updateContextTasks(payload)
     }
   }
-
-  const defaultColumns =
-    contextName === "cases" ? CASES_DEFAULT_COLUMNS : TASKS_DEFAULT_COLUMNS
-
-  const allColumns =
-    contextName === "cases" ? getCasesColumns() : getTasksColumns()
 
   const handleColumnToggle = (dataIndex: string, checked: boolean) => {
     const newColumnsVisible = checked
@@ -61,8 +86,6 @@ export const ColumnSettingsDialog = ({
   const handleResetToDefaults = () =>
     void updateContext({ columnsVisible: defaultColumns })
 
-  const isMandatoryColumn = (dataIndex: string) =>
-    MANDATORY_COLUMNS.includes(dataIndex)
   const isActionColumn = (dataIndex: string) =>
     ACTION_COLUMNS.includes(dataIndex)
   const isDefaultColumns = useMemo(
@@ -92,11 +115,11 @@ export const ColumnSettingsDialog = ({
       }
     >
       <>
-        {allColumns
+        {columns
           .filter((column) => !isActionColumn(column.dataIndex || ""))
           .map((column) => {
             const dataIndex = column.dataIndex
-            const isMandatory = isMandatoryColumn(dataIndex || "")
+            const isMandatory = dataIndex === mandatoryColumn
             const isChecked = columnsVisible.includes(dataIndex || "")
 
             if (!dataIndex) {

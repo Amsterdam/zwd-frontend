@@ -14,6 +14,10 @@ export type StateType = {
     columnsVisible: string[]
     updateContextCases: (payload: Payload) => void
   }
+  hoas: {
+    columnsVisible: string[]
+    updateContextHoas: (payload: Payload) => void
+  }
   tasks: {
     columnsVisible: string[]
     updateContextTasks: (payload: Payload) => void

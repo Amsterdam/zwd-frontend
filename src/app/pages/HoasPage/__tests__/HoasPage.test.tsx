@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { render, screen, fireEvent } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router-dom"
+import ValueProvider from "app/state/context/ValueProvider"
 import { HoasPage } from "../HoasPage"
 
 const useHomeownerAssociations = vi.fn()
@@ -31,7 +32,11 @@ const renderPage = (url: string) => {
     ],
     { initialEntries: [url] }
   )
-  render(<RouterProvider router={router} />)
+  render(
+    <ValueProvider>
+      <RouterProvider router={router} />
+    </ValueProvider>
+  )
   return router
 }
 
@@ -60,7 +65,7 @@ describe("HoasPage", () => {
   it("has a label for each count filter", () => {
     const router = renderPage("/vve")
 
-    fireEvent.change(screen.getByLabelText("Brieven"), {
+    fireEvent.change(screen.getByRole("combobox", { name: "Brieven" }), {
       target: { value: "2" }
     })
 
@@ -69,15 +74,19 @@ describe("HoasPage", () => {
 
   it("has the filters on fases and tags behind 'Alle filters'", () => {
     const router = renderPage("/vve?pagina=3")
-    expect(screen.queryByLabelText("Fases")).toBeNull()
-    expect(screen.queryByLabelText("Tags")).toBeNull()
+    expect(screen.queryByRole("combobox", { name: "Fases" })).toBeNull()
+    expect(screen.queryByRole("combobox", { name: "Tags" })).toBeNull()
 
     fireEvent.click(screen.getByRole("button", { name: "Alle filters" }))
     expect(screen.queryByRole("button", { name: "Alle filters" })).toBeNull()
 
-    fireEvent.keyDown(screen.getByLabelText("Fases"), { key: "ArrowDown" })
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Fases" }), {
+      key: "ArrowDown"
+    })
     fireEvent.click(screen.getByRole("option", { name: "Fase 2: Advies" }))
-    fireEvent.keyDown(screen.getByLabelText("Tags"), { key: "ArrowDown" })
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Tags" }), {
+      key: "ArrowDown"
+    })
     fireEvent.click(screen.getByRole("option", { name: "ALV" }))
 
     expect(router.state.location.search).toBe("?fase=3&tag=4")
@@ -89,7 +98,7 @@ describe("HoasPage", () => {
   it("shows the filters on fases and tags when they are in the URL", () => {
     const router = renderPage("/vve?fase=3&tag=4")
 
-    expect(screen.getByLabelText("Fases")).toBeInTheDocument()
+    expect(screen.getByRole("combobox", { name: "Fases" })).toBeInTheDocument()
     expect(
       screen.getByRole("button", { name: "Verwijder filter: ALV" })
     ).toBeInTheDocument()
@@ -98,6 +107,71 @@ describe("HoasPage", () => {
       screen.getByRole("button", { name: "Verwijder filter: Fase 2: Advies" })
     )
     expect(router.state.location.search).toBe("?tag=4")
+  })
+
+  it("shows the fase and the tags when you choose them in Kolomweergave", () => {
+    useHomeownerAssociations.mockReturnValue([
+      {
+        count: 2,
+        results: [
+          {
+            id: 7,
+            name: "VvE Voorbeeld",
+            fase: { id: 3, name: "Fase 2: Advies", color: "azure" },
+            tags: [
+              { id: 4, name: "ALV" },
+              { id: 2, name: "Cursus" }
+            ]
+          },
+          { id: 8, name: "VvE Leeg", fase: null, tags: [] }
+        ]
+      },
+      { isBusy: false }
+    ])
+    renderPage("/vve")
+    const getHeaders = () =>
+      screen.getAllByRole("columnheader").map((th) => th.textContent)
+    // In the dialog, which is closed here.
+    const getCheckbox = (name: string) =>
+      screen.getByRole("checkbox", { name, hidden: true })
+    const defaultHeaders = [
+      "Statutaire naam",
+      "Appartementen",
+      "Stadsdeel",
+      "Buurt",
+      "Cursisten",
+      "Brieven",
+      "Advies",
+      "Activatieteam",
+      ""
+    ]
+
+    expect(getHeaders()).toEqual(defaultHeaders)
+    expect(
+      screen.getByRole("button", { name: "Kolomweergave" })
+    ).toBeInTheDocument()
+    expect(getCheckbox("Statutaire naam (verplicht)")).toBeDisabled()
+
+    fireEvent.click(getCheckbox("Fase"))
+    fireEvent.click(getCheckbox("Tags"))
+
+    expect(getHeaders()).toEqual([
+      ...defaultHeaders.slice(0, -1),
+      "Fase",
+      "Tags",
+      ""
+    ])
+    expect(screen.getByText("Fase 2: Advies")).toHaveClass("ams-badge--azure")
+    expect(screen.getByText("ALV, Cursus")).toBeInTheDocument()
+    expect(screen.getAllByText("-")).toHaveLength(2)
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Standaardinstellingen",
+        hidden: true
+      })
+    )
+    expect(getHeaders()).toEqual(defaultHeaders)
   })
 
   it("goes to the HOA when you click its row", () => {

@@ -69,7 +69,9 @@ describe("FaseItem", () => {
     expect(screen.getByText("Fase 2: Advies")).toHaveClass("ams-badge--azure")
 
     renderItem(fases[3])
-    expect(screen.getByText("Fase 1: Verkenning").className).toBe("ams-badge")
+    expect(screen.getByText("Fase 1: Verkenning").className).not.toContain(
+      "ams-badge--"
+    )
   })
 
   it("shows when the fase was changed, and by whom", () => {
