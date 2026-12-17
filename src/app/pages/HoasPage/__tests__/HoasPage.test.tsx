@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { render, screen, fireEvent } from "@testing-library/react"
+import { render, screen, fireEvent, within } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router-dom"
 import ValueProvider from "app/state/context/ValueProvider"
 import { HoasPage } from "../HoasPage"
@@ -162,7 +162,12 @@ describe("HoasPage", () => {
       ""
     ])
     expect(screen.getByText("Fase 2: Advies")).toHaveClass("ams-badge--azure")
-    expect(screen.getByText("ALV, Cursus")).toBeInTheDocument()
+    const tagList = screen.getByText("ALV").closest("ul")!
+    expect(
+      within(tagList)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent)
+    ).toEqual(["ALV", "Cursus"])
     expect(screen.getAllByText("-")).toHaveLength(2)
 
     fireEvent.click(

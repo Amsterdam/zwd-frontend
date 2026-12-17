@@ -76,10 +76,12 @@ describe("TagsItem", () => {
     showToast.mockReset()
   })
 
-  it("shows the tags as text", () => {
+  it("shows the tags as a list", () => {
     renderItem([tags[0], tags[1]])
 
-    expect(screen.getByText("ALV, Cursus")).toBeVisible()
+    expect(
+      screen.getAllByRole("listitem").map((item) => item.textContent)
+    ).toEqual(["ALV", "Cursus"])
   })
 
   it("shows a dash without tags", () => {

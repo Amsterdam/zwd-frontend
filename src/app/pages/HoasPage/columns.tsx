@@ -1,5 +1,5 @@
 import type { ColumnType } from "app/components"
-import { FaseBadge, LinkButton } from "app/components"
+import { FaseBadge, LinkButton, TagList } from "app/components"
 
 type DataType = components["schemas"]["HomeownerAssociation"]
 
@@ -56,7 +56,7 @@ const getColumns = (): ColumnType<DataType>[] => [
   {
     header: "Tags",
     dataIndex: "tags",
-    render: (_, { tags }) => tags?.map(({ name }) => name).join(", ") || "-"
+    render: (_, { tags }) => (tags?.length ? <TagList tags={tags} /> : "-")
   },
   {
     header: "",

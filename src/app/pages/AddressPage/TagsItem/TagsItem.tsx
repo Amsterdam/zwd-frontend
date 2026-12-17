@@ -11,6 +11,7 @@ import { EditIcon } from "@amsterdam/design-system-react-icons"
 import { useHomeownerAssociation, useTags } from "app/state/rest"
 import { MultiSelectField } from "app/components/MultiSelectField/MultiSelectField"
 import { useIsWideWindow } from "app/hooks/useIsWideWindow"
+import { TagList } from "app/components/TagList/TagList"
 import { useToast } from "app/components/toasts/useToast"
 
 const SELECT_ID = "hoa-tags"
@@ -98,13 +99,12 @@ export const TagsItem: React.FC<{ hoaId: number }> = ({ hoaId }) => {
       ) : (
         <>
           <DataList.Value>
-            {hoa ? (
-              hoa.tags.map(({ name }) => name).join(", ") || "-"
-            ) : (
+            {!hoa && (
               <Skeleton>
                 <Skeleton.Paragraph lines={1} />
               </Skeleton>
             )}
+            {hoa && (hoa.tags.length > 0 ? <TagList tags={hoa.tags} /> : "-")}
           </DataList.Value>
           <DataList.Actions>
             <Button
