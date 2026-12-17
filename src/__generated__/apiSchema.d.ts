@@ -26,6 +26,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/address/{id}/duurzaamwonen/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Retrieve the same address, Homeowner Association (vve) and case data as mijn-amsterdam.
+         *     This endpoint is intended for use by the "Duurzaam Wonen" platform on amsterdam.nl.
+         */
+        get: operations["address_duurzaamwonen_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/address/{id}/homeowner-association/": {
         parameters: {
             query?: never;
@@ -56,6 +76,23 @@ export interface paths {
         get: operations["address_mijn_amsterdam_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/address/duurzaamwonen/{case_id}/document/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Upload a document for a case from a base64-encoded payload. */
+        post: operations["address_duurzaamwonen_document_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -505,6 +542,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fases/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["fases_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/generic-tasks/complete/": {
         parameters: {
             query?: never;
@@ -769,6 +822,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tags/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tags_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tasks/": {
         parameters: {
             query?: never;
@@ -1002,6 +1071,8 @@ export interface components {
             readonly district: string;
             readonly neighborhood: string;
             number_of_apartments: number;
+            readonly fase: components["schemas"]["Fase"];
+            readonly tags: components["schemas"]["Tag"][];
         };
         CaseList: {
             advice_type?: (components["schemas"]["AdviceTypeEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
@@ -1074,6 +1145,18 @@ export interface components {
             main_workflow?: boolean;
             readonly current_task_specs: string[];
         };
+        /**
+         * @description * `azure` - Blauw
+         *     * `green` - Donkergroen
+         *     * `lime` - Lichtgroen
+         *     * `magenta` - Magenta
+         *     * `orange` - Oranje
+         *     * `purple` - Paars
+         *     * `red` - Rood
+         *     * `yellow` - Geel
+         * @enum {string}
+         */
+        ColorEnum: "azure" | "green" | "lime" | "magenta" | "orange" | "purple" | "red" | "yellow";
         Contact: {
             readonly id: number;
             fullname: string;
@@ -1095,12 +1178,33 @@ export interface components {
             name: string;
             readonly neighborhoods: components["schemas"]["Neighborhood"][];
         };
+        DuurzaamWonenDocumentResponse: {
+            case_id: number;
+            document_id: number;
+        };
+        DuurzaamWonenDocumentUpload: {
+            file_name: string;
+            file_base64: string;
+            name?: string;
+        };
         /** @description Serializer for failed rows data structure */
         FailedRowsData: {
             headers: string[];
             rows: {
                 [key: string]: string;
             }[];
+        };
+        Fase: {
+            readonly id: number;
+            name: string;
+            position?: number;
+            color?: components["schemas"]["ColorEnum"];
+        };
+        FaseChangedBy: {
+            first_name?: string;
+            last_name?: string;
+            /** Email address */
+            email?: string;
         };
         GenericCompletedTaskCreate: {
             readonly id: number;
@@ -1118,6 +1222,9 @@ export interface components {
             readonly contacts: components["schemas"]["Nested"][];
             readonly course_participant_count: string;
             readonly district: string;
+            readonly fase: components["schemas"]["Fase"];
+            /** Format: date-time */
+            readonly fase_changed_at: string | null;
             readonly id: number;
             is_priority_neighborhood: boolean;
             is_small: boolean;
@@ -1128,6 +1235,7 @@ export interface components {
             readonly neighborhood: string;
             number_of_apartments: number;
             owners?: components["schemas"]["Owner"][];
+            readonly tags: components["schemas"]["Tag"][];
             readonly wijk: string;
             zip_code?: string | null;
             readonly letter_count: string;
@@ -1148,8 +1256,42 @@ export interface components {
             /** Format: date-time */
             date?: string | null;
         };
+        /**
+         * @description For a single HOA only: who changed the fase is personal data, so it is left
+         *     out of the lists and the cases.
+         */
+        HomeownerAssociationDetail: {
+            annotation?: string | null;
+            beschermd_stadsdorpsgezicht?: string | null;
+            build_year: number;
+            readonly contacts: components["schemas"]["Nested"][];
+            readonly course_participant_count: string;
+            readonly district: string;
+            readonly fase: components["schemas"]["Fase"];
+            /** Format: date-time */
+            readonly fase_changed_at: string | null;
+            readonly id: number;
+            is_priority_neighborhood: boolean;
+            is_small: boolean;
+            kvk_nummer?: string | null;
+            ligt_in_beschermd_gebied?: string | null;
+            monument_status?: string | null;
+            name: string;
+            readonly neighborhood: string;
+            number_of_apartments: number;
+            owners?: components["schemas"]["Owner"][];
+            readonly tags: components["schemas"]["Tag"][];
+            readonly wijk: string;
+            zip_code?: string | null;
+            readonly letter_count: string;
+            readonly advice_cases_count: string;
+            readonly activationteam_cases_count: string;
+            readonly fase_changed_by: components["schemas"]["FaseChangedBy"] | null;
+        };
         HomeownerAssociationUpdate: {
             annotation?: string | null;
+            fase?: number | null;
+            tags?: number[];
         };
         /** @description Serializer for CSV import results */
         ImportResult: {
@@ -1184,6 +1326,10 @@ export interface components {
             wijk?: string | null;
             zip_code?: string | null;
             cases: components["schemas"]["MijnAmsterdamCaseList"][];
+            is_priority_neighborhood: boolean;
+            has_advice_case: boolean;
+            homeowner_association_id: number;
+            has_major_shareholder: boolean;
         };
         MijnAmsterdamCaseList: {
             activation_team?: components["schemas"]["ActivationTeam"];
@@ -1357,6 +1503,8 @@ export interface components {
         };
         PatchedHomeownerAssociationUpdate: {
             annotation?: string | null;
+            fase?: number | null;
+            tags?: number[];
         };
         PatchedUpdateCaseAdvisor: {
             advisor?: number;
@@ -1392,6 +1540,10 @@ export interface components {
             subsidiejaar?: number | null;
             /** Format: date */
             datumOverzicht?: string | null;
+        };
+        Tag: {
+            readonly id: number;
+            name: string;
         };
         Wijk: {
             readonly id: number;
@@ -1444,6 +1596,27 @@ export interface operations {
             };
         };
     };
+    address_duurzaamwonen_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuurzaamWonenDocumentResponse"];
+                };
+            };
+        };
+    };
     address_homeowner_association_retrieve: {
         parameters: {
             query?: never;
@@ -1482,6 +1655,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MijnAmsterdam"];
+                };
+            };
+        };
+    };
+    address_duurzaamwonen_document_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DuurzaamWonenDocumentUpload"];
+                "application/x-www-form-urlencoded": components["schemas"]["DuurzaamWonenDocumentUpload"];
+                "multipart/form-data": components["schemas"]["DuurzaamWonenDocumentUpload"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuurzaamWonenDocumentUpload"];
                 };
             };
         };
@@ -1740,12 +1940,14 @@ export interface operations {
                  *     * `Activatieteam` - ACTIVATIONTEAM
                  */
                 application_type?: "Activatieteam" | "Advies";
+                case_close_reason?: string[];
                 closed?: boolean;
                 district?: string[];
                 end_date_range_after?: string;
                 end_date_range_before?: string;
                 /** @description If true, includes all nested properties in the response. */
                 expand?: boolean;
+                fase?: number[];
                 /** @description HOA has <= 12 apartments */
                 is_small_hoa?: boolean;
                 neighborhood?: string[];
@@ -1760,6 +1962,7 @@ export interface operations {
                 /** @description Search */
                 search?: string;
                 status?: string[];
+                tag?: number[];
                 wijk?: string[];
             };
             header?: never;
@@ -1869,10 +2072,12 @@ export interface operations {
                  *     * `Activatieteam` - ACTIVATIONTEAM
                  */
                 application_type?: "Activatieteam" | "Advies";
+                case_close_reason?: string[];
                 closed?: boolean;
                 district?: string[];
                 end_date_range_after?: string;
                 end_date_range_before?: string;
+                fase?: number[];
                 /** @description HOA has <= 12 apartments */
                 is_small_hoa?: boolean;
                 neighborhood?: string[];
@@ -1883,6 +2088,7 @@ export interface operations {
                 /** @description Search */
                 search?: string;
                 status?: string[];
+                tag?: number[];
                 wijk?: string[];
             };
             header?: never;
@@ -2038,10 +2244,12 @@ export interface operations {
                  *     * `Activatieteam` - ACTIVATIONTEAM
                  */
                 application_type?: "Activatieteam" | "Advies";
+                case_close_reason?: string[];
                 closed?: boolean;
                 district?: string[];
                 end_date_range_after?: string;
                 end_date_range_before?: string;
+                fase?: number[];
                 /** @description HOA has <= 12 apartments */
                 is_small_hoa?: boolean;
                 neighborhood?: string[];
@@ -2052,6 +2260,7 @@ export interface operations {
                 /** @description Search */
                 search?: string;
                 status?: string[];
+                tag?: number[];
                 wijk?: string[];
             };
             header?: never;
@@ -2238,6 +2447,25 @@ export interface operations {
             };
         };
     };
+    fases_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Fase"][];
+                };
+            };
+        };
+    };
     generic_tasks_complete_create: {
         parameters: {
             query?: never;
@@ -2293,6 +2521,7 @@ export interface operations {
                 /** @description Minimum number of course participants */
                 course_participant_count?: number;
                 district?: string[];
+                fase?: number[];
                 /** @description HOA has <= 12 apartments */
                 is_small_hoa?: boolean;
                 /** @description Minimum number of letters sent */
@@ -2306,6 +2535,7 @@ export interface operations {
                 page_size?: number;
                 /** @description Search */
                 search?: string;
+                tag?: number[];
             };
             header?: never;
             path?: never;
@@ -2340,7 +2570,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HomeownerAssociation"];
+                    "application/json": components["schemas"]["HomeownerAssociationDetail"];
                 };
             };
         };
@@ -2790,6 +3020,25 @@ export interface operations {
             };
         };
     };
+    tags_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tag"][];
+                };
+            };
+        };
+    };
     tasks_list: {
         parameters: {
             query?: {
@@ -2806,7 +3055,9 @@ export interface operations {
                  *     * `Activatieteam` - ACTIVATIONTEAM
                  */
                 application_type?: "Activatieteam" | "Advies";
+                case_close_reason?: string[];
                 district?: string[];
+                fase?: number[];
                 /** @description HOA has <= 12 apartments */
                 is_small_hoa?: boolean;
                 name?: string;
@@ -2822,6 +3073,7 @@ export interface operations {
                 /** @description Search */
                 search?: string;
                 status?: string[];
+                tag?: number[];
                 wijk?: string[];
             };
             header?: never;

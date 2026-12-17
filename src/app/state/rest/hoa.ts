@@ -71,7 +71,11 @@ export const useHomeownerAssociation = (
   options?: Options
 ) => {
   const handleError = useErrorHandler()
-  return useApiRequest<components["schemas"]["HomeownerAssociation"]>({
+  // A PATCH changes only what HomeownerAssociationUpdate has.
+  return useApiRequest<
+    components["schemas"]["HomeownerAssociationDetail"],
+    components["schemas"]["PatchedHomeownerAssociationUpdate"]
+  >({
     ...options,
     url: `${makeApiUrl("homeowner-association", id)}`,
     lazy: id === undefined,

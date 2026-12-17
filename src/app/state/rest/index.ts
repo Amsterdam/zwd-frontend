@@ -6,7 +6,9 @@ export type ApiGroup =
   | "cases"
   | "caseStatuses"
   | "districts"
+  | "fases"
   | "hoas"
+  | "tags"
   | "tasks"
 
 export type Options = {
@@ -22,6 +24,8 @@ export * from "./bpmn"
 export * from "./cases"
 export * from "./casesStatuses"
 export * from "./districts"
+export * from "./fases"
 export * from "./hoa"
 export * from "./hoaCommunicationNotes"
+export * from "./tags"
 export * from "./tasks"

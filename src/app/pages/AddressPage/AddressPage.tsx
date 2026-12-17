@@ -89,8 +89,12 @@ export const AddressPage: React.FC = () => {
   const { bagId, hoaId } = useParams<{ bagId: string; hoaId: string }>()
   const hoaIdNumber = hoaId ? Number(hoaId) : undefined
   const [dataByBagId, { isBusy }] = useHomeownerAssociationByBagId(bagId)
-  const [dataByHoaId, { isBusy: isLoading }] =
-    useHomeownerAssociation(hoaIdNumber)
+  // The HOA stays while it loads again after a change: otherwise its tab would
+  // go for a moment, with everything that is being edited there.
+  const [dataByHoaId, { isBusy: isLoading }] = useHomeownerAssociation(
+    hoaIdNumber,
+    { keepUsingInvalidCache: true }
+  )
   const hoa = bagId ? dataByBagId : dataByHoaId
   const [dataSubsidy] = useHomeownerAssociationSubsidy(hoa?.id)
   const [searchParams] = useSearchParams()
