@@ -1,14 +1,18 @@
+import { useState } from "react"
 import { Button } from "@amsterdam/design-system-react"
-import { CloseIcon } from "@amsterdam/design-system-react-icons"
+import { CloseIcon, FilterIcon } from "@amsterdam/design-system-react-icons"
 import {
+  ColumnSettings,
   DistrictFilter,
+  FaseFilter,
   PageSizeFilter,
   Search,
   BooleanStatusFilter,
   CountSelectFilter,
   NeighborhoodFilter,
   DownloadHoaExcel,
-  SortingFilter
+  SortingFilter,
+  TagFilter
 } from "app/components"
 import styles from "app/components/Filters/filters.module.css"
 import sortingOptions from "./sortingOptions"
@@ -19,13 +23,21 @@ import {
   useHoasFilters
 } from "./useHoasFilters"
 
+// The filters behind "Alle filters".
+const moreFilters: (keyof Filters)[] = ["fase", "tag"]
+
 /**
  * The search, the filters and the sorting of the HOA overview, in one
  * wrapping row above the table (as in zaken-frontend). A filter applies as
- * soon as you change it.
+ * soon as you change it; the less used ones are behind "Alle filters".
  */
 export const HoasFilters = () => {
   const { filters, update } = useHoasFilters()
+
+  // Open when one of them is in use, e.g. after following a link.
+  const [showAllFilters, setShowAllFilters] = useState(() =>
+    hasActiveHoasFilters(filters, moreFilters)
+  )
 
   // Each change of a filter goes back to page 1.
   const onChangeFilter = <K extends keyof Filters>(key: K, value: Filters[K]) =>
@@ -84,6 +96,18 @@ export const HoasFilters = () => {
         value={filters.letterCount}
         onChangeFilter={(value) => onChangeFilter("letterCount", value)}
       />
+      {showAllFilters && (
+        <>
+          <FaseFilter
+            value={filters.fase}
+            onChangeFilter={(value) => onChangeFilter("fase", value)}
+          />
+          <TagFilter
+            value={filters.tag}
+            onChangeFilter={(value) => onChangeFilter("tag", value)}
+          />
+        </>
+      )}
       {/* The settings of the view come after the filters. */}
       <SortingFilter
         options={sortingOptions}
@@ -94,9 +118,19 @@ export const HoasFilters = () => {
         value={filters.pagination.pageSize}
         onChangePageSize={onChangePageSize}
       />
+      {!showAllFilters && (
+        <Button
+          className={styles.alignWithInputs}
+          icon={FilterIcon}
+          iconBefore
+          onClick={() => setShowAllFilters(true)}
+        >
+          Alle filters
+        </Button>
+      )}
       {hasActiveHoasFilters(filters) && (
         <Button
-          className={styles.alignBottom}
+          className={styles.alignWithInputs}
           icon={CloseIcon}
           iconBefore
           onClick={onResetFilters}
@@ -104,8 +138,11 @@ export const HoasFilters = () => {
           Wis alle filters
         </Button>
       )}
-      <div className={styles.alignBottom}>
+      <div className={styles.alignWithInputs}>
         <DownloadHoaExcel filters={filters} />
+      </div>
+      <div className={styles.alignWithInputs}>
+        <ColumnSettings contextName="hoas" />
       </div>
     </div>
   )

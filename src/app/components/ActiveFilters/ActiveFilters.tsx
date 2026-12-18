@@ -1,7 +1,12 @@
 import { useMemo } from "react"
 import { Row } from "@amsterdam/design-system-react"
 import { CloseIcon } from "@amsterdam/design-system-react-icons"
-import { useAdvisorsList, useCaseCloseReasons } from "app/state/rest"
+import {
+  useAdvisorsList,
+  useCaseCloseReasons,
+  useFases,
+  useTags
+} from "app/state/rest"
 import { FILTER_CONFIGS } from "./filterConfigs"
 import { FilterValue, FilterChip } from "./types"
 import styles from "./ActiveFilters.module.css"
@@ -27,9 +32,13 @@ export const ActiveFilters: React.FC<Props> = ({
 }) => {
   const [advisors] = useAdvisorsList()
   const [caseCloseReasons] = useCaseCloseReasons()
+  // Only the HOA overview filters on these.
+  const lazy = contextName !== "hoas"
+  const [fases] = useFases({ lazy })
+  const [tags] = useTags({ lazy })
   const labelHelpers = useMemo(
-    () => ({ advisors, caseCloseReasons }),
-    [advisors, caseCloseReasons]
+    () => ({ advisors, caseCloseReasons, fases, tags }),
+    [advisors, caseCloseReasons, fases, tags]
   )
 
   const removeFilter = (key: string, valueToRemove?: string) => {

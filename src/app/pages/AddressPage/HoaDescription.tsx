@@ -1,5 +1,7 @@
 import { DataList, Link } from "@amsterdam/design-system-react"
 import { useHoaTabLink } from "./HoaTabLink"
+import FaseItem from "./FaseItem/FaseItem"
+import TagsItem from "./TagsItem/TagsItem"
 
 type Props = {
   hoa: components["schemas"]["HomeownerAssociation"]
@@ -53,6 +55,9 @@ export const HoaDescription: React.FC<Props> = ({ hoa }) => {
           <DataList.Value>{value}</DataList.Value>
         </DataList.Item>
       ))}
+      {/* The only values the team keeps itself (and can change). */}
+      <FaseItem hoaId={hoa.id} />
+      <TagsItem hoaId={hoa.id} />
     </DataList>
   )
 }

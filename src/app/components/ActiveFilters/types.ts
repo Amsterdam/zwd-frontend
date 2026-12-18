@@ -3,6 +3,8 @@ type FilterType = "array" | "select" | "date" | "search" | "boolean"
 type FilterLabelHelpers = {
   advisors?: components["schemas"]["CaseAdvisor"][]
   caseCloseReasons?: components["schemas"]["CaseCloseReason"][]
+  fases?: components["schemas"]["Fase"][]
+  tags?: components["schemas"]["Tag"][]
 }
 
 type FilterConfig = {

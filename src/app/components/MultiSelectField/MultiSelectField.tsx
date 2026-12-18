@@ -11,6 +11,11 @@ type Props = {
   onChange: (value: string[]) => void
   value: string[]
   placeholder?: string
+  autoFocus?: boolean
+  /** "top" for a field at the end of a page, where the menu has no room below. */
+  menuPlacement?: "top" | "bottom"
+  /** Whether the menu closes after each choice. */
+  closeMenuOnSelect?: boolean
 }
 
 export const MultiSelectField = ({
@@ -18,7 +23,10 @@ export const MultiSelectField = ({
   options,
   onChange,
   value,
-  placeholder = "Selecteer..."
+  placeholder = "Selecteer...",
+  autoFocus,
+  menuPlacement = "bottom",
+  closeMenuOnSelect = true
 }: Props) => {
   // AMS look and feel via react-select's styles API
   const customStyles: StylesConfig = {
@@ -113,6 +121,12 @@ export const MultiSelectField = ({
     <Select
       isMulti
       inputId={id}
+      autoFocus={autoFocus}
+      menuPlacement={menuPlacement}
+      closeMenuOnSelect={closeMenuOnSelect}
+      // On a touch screen the field loses its focus after a choice by default,
+      // which closes the menu as well.
+      blurInputOnSelect={closeMenuOnSelect ? undefined : false}
       options={options}
       styles={customStyles}
       placeholder={placeholder}

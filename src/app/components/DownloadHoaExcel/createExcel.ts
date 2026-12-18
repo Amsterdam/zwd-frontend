@@ -8,7 +8,9 @@ const hoaColumns = [
   { key: "course_participant_count", header: "Aantal cursusdeelnemers" },
   { key: "letter_count", header: "Aantal brieven" },
   { key: "advice_cases_count", header: "Aantal advieszaken" },
-  { key: "activationteam_cases_count", header: "Aantal activeringsteam zaken" }
+  { key: "activationteam_cases_count", header: "Aantal activeringsteam zaken" },
+  { key: "fase", header: "Fase" },
+  { key: "tags", header: "Tags" }
 ]
 
 export type ExpandedHoa = components["schemas"]["HomeownerAssociation"] & {
@@ -26,6 +28,8 @@ export const createExcel = (data: ExpandedHoa[]) => {
   worksheet.columns.forEach((column) => {
     column.width = 15
   })
+  // Longer texts: the fase and the tags.
+  worksheet.getColumn(9).width = 25
   worksheet.getColumn(10).width = 100
   worksheet.getRow(1).font = { bold: true }
 
@@ -38,7 +42,9 @@ export const createExcel = (data: ExpandedHoa[]) => {
       course_participant_count: hoaItem?.course_participant_count,
       letter_count: hoaItem?.letter_count,
       advice_cases_count: hoaItem?.advice_cases_count,
-      activationteam_cases_count: hoaItem?.activationteam_cases_count
+      activationteam_cases_count: hoaItem?.activationteam_cases_count,
+      fase: hoaItem?.fase?.name,
+      tags: hoaItem?.tags?.map(({ name }) => name).join(", ")
     }
     worksheet.addRow(row)
   })

@@ -1,0 +1,16 @@
+/* Neutral blocks, like the chosen tags in a MultiSelectField: a tag has no
+   color of its own, and ADS has no Badge without one. */
+.tagList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ams-space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  padding-inline: var(--ams-space-xs);
+  background-color: #e6e6e6;
+  white-space: nowrap;
+}

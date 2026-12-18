@@ -12,8 +12,15 @@ describe("createExcel", () => {
         course_participant_count: 3,
         letter_count: 5,
         advice_cases_count: 2,
-        activationteam_cases_count: 0
-      }
+        activationteam_cases_count: 0,
+        fase: { id: 3, name: "Fase 2: Advies", position: 2, color: "azure" },
+        tags: [
+          { id: 4, name: "ALV" },
+          { id: 2, name: "Cursus" }
+        ]
+      },
+      // Without a fase and tags
+      { name: "VVE De Roos", fase: null, tags: [] }
     ]
 
     const workbook = createExcel(mockData)
@@ -35,7 +42,9 @@ describe("createExcel", () => {
       "Aantal cursusdeelnemers",
       "Aantal brieven",
       "Aantal advieszaken",
-      "Aantal activeringsteam zaken"
+      "Aantal activeringsteam zaken",
+      "Fase",
+      "Tags"
     ])
 
     // Controleer eerste rij data
@@ -50,5 +59,12 @@ describe("createExcel", () => {
     expect(firstRow.getCell(5).value).toBe(3)
     expect(firstRow.getCell(6).value).toBe(5)
     expect(firstRow.getCell(7).value).toBe(2)
+    expect(firstRow.getCell(9).value).toBe("Fase 2: Advies")
+    expect(firstRow.getCell(10).value).toBe("ALV, Cursus")
+
+    const secondRow = worksheet.getRow(3)
+    expect(secondRow.getCell(1).value).toBe("VVE De Roos")
+    expect(secondRow.getCell(9).value).toBeFalsy()
+    expect(secondRow.getCell(10).value).toBeFalsy()
   })
 })

@@ -16,7 +16,9 @@ export const ApiContext = createContext<GroupedContext>({
   cases: noopContext,
   caseStatuses: noopContext,
   districts: noopContext,
+  fases: noopContext,
   hoas: noopContext,
+  tags: noopContext,
   tasks: noopContext
 })
 
@@ -54,7 +56,15 @@ const ApiProvider: React.FC<Props> = ({ children }) => {
       ...useApiCache(),
       ...useRequestQueue()
     },
+    fases: {
+      ...useApiCache(),
+      ...useRequestQueue()
+    },
     hoas: {
+      ...useApiCache(),
+      ...useRequestQueue()
+    },
+    tags: {
       ...useApiCache(),
       ...useRequestQueue()
     },

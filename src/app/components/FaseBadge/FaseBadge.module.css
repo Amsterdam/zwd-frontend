@@ -1,0 +1,4 @@
+/* On one line, also in a table: its column becomes as wide as the badge. */
+.faseBadge {
+  white-space: nowrap;
+}

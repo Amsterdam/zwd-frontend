@@ -1,6 +1,7 @@
-import { useState } from "react"
+import { useContext, useMemo, useState } from "react"
 import { Column, Grid } from "@amsterdam/design-system-react"
 import { Table, PageHeading, ActiveFilters } from "app/components"
+import { ContextValues } from "app/state/context/ValueProvider"
 import { useNavigateWithModifier } from "app/hooks"
 import { useHomeownerAssociations } from "app/state/rest"
 import { RestoreLastSearch } from "app/routing/RestoreLastSearch"
@@ -12,9 +13,11 @@ import {
   useHoasFilters
 } from "./useHoasFilters"
 
-const columns = getColumns()
+// Always visible, whatever the column settings say.
+const ALWAYS_VISIBLE = ["name", "id"]
 
 const Hoas: React.FC = () => {
+  const { columnsVisible } = useContext(ContextValues)["hoas"]
   const { filters, update } = useHoasFilters()
   const navigateWithModifier = useNavigateWithModifier()
   const [dataSource, { isBusy }] = useHomeownerAssociations(filters)
@@ -24,6 +27,16 @@ const Hoas: React.FC = () => {
   if (dataSource && dataSource.count !== count) {
     setCount(dataSource.count)
   }
+
+  const columns = useMemo(
+    () =>
+      getColumns().filter(
+        ({ dataIndex = "" }) =>
+          ALWAYS_VISIBLE.includes(dataIndex) ||
+          columnsVisible.includes(dataIndex)
+      ),
+    [columnsVisible]
+  )
 
   return (
     <>
