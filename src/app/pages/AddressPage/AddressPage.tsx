@@ -36,7 +36,7 @@ type Tab = {
 }
 
 const TAB_PARAM = "tab"
-const DEFAULT_TAB = "zaken"
+const DEFAULT_TAB = "details"
 
 const gridSpan: GridColumnNumbers = { narrow: 4, medium: 8, wide: 6 }
 
@@ -135,14 +135,14 @@ export const AddressPage: React.FC = () => {
 
   const tabs: Tab[] = [
     {
-      id: "zaken",
-      label: "Zaken",
-      content: content((hoa) => inCell(<HoaCases hoaId={hoa.id} />))
-    },
-    {
       id: "details",
       label: "VvE-details",
       content: content((hoa) => <DetailsTab hoa={hoa} />)
+    },
+    {
+      id: "zaken",
+      label: "Zaken",
+      content: content((hoa) => inCell(<HoaCases hoaId={hoa.id} />))
     },
     {
       id: "contactpersonen",
