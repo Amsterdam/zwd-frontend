@@ -10,7 +10,8 @@ type Props = {
 }
 
 const DocumentsActions: React.FC<Props> = ({ record }) => (
-  <Row gap="small">
+  // To the right, so without "Bekijk document" the others stay in line.
+  <Row gap="small" align="end">
     {canViewInline(record.document) && (
       <DocumentActionButton
         record={record}

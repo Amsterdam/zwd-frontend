@@ -32,5 +32,11 @@
 }
 
 .tabs > [role="tabpanel"] {
+  /* ADS cuts off what is outside the panel (overflow, for a wide table), so
+     the focus outline of something at its edge (like "Sorteren op") would be
+     cut off too. Room for the outline, with the panel where it was. */
+  --focus-room: calc(var(--ams-focus-outline-offset) + 0.25rem);
   grid-column: 1 / -1;
+  padding: var(--focus-room);
+  margin: calc(-1 * var(--focus-room));
 }

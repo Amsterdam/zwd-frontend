@@ -1,10 +1,19 @@
 import { useParams } from "react-router-dom"
 import { useMemo } from "react"
-import { ColumnType, Table } from "app/components"
+import { Column, Row } from "@amsterdam/design-system-react"
+import { ColumnType, SortingFilter, Table } from "app/components"
+import { useURLState } from "app/hooks"
 import { useCaseDocuments } from "app/state/rest"
 import { formatDate } from "app/utils"
 import DoucumentsActions from "./DocumentActions"
+import {
+  parseSorting,
+  serializeSorting,
+  sortDocuments,
+  sortingOptions
+} from "./sortDocuments"
 
+// Sorting is done with "Sorteren op" above the table.
 const columns: ColumnType<components["schemas"]["CaseDocument"]>[] = [
   {
     header: "Naam",
@@ -26,23 +35,36 @@ const columns: ColumnType<components["schemas"]["CaseDocument"]>[] = [
 const DocumentsTable: React.FC = () => {
   const { caseId } = useParams()
   const [documents, { isBusy }] = useCaseDocuments(Number(caseId))
+  // In the URL, like the order of the overviews ("sorteer").
+  const [sort, setSort] = useURLState("sorteer", "")
+  const sorting = parseSorting(sort)
 
-  // A fixed order: the newest first.
   const sortedDocuments = useMemo(
-    () =>
-      [...(documents ?? [])].sort(
-        (a, b) => new Date(b.created).getTime() - new Date(a.created).getTime()
-      ),
-    [documents]
+    () => sortDocuments(documents ?? [], parseSorting(sort)),
+    [documents, sort]
   )
 
   return (
-    <Table
-      data={sortedDocuments}
-      columns={columns}
-      emptyPlaceholder="Geen documenten gevonden"
-      loading={isBusy}
-    />
+    <Column gap="small">
+      {/* A setting of the table, not an action: above it, under the action
+      beside the tabs. With one document there is nothing to sort. */}
+      {sortedDocuments.length > 1 && (
+        <Row align="end">
+          <SortingFilter
+            inline
+            options={sortingOptions}
+            sorting={sorting}
+            onChange={(sorting) => setSort(serializeSorting(sorting))}
+          />
+        </Row>
+      )}
+      <Table
+        data={sortedDocuments}
+        columns={columns}
+        emptyPlaceholder="Geen documenten gevonden"
+        loading={isBusy}
+      />
+    </Column>
   )
 }
 

@@ -1,4 +1,6 @@
+import { useCallback } from "react"
 import type { Options } from "./"
+import type { RequestError } from "./hooks/useRequest"
 import { makeApiUrl, useErrorHandler } from "./hooks/utils"
 import useApiRequest from "./hooks/useApiRequest"
 import stringifyQueryParams from "app/routing/utils/stringifyQueryParams"
@@ -215,8 +217,22 @@ export const useCaseDocuments = (
   })
 }
 
-export const useCaseDocumentUpload = (options?: Options) => {
-  const handleError = useErrorHandler()
+/**
+ * Uploads a document to a case. `onError` gets the error of a failed upload
+ * (after it is logged), so the dialog can say why it failed.
+ */
+export const useCaseDocumentUpload = (
+  onError?: (error: RequestError) => void,
+  options?: Options
+) => {
+  const logError = useErrorHandler()
+  const handleError = useCallback(
+    (error: RequestError) => {
+      logError(error)
+      onError?.(error)
+    },
+    [logError, onError]
+  )
   return useApiRequest<components["schemas"]["CaseDocument"]>({
     ...options,
     url: `${makeApiUrl("cases", "documents")}`,

@@ -54,29 +54,29 @@ describe("AddressPage", () => {
     )
   })
 
-  it("shows the name of the HOA as the title and the cases first", () => {
+  it("shows the name of the HOA as the title and the details first", () => {
     renderPage()
 
     expect(
       screen.getByRole("heading", { level: 1, name: "VvE Voorbeeld" })
     ).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Zaken" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "VvE-details" })).toHaveAttribute(
       "aria-current",
       "page"
     )
-    expect(screen.getByText("De zaken")).toBeInTheDocument()
+    expect(screen.getByText("De gegevens")).toBeInTheDocument()
     // No subsidies: no tab for them.
     expect(screen.queryByRole("link", { name: /Subsidies/ })).toBeNull()
   })
 
-  it("goes to the details tab, keeping the breadcrumbs", () => {
+  it("goes to the cases tab, keeping the breadcrumbs", () => {
     const router = renderPage()
 
-    fireEvent.click(screen.getByRole("link", { name: "VvE-details" }))
+    fireEvent.click(screen.getByRole("link", { name: "Zaken" }))
 
-    expect(screen.getByText("De gegevens")).toBeInTheDocument()
-    expect(screen.queryByText("De zaken")).toBeNull()
-    expect(router.state.location.search).toBe("?tab=details")
+    expect(screen.getByText("De zaken")).toBeInTheDocument()
+    expect(screen.queryByText("De gegevens")).toBeNull()
+    expect(router.state.location.search).toBe("?tab=zaken")
     expect(router.state.location.state).toEqual({ from: "/" })
   })
 
@@ -125,8 +125,8 @@ describe("AddressPage", () => {
     ).toBeInTheDocument()
   })
 
-  it("opens the tab in the URL, or the cases for an unknown one", () => {
+  it("opens the tab in the URL, or the details for an unknown one", () => {
     renderPage("?tab=onbekend")
-    expect(screen.getByText("De zaken")).toBeInTheDocument()
+    expect(screen.getByText("De gegevens")).toBeInTheDocument()
   })
 })
