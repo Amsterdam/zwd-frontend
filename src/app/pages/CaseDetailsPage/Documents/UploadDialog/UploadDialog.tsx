@@ -29,9 +29,9 @@ const getDocumentErrors = (error: RequestError): string[] => {
 const getErrorDescription = (error: RequestError, name: string) =>
   getDocumentErrors(error).includes(MIME_TYPE_MISMATCH) ? (
     <>
-      Het type bestand <strong>{name}</strong> past niet bij de extensie.
-      Open het bestand en sla het opnieuw op in het juiste formaat, bijvoorbeeld
-      als PDF. Upload het daarna nog een keer.
+      Het type bestand <strong>{name}</strong> past niet bij de extensie. Open
+      het bestand en sla het opnieuw op in het juiste formaat, bijvoorbeeld als
+      PDF. Upload het daarna nog een keer.
     </>
   ) : (
     <>
