@@ -22,8 +22,7 @@ Vite, TypeScript, React 19, Amsterdam Design System (`@amsterdam/design-system-*
   - Wat een component na een actie doet (venster sluiten, toast), staat in `onSuccess` van `mutate`. De knop staat uit zolang `isPending` waar is.
   - Een venster in een tabelrij krijgt een `key` met het id van het item: `Table` hergebruikt een rij voor het item dat ervoor in de plaats komt.
   - Geef `Form` geen nieuw object als `defaultValues` bij elke render (`useMemo`): dan wordt het formulier leeggemaakt.
-- `src/app/state/context`: de instellingen van de overzichten (zichtbare kolommen).
-- `src/app/hooks`, `src/app/utils`, `src/app/styles`: gedeelde hooks, functies zonder React en globale stijlen.
+- `src/app/hooks`, `src/app/utils`, `src/app/styles`: gedeelde hooks (zoals `useVisibleColumns`, de gekozen kolommen van een overzicht in `localStorage`), functies zonder React en globale stijlen.
 
 ## Regels
 

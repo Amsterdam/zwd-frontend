@@ -15,6 +15,8 @@ import {
   TagFilter
 } from "app/components"
 import styles from "app/components/Filters/filters.module.css"
+import type { VisibleColumns } from "app/hooks"
+import getColumns from "./columns"
 import sortingOptions from "./sortingOptions"
 import {
   type HoasFilters as Filters,
@@ -26,12 +28,16 @@ import {
 // The filters behind "Alle filters".
 const moreFilters: (keyof Filters)[] = ["fase", "tag"]
 
+type Props = {
+  visibleColumns: VisibleColumns
+}
+
 /**
  * The search, the filters and the sorting of the HOA overview, in one
  * wrapping row above the table (as in zaken-frontend). A filter applies as
  * soon as you change it; the less used ones are behind "Alle filters".
  */
-export const HoasFilters = () => {
+export const HoasFilters: React.FC<Props> = ({ visibleColumns }) => {
   const { filters, update } = useHoasFilters()
 
   // Open when one of them is in use, e.g. after following a link.
@@ -142,7 +148,11 @@ export const HoasFilters = () => {
         <DownloadHoaExcel filters={filters} />
       </div>
       <div className={styles.alignWithInputs}>
-        <ColumnSettings contextName="hoas" />
+        <ColumnSettings
+          columns={getColumns()}
+          mandatoryColumn="name"
+          visibleColumns={visibleColumns}
+        />
       </div>
     </div>
   )

@@ -2,13 +2,9 @@ import { Button } from "@amsterdam/design-system-react"
 import { TableIcon } from "@amsterdam/design-system-react-icons"
 import { useDialog } from "app/hooks"
 import ColumnSettingsDialog from "./ColumnSettingsDialog/ColumnSettingsDialog"
-import type { StateType } from "app/state/context/types"
+import type { ColumnSettingsProps } from "./ColumnSettingsDialog/ColumnSettingsDialog"
 
-type Props = {
-  contextName: keyof StateType
-}
-
-export const ColumnSettings = ({ contextName }: Props) => {
+export const ColumnSettings = (props: ColumnSettingsProps) => {
   const dialogId = "ams-dialog-column-settings"
   const { openDialog, closeDialog } = useDialog(dialogId)
 
@@ -25,8 +21,8 @@ export const ColumnSettings = ({ contextName }: Props) => {
       </Button>
 
       <ColumnSettingsDialog
+        {...props}
         dialogId={dialogId}
-        contextName={contextName}
         onClose={closeDialog}
       />
     </>

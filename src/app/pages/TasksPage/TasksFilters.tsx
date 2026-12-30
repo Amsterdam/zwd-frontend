@@ -17,6 +17,8 @@ import {
   SortingFilter
 } from "app/components"
 import styles from "app/components/Filters/filters.module.css"
+import type { VisibleColumns } from "app/hooks"
+import getColumns from "./columns"
 import sortingOptions from "./sortingOptions"
 import {
   type TasksFilters as Filters,
@@ -36,12 +38,16 @@ const moreFilters: (keyof Filters)[] = [
   "requestDateRangeBefore"
 ]
 
+type Props = {
+  visibleColumns: VisibleColumns
+}
+
 /**
  * The search, the filters and the sorting of the tasks overview, in one
  * wrapping row above the table (as in zaken-frontend). A filter applies as
  * soon as you change it; the less used ones are behind "Alle filters".
  */
-export const TasksFilters = () => {
+export const TasksFilters: React.FC<Props> = ({ visibleColumns }) => {
   const { filters, update } = useTasksFilters()
 
   // Open when one of them is in use, e.g. after following a link.
@@ -165,7 +171,11 @@ export const TasksFilters = () => {
         </Button>
       )}
       <div className={styles.alignWithInputs}>
-        <ColumnSettings contextName="tasks" />
+        <ColumnSettings
+          columns={getColumns()}
+          mandatoryColumn="case.prefixed_dossier_id"
+          visibleColumns={visibleColumns}
+        />
       </div>
     </div>
   )

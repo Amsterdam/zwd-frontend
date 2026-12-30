@@ -6,7 +6,6 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import { queryClient } from "app/api/queryClient"
 import router from "app/routing/router"
 import { LoggingInPage, LoggingInErrorPage } from "app/pages"
-import ValueProvider from "app/state/context/ValueProvider"
 import { ToastProvider } from "app/components/toasts/ToastProvider"
 
 const App = () => {
@@ -49,9 +48,7 @@ const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
-        <ValueProvider>
-          <RouterProvider router={router} />
-        </ValueProvider>
+        <RouterProvider router={router} />
       </ToastProvider>
       {import.meta.env.DEV && <ReactQueryDevtools />}
     </QueryClientProvider>

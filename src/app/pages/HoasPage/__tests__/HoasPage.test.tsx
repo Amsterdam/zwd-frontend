@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest"
 import { render, screen, fireEvent, within } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router-dom"
 import { ToastProvider } from "app/components/toasts/ToastProvider"
-import ValueProvider from "app/state/context/ValueProvider"
 import { HoasPage } from "../HoasPage"
 
 const useHomeownerAssociations = vi.fn()
@@ -34,11 +33,9 @@ const renderPage = (url: string) => {
     { initialEntries: [url] }
   )
   render(
-    <ValueProvider>
-      <ToastProvider>
-        <RouterProvider router={router} />
-      </ToastProvider>
-    </ValueProvider>
+    <ToastProvider>
+      <RouterProvider router={router} />
+    </ToastProvider>
   )
   return router
 }
@@ -46,6 +43,7 @@ const renderPage = (url: string) => {
 describe("HoasPage", () => {
   beforeEach(() => {
     window.sessionStorage.clear()
+    window.localStorage.clear()
     useHomeownerAssociations.mockReturnValue({
       data: { count: 1, results: [{ id: 7, name: "VvE Voorbeeld" }] },
       isLoading: false
