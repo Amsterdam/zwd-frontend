@@ -10,15 +10,9 @@ type GroupedContext = Record<ApiGroup, ApiCache & RequestQueue>
 
 export const ApiContext = createContext<GroupedContext>({
   address: noopContext,
-  advisors: noopContext,
   bagPdok: noopContext,
-  bpmn: noopContext,
   cases: noopContext,
-  caseStatuses: noopContext,
-  districts: noopContext,
-  fases: noopContext,
   hoas: noopContext,
-  tags: noopContext,
   tasks: noopContext
 })
 
@@ -32,15 +26,7 @@ const ApiProvider: React.FC<Props> = ({ children }) => {
       ...useApiCache(),
       ...useRequestQueue()
     },
-    advisors: {
-      ...useApiCache(),
-      ...useRequestQueue()
-    },
     bagPdok: {
-      ...useApiCache(),
-      ...useRequestQueue()
-    },
-    bpmn: {
       ...useApiCache(),
       ...useRequestQueue()
     },
@@ -48,23 +34,7 @@ const ApiProvider: React.FC<Props> = ({ children }) => {
       ...useApiCache(),
       ...useRequestQueue()
     },
-    caseStatuses: {
-      ...useApiCache(),
-      ...useRequestQueue()
-    },
-    districts: {
-      ...useApiCache(),
-      ...useRequestQueue()
-    },
-    fases: {
-      ...useApiCache(),
-      ...useRequestQueue()
-    },
     hoas: {
-      ...useApiCache(),
-      ...useRequestQueue()
-    },
-    tags: {
       ...useApiCache(),
       ...useRequestQueue()
     },

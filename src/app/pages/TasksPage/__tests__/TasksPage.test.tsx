@@ -6,14 +6,19 @@ import { TasksPage } from "../TaskPage"
 const useTasks = vi.fn()
 
 vi.mock("react-oidc-context", () => ({ useAuth: () => ({}) }))
+vi.mock("app/api/hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useAdvisorsList: () => ({ data: [] }),
+  useCaseStatuses: () => ({ data: ["Open"] }),
+  useDistricts: () => ({ data: ["Centrum", "Noord"] }),
+  useNeighborhoods: () => ({ data: [] }),
+  useFases: () => ({ data: undefined }),
+  useTags: () => ({ data: undefined })
+}))
 vi.mock("app/state/rest", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTasks: (...args: unknown[]) => useTasks(...args),
-  useTaskNames: () => [["Beoordelen aanvraag"]],
-  useAdvisorsList: () => [[]],
-  useCaseStatuses: () => [["Open"]],
-  useDistricts: () => [["Centrum", "Noord"]],
-  useNeighborhoods: () => [[]]
+  useTaskNames: () => [["Beoordelen aanvraag"]]
 }))
 
 const tasks = [

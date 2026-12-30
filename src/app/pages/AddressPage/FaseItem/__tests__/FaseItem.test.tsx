@@ -2,7 +2,7 @@ import { beforeEach, describe, it, expect, vi } from "vitest"
 import { render, screen, fireEvent, waitFor } from "@testing-library/react"
 import { DataList } from "@amsterdam/design-system-react"
 import { FaseItem } from "../FaseItem"
-import { sortFases } from "app/state/rest/fases"
+import { sortFases } from "app/api/hooks/fases"
 
 const fases = [
   { id: 13, name: "Fase 2: Advies", position: 2, color: "azure" },
@@ -17,10 +17,13 @@ const { useHomeownerAssociation, execPatch, showToast } = vi.hoisted(() => ({
   showToast: vi.fn()
 }))
 
+vi.mock("app/api/hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useFases: () => ({ data: sortFases([...fases]) })
+}))
 vi.mock("app/state/rest", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useHomeownerAssociation,
-  useFases: () => [sortFases([...fases]), { isBusy: false }]
+  useHomeownerAssociation
 }))
 
 vi.mock("app/components/toasts/useToast", () => ({

@@ -1,6 +1,6 @@
 import React from "react"
 import { Field, Label } from "@amsterdam/design-system-react"
-import { useCaseStatuses } from "app/state/rest"
+import { useCaseStatuses } from "app/api/hooks"
 import { MultiSelectField } from "app/components/MultiSelectField/MultiSelectField"
 import styles from "../filters.module.css"
 
@@ -10,7 +10,7 @@ type Props = {
 }
 
 export const StatusFilter: React.FC<Props> = ({ value, onChangeFilter }) => {
-  const [caseStatuses] = useCaseStatuses()
+  const { data: caseStatuses } = useCaseStatuses()
 
   const options: Option[] =
     caseStatuses?.map((name) => ({

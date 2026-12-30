@@ -11,7 +11,8 @@ import {
 } from "@amsterdam/design-system-react"
 import { EditIcon } from "@amsterdam/design-system-react-icons"
 import { FaseBadge } from "app/components/FaseBadge/FaseBadge"
-import { useFases, useHomeownerAssociation } from "app/state/rest"
+import { useFases } from "app/api/hooks"
+import { useHomeownerAssociation } from "app/state/rest"
 import { useToast } from "app/components/toasts/useToast"
 import { formatDate } from "app/utils"
 
@@ -27,7 +28,7 @@ const SELECT_ID = "hoa-fase"
  */
 export const FaseItem: React.FC<{ hoaId: number }> = ({ hoaId }) => {
   const [hoa, { execPatch }] = useHomeownerAssociation(hoaId)
-  const [fases] = useFases()
+  const { data: fases } = useFases()
   const [isEditing, setIsEditing] = useState(false)
   // The id of the chosen fase, or "" for none.
   const [value, setValue] = useState("")

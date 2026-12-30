@@ -1,7 +1,7 @@
 import { useSearchParams } from "react-router-dom"
 import { Column, Grid, Paragraph, Row } from "@amsterdam/design-system-react"
 import { PageHeading } from "app/components"
-import { useBpmnModels } from "app/state/rest"
+import { useBpmnModels } from "app/api/hooks"
 import SelectBpmnModelName from "./forms/SelectBpmnModelName"
 import SelectBpmnModel from "./forms/SelectBpmnModel"
 import BpmnDiagram from "./BpmnDiagram"
@@ -10,9 +10,8 @@ export const BpmnPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const bpmnModelName = searchParams.get("model") ?? undefined
-  const [models, { isBusy: isLoadingModels }] = useBpmnModels(bpmnModelName, {
-    lazy: !bpmnModelName
-  })
+  const { data: models, isLoading: isLoadingModels } =
+    useBpmnModels(bpmnModelName)
   // The newest version first ("0.10.0" after "0.9.0").
   const versions = (bpmnModelName ? (models ?? []) : [])
     .map(({ version }) => version)

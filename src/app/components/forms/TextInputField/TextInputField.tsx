@@ -1,3 +1,4 @@
+import { useId } from "react"
 import type {
   FieldValues,
   RegisterOptions,
@@ -50,6 +51,10 @@ export const TextInputField: React.FC<Props> = ({
   const error = getValueByPath(formState?.errors, name) as FieldError
   const hasError = !!error
 
+  // Unique: the same field can be in several dialogs on one page.
+  const uniqueId = useId()
+  const fieldId = id ?? uniqueId
+
   const formValues = watch()
   const isVisible = shouldShow ? shouldShow(formValues) : true
 
@@ -75,12 +80,12 @@ export const TextInputField: React.FC<Props> = ({
 
   return (
     <Field>
-      <Label htmlFor={id ?? name}>{label}</Label>
+      <Label htmlFor={fieldId}>{label}</Label>
       {hasError && error?.message && (
         <ErrorMessage>{error?.message}</ErrorMessage>
       )}
       <TextInput
-        id={id ?? name}
+        id={fieldId}
         invalid={hasError}
         type={type}
         size={size ?? (type === "tel" ? 14 : undefined)}

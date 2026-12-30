@@ -1,8 +1,7 @@
 import React, { useMemo } from "react"
 import { useParams } from "react-router-dom"
-import { AxiosResponse } from "axios"
 import { Form, FormActionButtons, SelectField } from "app/components"
-import { useAdvisor, useAdvisors } from "app/state/rest"
+import { useAdvisors, useUpdateAdvisor } from "app/api/hooks"
 import type { GenericTaskFormData } from "../helpers/types"
 
 type Props = {
@@ -20,8 +19,8 @@ export const AdvisorForm: React.FC<Props> = ({
 }) => {
   const { caseId } = useParams()
   const caseIdNumber = Number(caseId)
-  const [data] = useAdvisors(caseIdNumber)
-  const [, { execPatch }] = useAdvisor(caseIdNumber)
+  const { data } = useAdvisors(caseIdNumber)
+  const { mutate: updateAdvisor, isPending } = useUpdateAdvisor(caseIdNumber)
   const formItem = form[0]
 
   const options: FormItem["options"] = useMemo(() => {
@@ -34,22 +33,17 @@ export const AdvisorForm: React.FC<Props> = ({
 
   const onSubmitAdvisor = (data: GenericTaskFormData) => {
     const advisorId = Number(data.form_add_advisor)
-    execPatch({
-      advisor: advisorId
-    })
-      .then((resp) => {
-        if ((resp as AxiosResponse)?.status === 200) {
-          const formData = {
+    updateAdvisor(
+      { advisor: advisorId },
+      {
+        onSuccess: () =>
+          submitForm({
             form_add_advisor: {
               value: options.find((option) => option.value === advisorId)?.label
             }
-          }
-          submitForm(formData)
-        }
-      })
-      .catch((err) => {
-        console.error("Error patching advisor", err)
-      })
+          })
+      }
+    )
   }
 
   return (
@@ -64,7 +58,7 @@ export const AdvisorForm: React.FC<Props> = ({
       <FormActionButtons
         okText="Taak afronden"
         onCancel={closeModal}
-        loading={loading}
+        loading={loading || isPending}
         name="ACTION_BUTTONS"
       />
     </Form>

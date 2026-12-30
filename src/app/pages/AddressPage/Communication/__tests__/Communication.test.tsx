@@ -55,10 +55,8 @@ const dialog = (name: string) =>
     .closest("dialog") as HTMLElement
 const button = (name: string, inDialog: string) =>
   within(dialog(inDialog)).getByRole("button", { name, hidden: true })
-// Not by label: the fields of the dialogs on this page have the same ids, so a
-// label can belong to the field in another dialog.
-const field = (name: string, inDialog: string) =>
-  dialog(inDialog).querySelector(`[name="${name}"]`) as HTMLElement
+const field = (label: RegExp, inDialog: string) =>
+  within(dialog(inDialog)).getByLabelText(label)
 
 const renderNotes = async (count = 1) => {
   render(
@@ -72,10 +70,10 @@ const renderNotes = async (count = 1) => {
 }
 
 const fillIn = async (inDialog: string, okText: string) => {
-  fireEvent.change(field("author_name", inDialog), {
+  fireEvent.change(field(/Naam/, inDialog), {
     target: { value: "Jan" }
   })
-  fireEvent.change(field("note", inDialog), {
+  fireEvent.change(field(/Notitie/, inDialog), {
     target: { value: "Teruggebeld" }
   })
   await waitFor(() => expect(button(okText, inDialog)).toBeEnabled())
@@ -111,8 +109,8 @@ describe("Communication", () => {
   it("fills in the date: today for a new note, else the date of the note", async () => {
     await renderNotes()
 
-    expect(field("date", NEW)).toHaveValue(dayjs().format("YYYY-MM-DD"))
-    expect(field("date", EDIT)).toHaveValue("2026-01-01")
+    expect(field(/Datum/, NEW)).toHaveValue(dayjs().format("YYYY-MM-DD"))
+    expect(field(/Datum/, EDIT)).toHaveValue("2026-01-01")
   })
 
   it("gets the notes once for the heading and the table", async () => {
@@ -140,7 +138,7 @@ describe("Communication", () => {
     ).toBeVisible()
     expect(calls("POST")).toHaveLength(1)
     expect(closeMock).toHaveBeenCalledOnce()
-    expect(field("note", NEW)).toHaveValue("")
+    expect(field(/Notitie/, NEW)).toHaveValue("")
   })
 
   it("changes a note", async () => {
@@ -207,7 +205,7 @@ describe("Communication", () => {
     expect(await screen.findAllByText("Oeps, iets ging mis!")).toHaveLength(1)
     expect(screen.queryByText("Contactmelding toegevoegd")).toBeNull()
     expect(closeMock).not.toHaveBeenCalled()
-    expect(field("note", NEW)).toHaveValue("Teruggebeld")
+    expect(field(/Notitie/, NEW)).toHaveValue("Teruggebeld")
     expect(calls("GET")).toHaveLength(1)
   })
 })

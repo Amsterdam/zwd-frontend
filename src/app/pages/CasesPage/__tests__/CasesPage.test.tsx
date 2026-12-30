@@ -6,14 +6,19 @@ import { CasesPage } from "../CasesPage"
 const useCases = vi.fn()
 
 vi.mock("react-oidc-context", () => ({ useAuth: () => ({}) }))
+vi.mock("app/api/hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useAdvisorsList: () => ({ data: [] }),
+  useCaseStatuses: () => ({ data: ["Open", "Afgesloten"] }),
+  useDistricts: () => ({ data: ["Centrum", "Noord"] }),
+  useNeighborhoods: () => ({ data: [] }),
+  useFases: () => ({ data: undefined }),
+  useTags: () => ({ data: undefined })
+}))
 vi.mock("app/state/rest", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useCases: (...args: unknown[]) => useCases(...args),
-  useAdvisorsList: () => [[]],
-  useCaseCloseReasons: () => [[]],
-  useCaseStatuses: () => [["Open", "Afgesloten"]],
-  useDistricts: () => [["Centrum", "Noord"]],
-  useNeighborhoods: () => [[]]
+  useCaseCloseReasons: () => [[]]
 }))
 
 const cases = [

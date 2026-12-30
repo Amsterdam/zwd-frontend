@@ -8,7 +8,8 @@ import {
   Skeleton
 } from "@amsterdam/design-system-react"
 import { EditIcon } from "@amsterdam/design-system-react-icons"
-import { useHomeownerAssociation, useTags } from "app/state/rest"
+import { useTags } from "app/api/hooks"
+import { useHomeownerAssociation } from "app/state/rest"
 import { MultiSelectField } from "app/components/MultiSelectField/MultiSelectField"
 import { useIsWideWindow } from "app/hooks/useIsWideWindow"
 import { TagList } from "app/components/TagList/TagList"
@@ -22,7 +23,7 @@ const SELECT_ID = "hoa-tags"
  */
 export const TagsItem: React.FC<{ hoaId: number }> = ({ hoaId }) => {
   const [hoa, { execPatch }] = useHomeownerAssociation(hoaId)
-  const [tags] = useTags()
+  const { data: tags } = useTags()
   const [isEditing, setIsEditing] = useState(false)
   // The ids of the chosen tags.
   const [value, setValue] = useState<string[]>([])

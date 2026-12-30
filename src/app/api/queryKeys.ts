@@ -1,3 +1,4 @@
+type CaseId = components["schemas"]["Case"]["id"]
 type HoaId = components["schemas"]["HomeownerAssociation"]["id"]
 
 /**
@@ -8,8 +9,40 @@ type HoaId = components["schemas"]["HomeownerAssociation"]["id"]
  * changed data.
  */
 export const queryKeys = {
+  advisors: {
+    list: () => ["advisors", "list"] as const,
+    byCase: (caseId: CaseId) => ["advisors", "byCase", caseId] as const
+  },
+
+  bpmn: {
+    modelNames: () => ["bpmn", "models"] as const,
+    models: (modelName?: string) => ["bpmn", "models", modelName] as const,
+    file: (modelName?: string, version?: string) =>
+      ["bpmn", "models", modelName, "file", version] as const
+  },
+
+  caseStatuses: {
+    list: () => ["caseStatuses", "list"] as const
+  },
+
+  districts: {
+    list: () => ["districts", "list"] as const
+  },
+
+  fases: {
+    list: () => ["fases", "list"] as const
+  },
+
   hoas: {
     communicationNotes: (hoaId: HoaId) =>
       ["hoas", hoaId, "communication-notes"] as const
+  },
+
+  neighborhoods: {
+    list: () => ["neighborhoods", "list"] as const
+  },
+
+  tags: {
+    list: () => ["tags", "list"] as const
   }
 } as const

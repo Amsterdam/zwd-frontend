@@ -7,21 +7,24 @@ import { HoasPage } from "../HoasPage"
 const useHomeownerAssociations = vi.fn()
 
 vi.mock("react-oidc-context", () => ({ useAuth: () => ({}) }))
+vi.mock("app/api/hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useDistricts: () => ({ data: ["Centrum", "Noord"] }),
+  useNeighborhoods: () => ({ data: [] }),
+  useAdvisorsList: () => ({ data: [] }),
+  useFases: () => ({
+    data: [
+      { id: 1, name: "Fase 0: Geen contact", position: 0 },
+      { id: 3, name: "Fase 2: Advies", position: 2 }
+    ]
+  }),
+  useTags: () => ({ data: [{ id: 4, name: "ALV" }] })
+}))
 vi.mock("app/state/rest", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useHomeownerAssociations: (...args: unknown[]) =>
     useHomeownerAssociations(...args),
-  useDistricts: () => [["Centrum", "Noord"]],
-  useNeighborhoods: () => [[]],
-  useAdvisorsList: () => [[]],
-  useCaseCloseReasons: () => [[]],
-  useFases: () => [
-    [
-      { id: 1, name: "Fase 0: Geen contact", position: 0 },
-      { id: 3, name: "Fase 2: Advies", position: 2 }
-    ]
-  ],
-  useTags: () => [[{ id: 4, name: "ALV" }]]
+  useCaseCloseReasons: () => [[]]
 }))
 
 const renderPage = (url: string) => {

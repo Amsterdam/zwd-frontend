@@ -15,10 +15,13 @@ const { useHomeownerAssociation, execPatch, showToast } = vi.hoisted(() => ({
   showToast: vi.fn()
 }))
 
+vi.mock("app/api/hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useTags: () => ({ data: tags })
+}))
 vi.mock("app/state/rest", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useHomeownerAssociation,
-  useTags: () => [tags, { isBusy: false }]
+  useHomeownerAssociation
 }))
 
 vi.mock("app/components/toasts/useToast", () => ({

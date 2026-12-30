@@ -1,6 +1,6 @@
 import React from "react"
 import { Field, Label } from "@amsterdam/design-system-react"
-import { useNeighborhoods } from "app/state/rest"
+import { useNeighborhoods } from "app/api/hooks"
 import { MultiSelectField } from "app/components/MultiSelectField/MultiSelectField"
 import styles from "../filters.module.css"
 
@@ -13,7 +13,7 @@ export const NeighborhoodFilter: React.FC<Props> = ({
   value,
   onChangeFilter
 }) => {
-  const [neighborhoods] = useNeighborhoods()
+  const { data: neighborhoods } = useNeighborhoods()
 
   const options: Option[] =
     neighborhoods?.map((name) => ({
