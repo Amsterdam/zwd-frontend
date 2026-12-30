@@ -5,7 +5,7 @@ import { AuthProvider } from "react-oidc-context"
 // the ADS CSS.
 import "./index.css"
 import App from "./App.tsx"
-import { oidcConfig } from "./app/utils/authConst.ts"
+import { oidcConfig } from "./utils/authConst.ts"
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <StrictMode>

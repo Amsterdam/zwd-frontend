@@ -1,0 +1,27 @@
+import { LinkButton } from "@/components"
+import { useDialog } from "@/hooks"
+import FormDialog from "../FormDialog/FormDialog"
+
+type Props = {
+  task: CustomCaseUserTask
+  caseId: components["schemas"]["Case"]["id"]
+}
+
+export const TaskButton: React.FC<Props> = ({ task, caseId }) => {
+  const dialogId = `id-${task.id}`
+  const { openDialog, closeDialog } = useDialog(dialogId)
+
+  return (
+    <>
+      <LinkButton label="Taak uitvoeren" onClick={openDialog} />
+      <FormDialog
+        dialogId={dialogId}
+        task={task}
+        caseId={caseId}
+        closeDialog={closeDialog}
+      />
+    </>
+  )
+}
+
+export default TaskButton

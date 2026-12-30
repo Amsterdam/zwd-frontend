@@ -18,7 +18,7 @@ vi.mock("react-router-dom", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   RouterProvider: () => <div>app</div>
 }))
-vi.mock("app/routing/router", () => ({ default: {} }))
+vi.mock("@/routing/router", () => ({ default: {} }))
 
 const loggingIn = () =>
   screen.queryByRole("status", {

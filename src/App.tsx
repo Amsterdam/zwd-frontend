@@ -3,10 +3,10 @@ import { useAuth, hasAuthParams } from "react-oidc-context"
 import { RouterProvider } from "react-router-dom"
 import { QueryClientProvider } from "@tanstack/react-query"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
-import { queryClient } from "app/api/queryClient"
-import router from "app/routing/router"
-import { LoggingInPage, LoggingInErrorPage } from "app/pages"
-import { ToastProvider } from "app/components/toasts/ToastProvider"
+import { queryClient } from "@/api/queryClient"
+import router from "@/routing/router"
+import { LoggingInPage, LoggingInErrorPage } from "@/pages"
+import { ToastProvider } from "@/components/toasts/ToastProvider"
 
 const App = () => {
   const auth = useAuth()

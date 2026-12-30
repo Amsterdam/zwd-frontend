@@ -54,7 +54,7 @@ To test creating a case without filling in the whole form, add `?dummydata=true`
 http://localhost:5173/vve/<id>/zaken/nieuw?dummydata=true
 ```
 
-The form is then filled in with an energy advice (Advies - Energieadvies) with two contacts. Check the values and click "Zaak aanmaken". The values are in `defaultDummyValues` in `src/app/pages/CaseCreatePage/mapData.ts`.
+The form is then filled in with an energy advice (Advies - Energieadvies) with two contacts. Check the values and click "Zaak aanmaken". The values are in `defaultDummyValues` in `src/pages/CaseCreatePage/mapData.ts`.
 
 ## Layout and conventions
 
@@ -63,9 +63,9 @@ The look and feel follows [zaken-frontend](https://github.com/Amsterdam/zaken-fr
 - Every page starts with `PageHeading` (breadcrumbs and title) and puts its content in `Grid.Cell`s of the grid in `DefaultLayout`: a white area per block.
 - A block has an h2 (`SectionHeading`) with its action on the same line. Only the main action is a primary button.
 - While loading: an ADS `Skeleton`, not a spinner.
-- After a successful action: a toast (`app/components/toasts`).
+- After a successful action: a toast (`@/components/toasts`).
 - Filters, sorting and pagination are in the URL, with Dutch parameter names. Sorting is a "Sorteren op" field, not the column headers. Table rows are clickable.
-- ADS layout components (`Grid`, `Column`, `Row`) and CSS Modules instead of inline styles. Overrides of ADS only in `src/app/styles/design-system-overrides.css`, each with a comment why.
+- ADS layout components (`Grid`, `Column`, `Row`) and CSS Modules instead of inline styles. Overrides of ADS only in `src/styles/design-system-overrides.css`, each with a comment why.
 
 The full list of agreements (also for AI coding assistants) is in [AGENTS.md](AGENTS.md).
 
