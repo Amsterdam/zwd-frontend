@@ -15,6 +15,7 @@ type Props = {
   heading: string
   onSubmit: (values: FormValues) => void
   okText: string
+  isPending: boolean
 }
 
 export const CommunicationNoteDialog: React.FC<Props> = ({
@@ -22,7 +23,8 @@ export const CommunicationNoteDialog: React.FC<Props> = ({
   defaultValues,
   heading,
   onSubmit,
-  okText
+  okText,
+  isPending
 }) => (
   <Dialog id={dialogId} heading={heading}>
     <Form<FormValues>
@@ -50,6 +52,7 @@ export const CommunicationNoteDialog: React.FC<Props> = ({
         name="actions"
         okText={okText}
         cancelText="Annuleren"
+        loading={isPending}
         onCancel={Dialog.close}
       />
     </Form>

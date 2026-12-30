@@ -17,7 +17,8 @@ Vite, TypeScript, React 19, Amsterdam Design System (`@amsterdam/design-system-*
 - `src/app/components`: gedeelde componenten (`Table`, `PageHeading`, `SectionHeading`, `DefaultLayout`, `Filters`, `forms`, `toasts`).
 - `src/app/pages`: de pagina's, elk in een eigen map met de componenten die alleen daar worden gebruikt.
 - `src/app/routing`: de routes en de titels van de pagina's (breadcrumbs en tabblad).
-- `src/app/state/rest`: de hooks voor de API (`useApiRequest`). Een mutatie geeft bij succes de response terug en bij een fout `undefined` (de fout wordt al afgehandeld).
+- `src/app/api`: de hooks voor de API met TanStack Query (`hooks`, `queryKeys`, `queryClient`), zoals in `zaken-frontend`. Een fout geeft vanzelf een toast (uit te zetten met `meta: { globalErrorToast: false }`).
+- `src/app/state/rest`: de oude hooks, die stap voor stap naar `src/app/api` gaan. De hooks voor de API (`useApiRequest`). Een mutatie geeft bij succes de response terug en bij een fout `undefined` (de fout wordt al afgehandeld).
 - `src/app/hooks`, `src/app/utils`, `src/app/styles`: gedeelde hooks, functies zonder React en globale stijlen.
 
 ## Regels

@@ -2,7 +2,7 @@ import { IconButton } from "@amsterdam/design-system-react"
 import { TrashBinIcon } from "@amsterdam/design-system-react-icons"
 import { useDialog } from "app/hooks"
 import { useToast } from "app/components/toasts/useToast"
-import { useCommunicationNote } from "app/state/rest"
+import { useDeleteCommunicationNote } from "app/api/hooks"
 import { ConfirmationDialog } from "app/components"
 
 type Props = {
@@ -14,17 +14,22 @@ export const DeleteCommunicationNote: React.FC<Props> = ({
   hoaId,
   communicationNote
 }) => {
-  const [, { execDelete }] = useCommunicationNote(hoaId, communicationNote.id)
+  const { mutate: deleteNote, isPending } = useDeleteCommunicationNote(
+    hoaId,
+    communicationNote.id
+  )
   const dialogId = `delete-communication-note-${communicationNote.id}`
-  const { openDialog } = useDialog(dialogId)
+  const { openDialog, closeDialog } = useDialog(dialogId)
 
   const { showToast } = useToast()
 
   const onConfirm = () =>
-    void execDelete().then((response) => {
-      // On an error the response is empty: then no toast.
-      if (response)
+    deleteNote(undefined, {
+      // On an error the dialog stays open.
+      onSuccess: () => {
+        closeDialog()
         showToast({ severity: "success", title: "Contactmelding verwijderd" })
+      }
     })
 
   return (
@@ -48,6 +53,7 @@ export const DeleteCommunicationNote: React.FC<Props> = ({
         }
         onOk={onConfirm}
         onOkText="Verwijderen"
+        isPending={isPending}
       />
     </>
   )

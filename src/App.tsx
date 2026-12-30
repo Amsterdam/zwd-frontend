@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react"
 import { useAuth, hasAuthParams } from "react-oidc-context"
 import { RouterProvider } from "react-router-dom"
+import { QueryClientProvider } from "@tanstack/react-query"
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
+import { queryClient } from "app/api/queryClient"
 import router from "app/routing/router"
 import { LoggingInPage, LoggingInErrorPage } from "app/pages"
 import ApiProvider from "app/state/rest/provider/ApiProvider"
@@ -45,13 +48,16 @@ const App = () => {
   }
 
   return (
-    <ApiProvider>
-      <ToastProvider>
-        <ValueProvider>
-          <RouterProvider router={router} />
-        </ValueProvider>
-      </ToastProvider>
-    </ApiProvider>
+    <QueryClientProvider client={queryClient}>
+      <ApiProvider>
+        <ToastProvider>
+          <ValueProvider>
+            <RouterProvider router={router} />
+          </ValueProvider>
+        </ToastProvider>
+      </ApiProvider>
+      {import.meta.env.DEV && <ReactQueryDevtools />}
+    </QueryClientProvider>
   )
 }
 

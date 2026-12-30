@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { Table } from "app/components"
-import { useCommunicationNotes } from "app/state/rest"
+import { useCommunicationNotes } from "app/api/hooks"
 import { createColumns } from "./columns"
 
 type CommunicationNotesTableProps = {
@@ -10,15 +10,12 @@ type CommunicationNotesTableProps = {
 export const CommunicationNotesTable: React.FC<
   CommunicationNotesTableProps
 > = ({ hoaId }) => {
-  const [communicationNotes, { isBusy }] = useCommunicationNotes(hoaId)
+  const { data: communicationNotes, isLoading } = useCommunicationNotes(hoaId)
 
   // A fixed order: the newest first (without a date last).
   const sortedNotes = useMemo(
     () =>
-      [
-        ...((communicationNotes ??
-          []) as components["schemas"]["HomeownerAssociationCommunicationNote"][])
-      ].sort(
+      [...(communicationNotes ?? [])].sort(
         (a, b) =>
           new Date(b.date ?? 0).getTime() - new Date(a.date ?? 0).getTime()
       ),
@@ -30,7 +27,7 @@ export const CommunicationNotesTable: React.FC<
       data={sortedNotes}
       columns={createColumns(hoaId)}
       emptyPlaceholder="Geen contactmeldingen gevonden"
-      loading={isBusy}
+      loading={isLoading}
     />
   )
 }

@@ -29,7 +29,9 @@ export const createColumns = (
     dataIndex: "id",
     width: 80,
     render: (_, record) => (
-      <Row gap="small">
+      // The key: the table reuses a row for the note that takes its place, and
+      // then an open dialog would show that note.
+      <Row key={record.id} gap="small">
         <UpdateCommunicationNote hoaId={hoaId} communicationNote={record} />
         <DeleteCommunicationNote hoaId={hoaId} communicationNote={record} />
       </Row>
