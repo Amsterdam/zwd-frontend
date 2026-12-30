@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom"
+import { useParams } from "react-router"
 import { useMemo } from "react"
 import { Column, Row } from "@amsterdam/design-system-react"
 import { ColumnType, SortingFilter, Table } from "@/components"

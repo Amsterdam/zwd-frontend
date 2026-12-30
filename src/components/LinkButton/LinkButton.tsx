@@ -1,5 +1,5 @@
 import { LinkList } from "@amsterdam/design-system-react"
-import { useHref, useLinkClickHandler } from "react-router-dom"
+import { useHref, useLinkClickHandler } from "react-router"
 import { useLinkState } from "@/routing/linkState"
 import styles from "./LinkButton.module.css"
 

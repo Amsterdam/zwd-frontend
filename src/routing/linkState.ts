@@ -1,4 +1,4 @@
-import { useLocation, type Location } from "react-router-dom"
+import { useLocation, type Location } from "react-router"
 
 /** What a link tells the next page: where you came from (path and search). */
 export type LinkState = { from?: string }

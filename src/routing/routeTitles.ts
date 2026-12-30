@@ -1,4 +1,4 @@
-import { matchRoutes, type RouteObject } from "react-router-dom"
+import { matchRoutes, type RouteObject } from "react-router"
 
 /**
  * What a route says about itself: its title is its name in the breadcrumbs;

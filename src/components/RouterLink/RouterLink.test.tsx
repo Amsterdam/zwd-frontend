@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest"
 import { render, screen, fireEvent, within } from "@testing-library/react"
-import { createMemoryRouter, RouterProvider } from "react-router-dom"
+import { createMemoryRouter, RouterProvider } from "react-router"
 import { RouterLink } from "./RouterLink"
 import { PageHeading } from "@/components/PageHeading/PageHeading"
 import { setRoutes, titled } from "@/routing/routeTitles"

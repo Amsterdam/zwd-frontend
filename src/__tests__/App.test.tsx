@@ -14,7 +14,7 @@ vi.mock("react-oidc-context", () => ({
 }))
 
 // The app itself is not what is tested here.
-vi.mock("react-router-dom", async (importOriginal) => ({
+vi.mock("react-router/dom", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   RouterProvider: () => <div>app</div>
 }))

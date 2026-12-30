@@ -18,7 +18,7 @@ import {
   Navigate,
   useLocation,
   type RouteObject
-} from "react-router-dom"
+} from "react-router"
 
 const RedirectToSearch = () => {
   const location = useLocation()

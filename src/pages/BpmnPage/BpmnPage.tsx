@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router-dom"
+import { useSearchParams } from "react-router"
 import { Column, Grid, Paragraph, Row } from "@amsterdam/design-system-react"
 import { PageHeading } from "@/components"
 import { useBpmnModels } from "@/api/hooks"

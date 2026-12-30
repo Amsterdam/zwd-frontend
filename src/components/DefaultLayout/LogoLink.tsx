@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes, Ref } from "react"
-import { Link } from "react-router-dom"
+import { Link } from "react-router"
 
 type Props = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string

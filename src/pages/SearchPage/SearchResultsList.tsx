@@ -3,7 +3,7 @@ import {
   LinkList,
   Paragraph
 } from "@amsterdam/design-system-react"
-import { useHref, useLinkClickHandler } from "react-router-dom"
+import { useHref, useLinkClickHandler } from "react-router"
 import { useLinkState } from "@/routing/linkState"
 
 export const MIN_SEARCH_LENGTH = 3

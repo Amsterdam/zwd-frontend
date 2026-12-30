@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest"
 import { render, screen, within } from "@testing-library/react"
-import { createMemoryRouter, RouterProvider } from "react-router-dom"
+import { createMemoryRouter, RouterProvider } from "react-router"
 import { HoaCases } from "../HoaCases"
 import { HoaContacts } from "../HoaContacts"
 import { HoaOwners } from "../HoaOwners"

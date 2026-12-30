@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useAuth, hasAuthParams } from "react-oidc-context"
-import { RouterProvider } from "react-router-dom"
+import { RouterProvider } from "react-router/dom"
 import { QueryClientProvider } from "@tanstack/react-query"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import { queryClient } from "@/api/queryClient"

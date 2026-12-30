@@ -1,5 +1,5 @@
 import { useEffect } from "react"
-import { useParams } from "react-router-dom"
+import { useParams } from "react-router"
 import { useCase } from "@/api/hooks"
 import { env } from "@/config/env"
 
