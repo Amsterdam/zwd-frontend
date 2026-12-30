@@ -1,40 +1,30 @@
-import { useMemo } from "react"
-import { Dialog, IconButton } from "@amsterdam/design-system-react"
+import { useState } from "react"
+import { IconButton } from "@amsterdam/design-system-react"
 import { PencilIcon } from "@amsterdam/design-system-react-icons"
-import { Form, FormActionButtons, TextInputField } from "@/components/forms"
 import { useCaseDocumentUpdate } from "@/api/hooks"
-import { useDialog } from "@/hooks"
 import { useToast } from "@/components/toasts/useToast"
+import UpdateDocumentDialog from "./UpdateDocumentDialog"
 
 type Props = {
   record: components["schemas"]["CaseDocument"]
 }
 
-type CaseDocumentData = {
-  name: string
-}
-
 export const UpdateDocument: React.FC<Props> = ({ record }) => {
-  const dialogId = `ams-dialog-form-document-update-${record.id}`
-  const { openDialog, closeDialog } = useDialog(dialogId)
+  const [isOpen, setIsOpen] = useState(false)
   const { showToast } = useToast()
   const { mutate: updateDocument, isPending } = useCaseDocumentUpdate(
     record.case,
     record.id
   )
-  // Memoized: the form is reset when it gets another object, so not on every
-  // render (e.g. when saving failed).
-  const defaultValues = useMemo(() => ({ name: record.name }), [record.name])
 
-  const onSubmit = (data: CaseDocumentData) => {
+  const onSubmit = (data: { name: string }) =>
     updateDocument(data, {
       // On an error the dialog stays open, with what was filled in.
       onSuccess: () => {
-        closeDialog()
+        setIsOpen(false)
         showToast({ severity: "success", title: "Documentnaam opgeslagen" })
       }
     })
-  }
 
   return (
     <>
@@ -42,24 +32,17 @@ export const UpdateDocument: React.FC<Props> = ({ record }) => {
         label="Wijzig naam document"
         title="Wijzig naam document"
         svg={PencilIcon}
-        onClick={openDialog}
+        onClick={() => setIsOpen(true)}
         size="large"
       />
-      <Dialog heading={`Wijzig documentnaam "${record.name}"`} id={dialogId}>
-        <Form onSubmit={onSubmit} defaultValues={defaultValues}>
-          <TextInputField
-            name="name"
-            label="Naam van het document"
-            validation={{ required: true, maxLength: 100 }}
-          />
-          <FormActionButtons
-            okText="Opslaan"
-            loading={isPending}
-            onCancel={Dialog.close}
-            name="ACTION_BUTTONS"
-          />
-        </Form>
-      </Dialog>
+      {isOpen && (
+        <UpdateDocumentDialog
+          name={record.name}
+          onSubmit={onSubmit}
+          onClose={() => setIsOpen(false)}
+          isPending={isPending}
+        />
+      )}
     </>
   )
 }

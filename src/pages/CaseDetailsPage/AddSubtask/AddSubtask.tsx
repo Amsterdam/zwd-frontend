@@ -1,22 +1,46 @@
+import { useState } from "react"
+import { useParams } from "react-router-dom"
 import { Button } from "@amsterdam/design-system-react"
 import { PlusIcon } from "@amsterdam/design-system-react-icons"
-import SubtaskDialog from "./SubtaskDialog/SubtaskDialog"
-import { useDialog } from "@/hooks"
+import { useCaseProcessesStart } from "@/api/hooks"
+import { useToast } from "@/components/toasts/useToast"
+import SubtaskDialog, { type FormValues } from "./SubtaskDialog/SubtaskDialog"
 
 const AddSubtask: React.FC = () => {
-  const dialogId = "ams-dialog-add-subtask"
-  const { openDialog } = useDialog(dialogId)
+  const { caseId } = useParams()
+  const [isOpen, setIsOpen] = useState(false)
+  const { showToast } = useToast()
+  const { mutate: startProcess, isPending } = useCaseProcessesStart(
+    Number(caseId)
+  )
+
+  const onSubmit = (values: FormValues) =>
+    startProcess(values, {
+      // On an error the dialog stays open.
+      onSuccess: () => {
+        setIsOpen(false)
+        showToast({ severity: "success", title: "Extra taak opgevoerd" })
+      }
+    })
+
   return (
     <>
       <Button
         variant="secondary"
         icon={PlusIcon}
         iconBefore
-        onClick={openDialog}
+        onClick={() => setIsOpen(true)}
       >
         Extra taak opvoeren
       </Button>
-      <SubtaskDialog id={dialogId} />
+      {isOpen && (
+        <SubtaskDialog
+          caseId={Number(caseId)}
+          onSubmit={onSubmit}
+          onClose={() => setIsOpen(false)}
+          isPending={isPending}
+        />
+      )}
     </>
   )
 }

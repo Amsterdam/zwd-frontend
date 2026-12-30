@@ -3,7 +3,7 @@ import dayjs from "dayjs"
 import { Button } from "@amsterdam/design-system-react"
 import { PlusIcon } from "@amsterdam/design-system-react-icons"
 import { useToast } from "@/components/toasts/useToast"
-import { useDialog, useUserFullName } from "@/hooks"
+import { useUserFullName } from "@/hooks"
 import { CommunicationNoteDialog } from "./CommunicationNoteDialog"
 import { ISO_DATE_FORMAT } from "@/utils/dates"
 import { useCreateCommunicationNote } from "@/api/hooks"
@@ -22,17 +22,10 @@ type CreateCommunicationNoteProps = {
 export const CreateCommunicationNote: React.FC<
   CreateCommunicationNoteProps
 > = ({ hoaId }) => {
-  const dialogId = "create-communication-note"
-  const { openDialog, closeDialog } = useDialog(dialogId)
+  const [isOpen, setIsOpen] = useState(false)
   const userFullName = useUserFullName()
   const { showToast } = useToast()
   const { mutate: createNote, isPending } = useCreateCommunicationNote(hoaId)
-
-  // In the state: the form is reset when it gets another object, so only after
-  // a note is added and not on every render (e.g. when adding it failed).
-  const [defaultValues, setDefaultValues] = useState(() =>
-    getDefaultValues(userFullName)
-  )
 
   const onSubmit = (values: FormValues) => {
     createNote(
@@ -44,8 +37,7 @@ export const CreateCommunicationNote: React.FC<
       {
         // On an error the dialog stays open, with what was filled in.
         onSuccess: () => {
-          closeDialog()
-          setDefaultValues(getDefaultValues(userFullName))
+          setIsOpen(false)
           showToast({ severity: "success", title: "Contactmelding toegevoegd" })
         }
       }
@@ -58,18 +50,20 @@ export const CreateCommunicationNote: React.FC<
         variant="secondary"
         icon={PlusIcon}
         iconBefore
-        onClick={openDialog}
+        onClick={() => setIsOpen(true)}
       >
         Contactmelding toevoegen
       </Button>
-      <CommunicationNoteDialog
-        dialogId={dialogId}
-        defaultValues={defaultValues}
-        heading="Nieuwe contactmelding"
-        okText="Toevoegen"
-        onSubmit={onSubmit}
-        isPending={isPending}
-      />
+      {isOpen && (
+        <CommunicationNoteDialog
+          defaultValues={getDefaultValues(userFullName)}
+          heading="Nieuwe contactmelding"
+          okText="Toevoegen"
+          onSubmit={onSubmit}
+          onClose={() => setIsOpen(false)}
+          isPending={isPending}
+        />
+      )}
     </>
   )
 }

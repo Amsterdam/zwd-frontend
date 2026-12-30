@@ -3,9 +3,12 @@ import {
   Accordion,
   UnorderedList
 } from "@amsterdam/design-system-react"
-import { DateInputField, TextInputField, TextAreaField } from "@/components"
-import { validationRequired } from "@/utils/validators"
-import type { FieldValues, UseFormReturn } from "react-hook-form"
+import {
+  DateControl,
+  TextAreaControl,
+  TextInputControl
+} from "@amsterdam/ee-ads-rhf"
+import type { ImportFormData } from "../config/importTypes"
 
 export const ImportInstructions: React.FC = () => (
   <>
@@ -43,29 +46,24 @@ export const ImportInstructions: React.FC = () => (
   </>
 )
 
-export const ImportFormFields: React.FC<{
-  formMethods?: UseFormReturn<FieldValues>
-}> = ({ formMethods }) => (
+export const ImportFormFields: React.FC = () => (
   <>
-    <DateInputField
+    <DateControl<ImportFormData>
       name="date"
       label="Wanneer is de brief verzonden?"
-      type="date"
-      validation={validationRequired}
-      formMethods={formMethods}
+      registerOptions={{ required: "Vul in wanneer de brief is verzonden." }}
     />
-    <TextInputField
+    <TextInputControl<ImportFormData>
       name="author_name"
       label="Naam auteur"
-      validation={validationRequired}
       size={40}
-      formMethods={formMethods}
+      registerOptions={{ required: "Vul de naam van de auteur in." }}
     />
-    <TextAreaField
+    <TextAreaControl<ImportFormData>
       name="description"
       label="Beschrijving"
-      validation={validationRequired}
-      formMethods={formMethods}
+      rows={4}
+      registerOptions={{ required: "Vul een beschrijving in." }}
     />
   </>
 )

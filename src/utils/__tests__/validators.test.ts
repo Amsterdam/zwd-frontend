@@ -1,24 +1,14 @@
 import { describe, it, expect } from "vitest"
-import {
-  validationRequired,
-  validationEmail,
-  validationPhone
-} from "../validators"
-
-describe("validationRequired", () => {
-  it("heeft required op true staan", () => {
-    expect(validationRequired).toEqual({ required: true })
-  })
-})
+import { validationEmail, validationPhone } from "../validators"
 
 describe("validationEmail", () => {
   it("bevat de required regel", () => {
-    expect(validationEmail.required).toBe(true)
+    expect(validationEmail.required).toBe("Vul een e-mailadres in.")
   })
 
   it("heeft de juiste foutmelding", () => {
     expect(validationEmail.pattern.message).toBe(
-      "Dit is geen geldig e-mailadres"
+      "Dit is geen geldig e-mailadres."
     )
   })
 
@@ -45,12 +35,12 @@ describe("validationEmail", () => {
 
 describe("validationPhone", () => {
   it("bevat de required regel", () => {
-    expect(validationPhone.required).toBe(true)
+    expect(validationPhone.required).toBe("Vul een telefoonnummer in.")
   })
 
   it("heeft de juiste foutmelding", () => {
     expect(validationPhone.pattern.message).toBe(
-      "Dit is geen geldig telefoonnummer"
+      "Dit is geen geldig telefoonnummer."
     )
   })
 

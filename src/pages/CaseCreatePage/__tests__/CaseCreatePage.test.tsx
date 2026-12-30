@@ -37,11 +37,14 @@ const renderPage = (search = "") =>
 
 describe("CaseCreatePage", () => {
   beforeEach(() => {
+    mutate.mockReset()
+    showToast.mockReset()
     useHomeownerAssociation.mockReturnValue({
       data: {
         id: 7,
         name: "VvE Voorbeeld",
         is_small: false,
+        number_of_apartments: 24,
         district: "nieuw-west",
         wijk: "kolenkit"
       },
@@ -55,9 +58,11 @@ describe("CaseCreatePage", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Nieuwe zaak aanmaken" })
     ).toBeVisible()
-    expect(screen.getByRole("heading", { level: 2, name: "VvE" })).toBeVisible()
     const aside = within(screen.getByRole("complementary"))
-    expect(aside.getByText("VvE Voorbeeld")).toBeVisible()
+    expect(
+      aside.getByRole("heading", { level: 2, name: "VvE Voorbeeld" })
+    ).toBeVisible()
+    expect(aside.getByText("24")).toBeVisible()
     expect(aside.getByText("Nieuw-west")).toBeVisible()
     expect(aside.getByText("Kolenkit")).toBeVisible()
     expect(screen.getByText("Wat is de aanvraagdatum?")).toBeVisible()
@@ -130,5 +135,123 @@ describe("CaseCreatePage", () => {
       severity: "success",
       title: "Zaak aangemaakt"
     })
+  })
+
+  const change = (label: string | RegExp, value: string, index = 0) =>
+    fireEvent.change(screen.getAllByLabelText(label)[index], {
+      target: { value }
+    })
+  const choose = (name: string) =>
+    fireEvent.click(screen.getByRole("radio", { name }))
+  const submit = () =>
+    fireEvent.click(screen.getByRole("button", { name: "Zaak aanmaken" }))
+
+  it("lists what is wrong, with links to the fields", async () => {
+    renderPage()
+    submit()
+
+    const heading = await screen.findByRole("heading", {
+      name: "Verbeter de fouten voor je verder gaat"
+    })
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(
+      expect.arrayContaining([
+        "Vul de aanvraagdatum in.",
+        "Kies waarvoor de aanvraag is."
+      ])
+    )
+    expect(heading.closest("[tabindex='-1']")).toHaveFocus()
+
+    fireEvent.click(
+      screen.getByRole("link", { name: "Kies waarvoor de aanvraag is." })
+    )
+    expect(screen.getByRole("radio", { name: "Activatieteam" })).toHaveFocus()
+    // Not in the URL: "Annuleren" goes one step back.
+    expect(window.location.hash).toBe("")
+    expect(mutate).not.toHaveBeenCalled()
+  })
+
+  it("sends an advice with its contacts", async () => {
+    renderPage("?dummydata=true")
+    // Another function, and then one from the list after all.
+    change("Functie in VvE", "CUSTOM_ROLE", 0)
+    change("Specificeer functie", "Voorzitter")
+    change("Functie in VvE", "VvE-lid", 0)
+    change("Functie in VvE", "CUSTOM_ROLE", 1)
+    change("Specificeer functie", "Penningmeester")
+    submit()
+
+    await waitFor(() => expect(mutate).toHaveBeenCalledOnce())
+    expect(mutate.mock.calls[0][0]).toEqual({
+      request_date: "2025-09-15",
+      application_type: "Advies",
+      advice_type: "Energieadvies",
+      description: "Dit is een toelichting test",
+      homeowner_association: 7,
+      contacts: [
+        {
+          fullname: "Chewbacca",
+          email: "chewbacca@starwars.org",
+          phone: "0612345678",
+          role: "VvE-lid"
+        },
+        {
+          fullname: "Han Solo",
+          email: "hansolo@starwars.org",
+          phone: "0031611112222",
+          role: "Penningmeester"
+        }
+      ]
+    })
+  })
+
+  it("sends the activation team, keeping the contacts filled in before", async () => {
+    renderPage("?dummydata=true")
+    choose("Activatieteam")
+    expect(
+      screen.queryByRole("group", { name: "Eerste contactpersoon" })
+    ).toBeNull()
+    submit()
+    expect(
+      await screen.findByRole("link", { name: "Kies een bijeenkomst." })
+    ).toBeInTheDocument()
+
+    choose("Ledenvergadering")
+    for (const [name, value] of [
+      ["Eerste contactpersoon", "Chewbacca"],
+      ["Tweede contactpersoon", "Han Solo"]
+    ]) {
+      const contact = within(screen.getByRole("group", { name }))
+      expect(contact.getByLabelText("Naam")).toHaveValue(value)
+    }
+    choose("Iets anders, namelijk:")
+    change("Welk ander onderwerp?", "Borrel")
+    change("Wat is de datum van de bijeenkomst?", "2026-01-02")
+    submit()
+
+    await waitFor(() => expect(mutate).toHaveBeenCalledOnce())
+    expect(mutate.mock.calls[0][0]).toMatchObject({
+      application_type: "Activatieteam",
+      advice_type: undefined,
+      activation_team: {
+        type: "Ledenvergadering",
+        subject: "Borrel",
+        meeting_date: "2026-01-02"
+      }
+    })
+  })
+
+  it("forgets the errors of questions that are gone", async () => {
+    renderPage("?dummydata=true")
+    choose("Activatieteam")
+    submit()
+    await screen.findByRole("link", { name: "Kies een bijeenkomst." })
+    choose("Advies")
+
+    await waitFor(() =>
+      expect(screen.queryByText("Kies een bijeenkomst.")).toBeNull()
+    )
+    expect(screen.queryByText("Kies een onderwerp.")).toBeNull()
+    submit()
+    await waitFor(() => expect(mutate).toHaveBeenCalledOnce())
   })
 })

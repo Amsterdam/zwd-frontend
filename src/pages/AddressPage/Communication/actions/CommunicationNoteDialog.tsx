@@ -1,62 +1,57 @@
-import { Dialog } from "@amsterdam/design-system-react"
+import { useForm } from "react-hook-form"
 import {
-  Form,
-  FormActionButtons,
-  TextAreaField,
-  DateInputField,
-  TextInputField
-} from "@/components"
-import { validationRequired } from "@/utils/validators"
-import { FormValues } from "./types"
+  DateControl,
+  TextAreaControl,
+  TextInputControl
+} from "@amsterdam/ee-ads-rhf"
+import { FormDialog } from "@/components"
+import type { FormValues } from "./types"
 
 type Props = {
-  dialogId: string
   defaultValues: FormValues
   heading: string
   onSubmit: (values: FormValues) => void
+  onClose: () => void
   okText: string
   isPending: boolean
 }
 
 export const CommunicationNoteDialog: React.FC<Props> = ({
-  dialogId,
   defaultValues,
   heading,
   onSubmit,
+  onClose,
   okText,
   isPending
-}) => (
-  <Dialog id={dialogId} heading={heading}>
-    <Form<FormValues>
-      defaultValues={defaultValues}
+}) => {
+  const form = useForm<FormValues>({ defaultValues, mode: "onChange" })
+
+  return (
+    <FormDialog
+      heading={heading}
+      form={form}
       onSubmit={onSubmit}
-      formGrid={{ narrow: 4, medium: 8, wide: 12 }}
+      onClose={onClose}
+      okText={okText}
+      isPending={isPending}
     >
-      <DateInputField
+      <DateControl<FormValues>
         name="date"
         label="Datum"
-        type="date"
-        validation={validationRequired}
+        registerOptions={{ required: "Vul een datum in." }}
       />
-      <TextInputField
+      <TextInputControl<FormValues>
         name="author_name"
         label="Naam"
-        validation={validationRequired}
+        registerOptions={{ required: "Vul een naam in." }}
       />
-      <TextAreaField
+      <TextAreaControl<FormValues>
         name="note"
         label="Notitie"
-        validation={validationRequired}
+        registerOptions={{ required: "Vul een notitie in." }}
       />
-      <FormActionButtons
-        name="actions"
-        okText={okText}
-        cancelText="Annuleren"
-        loading={isPending}
-        onCancel={Dialog.close}
-      />
-    </Form>
-  </Dialog>
-)
+    </FormDialog>
+  )
+}
 
 export default CommunicationNoteDialog

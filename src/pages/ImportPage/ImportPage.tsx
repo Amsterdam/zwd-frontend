@@ -1,10 +1,9 @@
-import { useState, useEffect, useMemo } from "react"
-import { PageHeading, Form, FormActionButtons } from "@/components"
+import { useState } from "react"
+import { PageHeading } from "@/components"
 import { useLetterImport, useCourseParticipantImport } from "@/api/hooks"
 import {
   Button,
   Column,
-  ErrorMessage,
   FieldSet,
   Grid,
   Heading,
@@ -12,29 +11,16 @@ import {
   Accordion,
   OrderedList
 } from "@amsterdam/design-system-react"
-import { useUserFullName } from "@/hooks"
+import ImportForm from "./ImportForm"
 import ImportResult from "./ImportResult"
-import { FileInputFieldCSV } from "@/components/forms"
 import { downloadCsv } from "@/utils/files"
 import {
   ImportType,
-  ImportFormData,
   ImportResultData,
-  importTypeRegistry,
-  ImportTypeConfig
+  importTypeRegistry
 } from "./config/importTypes"
-import type { FieldValues, UseFormReturn } from "react-hook-form"
 
 type ImportTypeWithEmpty = ImportType | ""
-
-// Wrapper component to receive formMethods from Form and pass to FormFieldsComponent.
-const FormFieldsWrapper: React.FC<{
-  config: ImportTypeConfig
-  name: string
-  formMethods?: UseFormReturn<FieldValues>
-}> = ({ config, formMethods }) => (
-  <config.FormFieldsComponent formMethods={formMethods} />
-)
 
 // A few choices: radio buttons, so you see them all at once (ADS).
 const ImportTypeSelect: React.FC<{
@@ -65,7 +51,6 @@ export const ImportPage: React.FC = () => {
     null
   )
   const [error, setError] = useState<string | null>(null)
-  const userFullName = useUserFullName()
 
   const letterImport = useLetterImport()
   const courseParticipantImport = useCourseParticipantImport()
@@ -78,22 +63,16 @@ export const ImportPage: React.FC = () => {
 
   const importConfig = importType ? importTypeRegistry[importType] : null
 
-  const defaultValues = useMemo(
-    () =>
-      importConfig ? importConfig.getDefaultValues(userFullName) : undefined,
-    [importConfig, userFullName]
-  )
-
-  const onSubmit = (data: ImportFormData) => {
-    if (!importType || !importConfig) {
-      setError("Selecteer een import type")
-      return
-    }
-
+  const chooseType = (type: ImportTypeWithEmpty) => {
+    setImportType(type)
     setError(null)
-    setImportResult(null)
+  }
 
-    imports[importType].mutate(importConfig.buildFormData(data), {
+  const onSubmit = (formData: FormData) => {
+    if (!importType) return
+    setError(null)
+
+    imports[importType].mutate(formData, {
       onSuccess: (result) => {
         setImportResult(result as ImportResultData)
         window.scrollTo({ top: 0, behavior: "smooth" })
@@ -104,8 +83,7 @@ export const ImportPage: React.FC = () => {
 
   const handleReset = () => {
     setImportResult(null)
-    setError(null)
-    setImportType("")
+    chooseType("")
   }
 
   const handleDownloadFailedRows = () => {
@@ -117,13 +95,6 @@ export const ImportPage: React.FC = () => {
       downloadCsv(headers, rows, filename)
     }
   }
-
-  useEffect(() => {
-    if (importType) {
-      setImportResult(null)
-      setError(null)
-    }
-  }, [importType])
 
   if (importResult) {
     return (
@@ -187,39 +158,18 @@ export const ImportPage: React.FC = () => {
           rowStart={importConfig ? { narrow: 2, medium: 2, wide: 1 } : 1}
         >
           <div className="ams-gap-l">
-            <ImportTypeSelect value={importType} onChange={setImportType} />
+            <ImportTypeSelect value={importType} onChange={chooseType} />
 
             {importConfig && (
-              <Form<ImportFormData>
+              <ImportForm
+                // Another import starts with an empty form.
                 key={importType}
-                defaultValues={defaultValues}
+                config={importConfig}
                 onSubmit={onSubmit}
-                // Not the whole width: a field of a few lines reads best.
-                formGrid={{ narrow: 4, medium: 6, wide: 7 }}
-              >
-                <FileInputFieldCSV
-                  name="file"
-                  label="Welk bestand wil je importeren?"
-                  validation={{
-                    required: true
-                  }}
-                />
-
-                <FormFieldsWrapper
-                  config={importConfig}
-                  name="formFieldsWrapper"
-                />
-
-                {error && <ErrorMessage>{error}</ErrorMessage>}
-
-                <FormActionButtons
-                  name="actions"
-                  okText="Importeren"
-                  cancelText="Annuleren"
-                  loading={isSubmitting}
-                  onCancel={() => setImportType("")}
-                />
-              </Form>
+                onCancel={() => chooseType("")}
+                isPending={isSubmitting}
+                error={error}
+              />
             )}
           </div>
         </Grid.Cell>

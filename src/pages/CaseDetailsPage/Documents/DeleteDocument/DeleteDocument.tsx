@@ -1,8 +1,8 @@
+import { useState } from "react"
 import { IconButton } from "@amsterdam/design-system-react"
 import { TrashBinIcon } from "@amsterdam/design-system-react-icons"
 import { useCaseDocumentDelete } from "@/api/hooks"
-import { ConfirmationDialog } from "@/components"
-import { useDialog } from "@/hooks"
+import { ConfirmDialog } from "@/components"
 import { useToast } from "@/components/toasts/useToast"
 
 type Props = {
@@ -14,16 +14,14 @@ export const DeleteDocument: React.FC<Props> = ({ record }) => {
     record.case,
     record.id
   )
-  const dialogId = `confirmation-dialog-${record.id}`
-  const { openDialog, closeDialog } = useDialog(dialogId)
-
+  const [isOpen, setIsOpen] = useState(false)
   const { showToast } = useToast()
 
   const onConfirm = () =>
     deleteDocument(undefined, {
       // On an error the dialog stays open.
       onSuccess: () => {
-        closeDialog()
+        setIsOpen(false)
         showToast({
           severity: "success",
           title: "Document verwijderd",
@@ -42,22 +40,21 @@ export const DeleteDocument: React.FC<Props> = ({ record }) => {
         label="Verwijder document"
         title="Verwijder document"
         svg={TrashBinIcon}
-        onClick={openDialog}
+        onClick={() => setIsOpen(true)}
         size="large"
       />
-      <ConfirmationDialog
-        id={dialogId}
-        title="Document verwijderen"
-        content={
-          <span>
-            Weet je zeker dat je het document{" "}
-            <strong>&quot;{record.name}&quot;</strong> wilt verwijderen?
-          </span>
-        }
-        onOk={onConfirm}
-        onOkText="Verwijderen"
-        isPending={isPending}
-      />
+      {isOpen && (
+        <ConfirmDialog
+          title="Document verwijderen"
+          confirmText="Verwijderen"
+          onConfirm={onConfirm}
+          onCancel={() => setIsOpen(false)}
+          isPending={isPending}
+        >
+          Weet je zeker dat je het document{" "}
+          <strong>&quot;{record.name}&quot;</strong> wilt verwijderen?
+        </ConfirmDialog>
+      )}
     </>
   )
 }

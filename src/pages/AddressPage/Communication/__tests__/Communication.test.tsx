@@ -1,5 +1,7 @@
+import { StrictMode } from "react"
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -41,9 +43,6 @@ const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
   return new Response(JSON.stringify(data))
 })
 
-const closeMock = vi.fn(function (this: HTMLDialogElement) {
-  this.removeAttribute("open")
-})
 const openDialogs = () => document.querySelectorAll("dialog[open]")
 
 const calls = (method: string) =>
@@ -69,6 +68,20 @@ const renderNotes = async (count = 1) => {
   await screen.findByRole("heading", { name: `Contactmeldingen (${count})` })
 }
 
+const NEW = "Nieuwe contactmelding"
+const EDIT = "Wijzig contactmelding"
+
+// The dialog of a form is only on the page while it is open.
+const openForm = async (inDialog: string) => {
+  const opener = screen.getByRole("button", {
+    name: inDialog === NEW ? "Contactmelding toevoegen" : EDIT
+  })
+  opener.focus()
+  // The form checks itself when it appears.
+  await act(async () => void fireEvent.click(opener))
+  return opener
+}
+
 const fillIn = async (inDialog: string, okText: string) => {
   fireEvent.change(field(/Naam/, inDialog), {
     target: { value: "Jan" }
@@ -79,9 +92,6 @@ const fillIn = async (inDialog: string, okText: string) => {
   await waitFor(() => expect(button(okText, inDialog)).toBeEnabled())
 }
 
-const NEW = "Nieuwe contactmelding"
-const EDIT = "Wijzig contactmelding"
-
 describe("Communication", () => {
   beforeEach(() => {
     notes = [
@@ -91,25 +101,20 @@ describe("Communication", () => {
     holdMutation = undefined
     queryClient.clear()
     fetchMock.mockClear()
-    closeMock.mockClear()
     vi.stubGlobal("fetch", fetchMock)
-    // jsdom has no showModal() and close() for a dialog.
-    HTMLDialogElement.prototype.showModal = function () {
-      this.setAttribute("open", "")
-    }
-    HTMLDialogElement.prototype.close = closeMock
   })
 
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal")
-    Reflect.deleteProperty(HTMLDialogElement.prototype, "close")
-  })
+  afterEach(() => vi.unstubAllGlobals())
 
   it("fills in the date: today for a new note, else the date of the note", async () => {
     await renderNotes()
 
+    await openForm(NEW)
     expect(field(/Datum/, NEW)).toHaveValue(dayjs().format("YYYY-MM-DD"))
+    fireEvent.click(button("Annuleren", NEW))
+    await waitFor(() => expect(screen.queryByText(NEW)).toBeNull())
+
+    await openForm(EDIT)
     expect(field(/Datum/, EDIT)).toHaveValue("2026-01-01")
   })
 
@@ -124,6 +129,7 @@ describe("Communication", () => {
     let release = () => {}
     holdMutation = new Promise((resolve) => (release = resolve))
     await renderNotes()
+    const opener = await openForm(NEW)
     await fillIn(NEW, "Toevoegen")
     fireEvent.click(button("Toevoegen", NEW))
 
@@ -137,12 +143,59 @@ describe("Communication", () => {
       await screen.findByRole("heading", { name: "Contactmeldingen (2)" })
     ).toBeVisible()
     expect(calls("POST")).toHaveLength(1)
-    expect(closeMock).toHaveBeenCalledOnce()
+    expect(openDialogs()).toHaveLength(0)
+    expect(opener).toHaveFocus()
+    await openForm(NEW)
     expect(field(/Notitie/, NEW)).toHaveValue("")
+  })
+
+  it("says what is wrong with a field, and can not be sent then", async () => {
+    await renderNotes()
+    await openForm(EDIT)
+    await waitFor(() => expect(button("Opslaan", EDIT)).toBeEnabled())
+    for (const [label, message] of [
+      [/Datum/, "Vul een datum in."],
+      [/Naam/, "Vul een naam in."],
+      [/Notitie/, "Vul een notitie in."]
+    ] as const) {
+      fireEvent.change(field(label, EDIT), { target: { value: "" } })
+      expect(await screen.findByText(message)).toBeInTheDocument()
+      expect(field(label, EDIT)).toHaveAccessibleDescription(
+        expect.stringContaining(message)
+      )
+    }
+    expect(button("Opslaan", EDIT)).toBeDisabled()
+  })
+
+  it("has a submit button that belongs to the form, for Enter", async () => {
+    await renderNotes()
+    await openForm(NEW)
+
+    const submit = button("Toevoegen", NEW) as HTMLButtonElement
+    expect(submit).toHaveAttribute("type", "submit")
+    expect(submit.form).toBe(field(/Naam/, NEW).closest("form"))
+  })
+
+  it("stays open in StrictMode, which closes and opens it once", async () => {
+    render(
+      <StrictMode>
+        <QueryClientProvider client={queryClient}>
+          <ToastProvider>
+            <Communication hoaId={7} />
+          </ToastProvider>
+        </QueryClientProvider>
+      </StrictMode>
+    )
+    await screen.findByRole("heading", { name: "Contactmeldingen (1)" })
+    await openForm(NEW)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+
+    expect(openDialogs()).toHaveLength(1)
   })
 
   it("changes a note", async () => {
     await renderNotes()
+    await openForm(EDIT)
     await fillIn(EDIT, "Opslaan")
     fireEvent.click(button("Opslaan", EDIT))
 
@@ -154,6 +207,9 @@ describe("Communication", () => {
 
   it("deletes a note, with a toast although its row is gone", async () => {
     await renderNotes()
+    fireEvent.click(
+      screen.getByRole("button", { name: "Verwijder contactmelding" })
+    )
     fireEvent.click(button("Verwijderen", "Contactmelding verwijderen"))
 
     expect(await screen.findByText("Contactmelding verwijderd")).toBeVisible()
@@ -199,12 +255,13 @@ describe("Communication", () => {
   it("shows one error and keeps what was filled in when it failed", async () => {
     failMutations = true
     await renderNotes()
+    await openForm(NEW)
     await fillIn(NEW, "Toevoegen")
     fireEvent.click(button("Toevoegen", NEW))
 
     expect(await screen.findAllByText("Oeps, iets ging mis!")).toHaveLength(1)
     expect(screen.queryByText("Contactmelding toegevoegd")).toBeNull()
-    expect(closeMock).not.toHaveBeenCalled()
+    expect(openDialogs()).toHaveLength(1)
     expect(field(/Notitie/, NEW)).toHaveValue("Teruggebeld")
     expect(calls("GET")).toHaveLength(1)
   })

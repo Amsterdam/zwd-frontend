@@ -78,18 +78,12 @@
 │   │   │   ├── ActiveFilters.tsx
 │   │   │   ├── filterConfigs.ts
 │   │   │   └── types.ts
-│   │   ├── AmsterdamCrossSpinner
-│   │   │   ├── AmsterdamCrossSpinner.module.css
-│   │   │   ├── AmsterdamCrossSpinner.tsx
-│   │   │   └── __tests__
-│   │   │       └── AmsterdamCrossSpinner.test.tsx
 │   │   ├── ColumnSettings
 │   │   │   ├── ColumnSettingsDialog
 │   │   │   │   └── ColumnSettingsDialog.tsx
 │   │   │   └── ColumnSettings.tsx
-│   │   ├── ConfirmationDialog
-│   │   │   ├── ConfirmationDialog.tsx
-│   │   │   └── useDialog.ts
+│   │   ├── ConfirmDialog
+│   │   │   └── ConfirmDialog.tsx
 │   │   ├── CopyEmailButton
 │   │   │   ├── CopyEmailButton.module.css
 │   │   │   ├── CopyEmailButton.test.tsx
@@ -156,35 +150,13 @@
 │   │   │   │   └── TagFilter.tsx
 │   │   │   └── TaskNameFilter
 │   │   │       └── TaskNameFilter.tsx
-│   │   ├── forms
-│   │   │   ├── CheckboxField
-│   │   │   │   └── CheckboxField.tsx
-│   │   │   ├── DateInputField
-│   │   │   │   └── DateInputField.tsx
-│   │   │   ├── FileInputField
-│   │   │   │   └── FileInputField.tsx
-│   │   │   ├── FileInputFieldCSV
-│   │   │   │   └── FileInputFieldCSV.tsx
-│   │   │   ├── Form
-│   │   │   │   └── Form.tsx
-│   │   │   ├── FormActionButtons
-│   │   │   │   ├── CancelButton.tsx
-│   │   │   │   ├── FormActionButtons.module.css
-│   │   │   │   ├── FormActionButtons.tsx
-│   │   │   │   └── SubmitButton.tsx
-│   │   │   ├── index.ts
-│   │   │   ├── RadioGroupFieldSet
-│   │   │   │   └── RadioGroupFieldSet.tsx
-│   │   │   ├── SelectField
-│   │   │   │   └── SelectField.tsx
-│   │   │   ├── styles
-│   │   │   │   └── form.module.css
-│   │   │   ├── __tests__
-│   │   │   │   └── fieldIds.test.tsx
-│   │   │   ├── TextAreaField
-│   │   │   │   └── TextAreaField.tsx
-│   │   │   └── TextInputField
-│   │   │       └── TextInputField.tsx
+│   │   ├── Form
+│   │   │   ├── Form.tsx
+│   │   │   ├── mapErrorsToAlert.ts
+│   │   │   └── __tests__
+│   │   │       └── Form.test.tsx
+│   │   ├── FormDialog
+│   │   │   └── FormDialog.tsx
 │   │   ├── index.ts
 │   │   ├── LinkButton
 │   │   │   ├── LinkButton.module.css
@@ -201,6 +173,9 @@
 │   │   │       └── toGeoJSON.ts
 │   │   ├── MultiSelectField
 │   │   │   └── MultiSelectField.tsx
+│   │   ├── OpenDialog
+│   │   │   ├── OpenDialog.module.css
+│   │   │   └── OpenDialog.tsx
 │   │   ├── PageHeading
 │   │   │   ├── Breadcrumbs.tsx
 │   │   │   ├── PageHeading.module.css
@@ -274,14 +249,11 @@
 │   ├── pages
 │   │   ├── AddressPage
 │   │   │   ├── AddHoaContact
-│   │   │   │   ├── AddHoaContactDialog
-│   │   │   │   │   └── AddHoaContactDialog.tsx
 │   │   │   │   └── AddHoaContact.tsx
-│   │   │   ├── AddOrEditHoaContactDialog
-│   │   │   │   └── AddOrEditHoaContactDialog.tsx
 │   │   │   ├── AddressPage.module.css
 │   │   │   ├── AddressPage.tsx
 │   │   │   ├── Annotation
+│   │   │   │   ├── AnnotationForm.tsx
 │   │   │   │   ├── Annotation.tsx
 │   │   │   │   └── __tests__
 │   │   │   │       └── Annotation.test.tsx
@@ -305,18 +277,16 @@
 │   │   │   │   └── __tests__
 │   │   │   │       └── Communication.test.tsx
 │   │   │   ├── DeleteHoaContact
-│   │   │   │   ├── DeleteHoaContactDialog
-│   │   │   │   │   └── DeleteHoaContactDialog.tsx
 │   │   │   │   └── DeleteHoaContact.tsx
 │   │   │   ├── EditHoaContact
-│   │   │   │   ├── EditHoaContactDialog
-│   │   │   │   │   └── EditHoaContactDialog.tsx
 │   │   │   │   └── EditHoaContact.tsx
 │   │   │   ├── FaseItem
 │   │   │   │   ├── FaseItem.tsx
 │   │   │   │   └── __tests__
 │   │   │   │       └── FaseItem.test.tsx
 │   │   │   ├── HoaCases.tsx
+│   │   │   ├── HoaContactDialog
+│   │   │   │   └── HoaContactDialog.tsx
 │   │   │   ├── HoaContacts.tsx
 │   │   │   ├── HoaDescription.tsx
 │   │   │   ├── HoaOwners.tsx
@@ -332,6 +302,7 @@
 │   │   │       ├── HoaContacts.test.tsx
 │   │   │       └── HoaTables.test.tsx
 │   │   ├── AuthPage
+│   │   │   ├── AuthPage.module.css
 │   │   │   ├── AuthPage.tsx
 │   │   │   └── __tests__
 │   │   │       └── AuthPage.test.tsx
@@ -365,6 +336,8 @@
 │   │   │   │   └── CaseEvents.tsx
 │   │   │   ├── CaseInformation.tsx
 │   │   │   ├── CaseWork.tsx
+│   │   │   ├── DocumentControl
+│   │   │   │   └── DocumentControl.tsx
 │   │   │   ├── Documents
 │   │   │   │   ├── AddDocument.tsx
 │   │   │   │   ├── DeleteDocument
@@ -378,6 +351,7 @@
 │   │   │   │   │   └── __tests__
 │   │   │   │   │       └── sortDocuments.test.ts
 │   │   │   │   ├── UpdateDocument
+│   │   │   │   │   ├── UpdateDocumentDialog.tsx
 │   │   │   │   │   └── UpdateDocument.tsx
 │   │   │   │   └── UploadDialog
 │   │   │   │       └── UploadDialog.tsx
@@ -391,24 +365,23 @@
 │   │   │   │       ├── index.ts
 │   │   │   │       └── regular.ts
 │   │   │   ├── tasks
-│   │   │   │   ├── FormDialog
-│   │   │   │   │   ├── FormDialogContent.tsx
-│   │   │   │   │   ├── FormDialog.tsx
-│   │   │   │   │   ├── forms
-│   │   │   │   │   │   ├── AdvisorForm.tsx
-│   │   │   │   │   │   ├── CloseCaseForm.tsx
-│   │   │   │   │   │   ├── CompletedTaskForm.tsx
-│   │   │   │   │   │   ├── FileTaskForm.tsx
-│   │   │   │   │   │   ├── GenericTaskForm.tsx
-│   │   │   │   │   │   └── __tests__
-│   │   │   │   │   │       └── AdvisorForm.test.tsx
-│   │   │   │   │   └── helpers
-│   │   │   │   │       ├── formatGenericData.ts
-│   │   │   │   │       ├── hasFormType.ts
-│   │   │   │   │       ├── types.ts
-│   │   │   │   │       └── useFormSubmissionHandlers.ts
-│   │   │   │   └── TaskButton
-│   │   │   │       └── TaskButton.tsx
+│   │   │   │   ├── TaskButton
+│   │   │   │   │   └── TaskButton.tsx
+│   │   │   │   └── TaskDialog
+│   │   │   │       ├── forms
+│   │   │   │       │   ├── AdvisorForm.tsx
+│   │   │   │       │   ├── CloseCaseForm.tsx
+│   │   │   │       │   ├── CompletedTaskForm.tsx
+│   │   │   │       │   ├── FileTaskForm.tsx
+│   │   │   │       │   └── GenericTaskForm.tsx
+│   │   │   │       ├── helpers
+│   │   │   │       │   ├── formatGenericData.ts
+│   │   │   │       │   ├── hasFormType.ts
+│   │   │   │       │   ├── types.ts
+│   │   │   │       │   └── useFormSubmissionHandlers.ts
+│   │   │   │       ├── TaskDialog.tsx
+│   │   │   │       └── __tests__
+│   │   │   │           └── TaskDialog.test.tsx
 │   │   │   ├── __tests__
 │   │   │   │   ├── CaseDetailsPage.test.tsx
 │   │   │   │   ├── CaseWork.test.tsx
@@ -442,6 +415,7 @@
 │   │   ├── ImportPage
 │   │   │   ├── config
 │   │   │   │   └── importTypes.ts
+│   │   │   ├── ImportForm.tsx
 │   │   │   ├── ImportPage.tsx
 │   │   │   ├── ImportResult.tsx
 │   │   │   ├── __tests__
@@ -534,4 +508,4 @@
 ├── vitest.config.ts
 └── vitest.setup.ts
 
-164 directories, 371 files
+151 directories, 358 files

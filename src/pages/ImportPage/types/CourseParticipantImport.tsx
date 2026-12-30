@@ -3,7 +3,6 @@ import {
   Paragraph,
   UnorderedList
 } from "@amsterdam/design-system-react"
-import type { FieldValues, UseFormReturn } from "react-hook-form"
 
 export const ImportInstructions: React.FC = () => (
   <>
@@ -57,7 +56,3 @@ export const ImportInstructions: React.FC = () => (
     </Accordion>
   </>
 )
-
-export const ImportFormFields: React.FC<{
-  formMethods?: UseFormReturn<FieldValues>
-}> = () => null

@@ -1,4 +1,4 @@
-import React from "react"
+import { useForm, useWatch } from "react-hook-form"
 import {
   Column,
   DataList,
@@ -8,13 +8,11 @@ import {
 } from "@amsterdam/design-system-react"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import {
-  DateInputField,
-  PageHeading,
-  Form,
-  RadioGroupFieldSet,
-  TextAreaField,
-  FormActionButtons
-} from "@/components"
+  DateControl,
+  RadioControl,
+  TextAreaControl
+} from "@amsterdam/ee-ads-rhf"
+import { Form, PageHeading } from "@/components"
 import { useToast } from "@/components/toasts/useToast"
 import { useCaseCreate, useHomeownerAssociation } from "@/api/hooks"
 import { capitalizeOrDash } from "@/pages/AddressPage/HoaDescription"
@@ -24,14 +22,16 @@ import {
   optionsApplicationTypes,
   adviceOptionsForSmallHoa,
   adviceOptionsForLargeHoa,
-  ADVIES_TYPES,
-  APPLICATION_TYPES,
-  ACTIVATIETEAM_TYPES
+  APPLICATION_TYPES
 } from "./formOptions"
-import mapData, { defaultDummyValues } from "./mapData"
-import type { CaseCreateFormTypes } from "./mapData"
+import mapData, {
+  DUMMY_VALUES,
+  EMPTY_VALUES,
+  type CaseCreateFormValues
+} from "./mapData"
 
 const DUMMY_DATA_PARAM = "dummydata"
+const MAX_LENGTH = 1000
 
 export const CaseCreatePage: React.FC = () => {
   const { hoaId } = useParams<{ hoaId: string }>()
@@ -43,12 +43,35 @@ export const CaseCreatePage: React.FC = () => {
 
   // ?dummydata=true fills in the form with an energy advice, to test with
   // (see the README).
-  const defaultValues =
-    searchParams.get(DUMMY_DATA_PARAM) === "true"
-      ? defaultDummyValues
-      : undefined
+  const form = useForm<CaseCreateFormValues>({
+    defaultValues:
+      searchParams.get(DUMMY_DATA_PARAM) === "true"
+        ? DUMMY_VALUES
+        : EMPTY_VALUES
+  })
+  const [applicationType, adviceType, activationTeamType] = useWatch({
+    control: form.control,
+    name: ["application_type", "advice_type", "activationteam_type"]
+  })
+  const isAdvice = applicationType === APPLICATION_TYPES.ADVIES
+  const isActivationTeam = applicationType === APPLICATION_TYPES.ACTIVATIETEAM
+  // The contacts come once it is clear what the application is about.
+  const showContacts =
+    (isAdvice && adviceType !== "") ||
+    (isActivationTeam && activationTeamType !== "")
 
-  const onSubmit = (data: CaseCreateFormTypes) => {
+  // The questions below it change: what was wrong with them does not count.
+  const onChangeApplicationType = () =>
+    form.clearErrors([
+      "advice_type",
+      "activationteam_type",
+      "activationteam_subject",
+      "activationteam_subject_other",
+      "activationteam_meeting_date",
+      "contacts"
+    ])
+
+  const onSubmit = (data: CaseCreateFormValues) => {
     if (!hoaId) return
     const homeowner_association = Number(hoaId)
     const values = mapData(data, homeowner_association)
@@ -88,19 +111,23 @@ export const CaseCreatePage: React.FC = () => {
           start={{ narrow: 1, medium: 1, wide: 9 }}
           rowStart={1}
         >
-          <Column gap="small">
-            <Heading level={2}>VvE</Heading>
-            {isLoading || !hoa ? (
-              <Skeleton>
-                <Skeleton.Paragraph lines={3} />
-              </Skeleton>
-            ) : (
-              // As on the VvE details: where the VvE is.
+          {isLoading || !hoa ? (
+            <Skeleton>
+              <Skeleton.Heading />
+              <Skeleton.Paragraph lines={3} />
+            </Skeleton>
+          ) : (
+            <Column>
+              <Heading level={2}>{hoa.name}</Heading>
               <DataList>
                 {[
-                  { label: "Statutaire naam", value: hoa.name },
                   { label: "Stadsdeel", value: capitalizeOrDash(hoa.district) },
-                  { label: "Wijk", value: capitalizeOrDash(hoa.wijk) }
+                  { label: "Wijk", value: capitalizeOrDash(hoa.wijk) },
+                  // A small HOA has fewer types of advice to choose from.
+                  {
+                    label: "Aantal woningen",
+                    value: capitalizeOrDash(hoa.number_of_apartments)
+                  }
                 ].map(({ label, value }) => (
                   <DataList.Item key={label}>
                     <DataList.Key>{label}</DataList.Key>
@@ -108,8 +135,8 @@ export const CaseCreatePage: React.FC = () => {
                   </DataList.Item>
                 ))}
               </DataList>
-            )}
-          </Column>
+            </Column>
+          )}
         </Grid.Cell>
         <Grid.Cell
           span={{ narrow: 4, medium: 8, wide: 8 }}
@@ -122,62 +149,46 @@ export const CaseCreatePage: React.FC = () => {
             </Skeleton>
           ) : (
             <Form
+              form={form}
               onSubmit={onSubmit}
-              defaultValues={defaultValues}
-              formGrid={{ narrow: 4, medium: 6, wide: 7 }}
+              okText="Zaak aanmaken"
+              onCancel={() => void navigate(-1)}
+              isPending={isPending}
             >
-              <DateInputField
+              <DateControl<CaseCreateFormValues>
                 name="request_date"
                 label="Wat is de aanvraagdatum?"
-                validation={{ required: true }}
+                registerOptions={{ required: "Vul de aanvraagdatum in." }}
               />
-              <RadioGroupFieldSet
+              <RadioControl<CaseCreateFormValues>
                 name="application_type"
                 label="Waarvoor is de aanvraag?"
                 options={optionsApplicationTypes}
-                validation={{ required: true }}
+                registerOptions={{
+                  required: "Kies waarvoor de aanvraag is.",
+                  onChange: onChangeApplicationType
+                }}
               />
-              <RadioGroupFieldSet
-                name="advice_type"
-                label="Wat is het adviestype?"
-                options={adviceOptions}
-                validation={{ required: true }}
-                shouldShow={(formValues) =>
-                  formValues.application_type === APPLICATION_TYPES.ADVIES
-                }
-              />
-              <ActivationTeamFormFields
-                name="ACTIVATION_TEAM_FORM"
-                shouldShow={(formValues) =>
-                  formValues.application_type ===
-                  APPLICATION_TYPES.ACTIVATIETEAM
-                }
-              />
-              <ContactsFormFields
-                name="CONTACTS_FORM"
-                shouldShow={(formValues) =>
-                  (formValues.application_type === APPLICATION_TYPES.ADVIES &&
-                    (formValues.advice_type === ADVIES_TYPES.ENERGIEADVIES ||
-                      formValues.advice_type ===
-                        ADVIES_TYPES.HAALBAARHEIDSONDERZOEK)) ||
-                  (formValues.application_type ===
-                    APPLICATION_TYPES.ACTIVATIETEAM &&
-                    (formValues.activationteam_type ===
-                      ACTIVATIETEAM_TYPES.INFORMATIEBIJEENKOMST ||
-                      formValues.activationteam_type ===
-                        ACTIVATIETEAM_TYPES.LEDENVERGADERING))
-                }
-              />
-              <TextAreaField
+              {isAdvice && (
+                <RadioControl<CaseCreateFormValues>
+                  name="advice_type"
+                  label="Wat is het adviestype?"
+                  options={adviceOptions}
+                  registerOptions={{ required: "Kies een adviestype." }}
+                />
+              )}
+              {isActivationTeam && <ActivationTeamFormFields />}
+              {showContacts && <ContactsFormFields />}
+              <TextAreaControl<CaseCreateFormValues>
                 name="description"
                 label="Toelichting"
-                validation={{ required: false, maxLength: 1000 }}
-              />
-              <FormActionButtons
-                okText="Zaak aanmaken"
-                onCancel={() => void navigate(-1)}
-                loading={isPending}
-                name="ACTION_BUTTONS"
+                rows={4}
+                registerOptions={{
+                  maxLength: {
+                    value: MAX_LENGTH,
+                    message: `Gebruik maximaal ${MAX_LENGTH} tekens.`
+                  }
+                }}
               />
             </Form>
           )}

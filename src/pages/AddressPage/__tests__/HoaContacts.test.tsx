@@ -59,6 +59,9 @@ const renderContacts = async () => {
   await screen.findByRole("heading", { name: "Contactpersonen (2)" })
 }
 
+const fillIn = (label: string | RegExp, value: string) =>
+  fireEvent.change(inDialog().getByLabelText(label), { target: { value } })
+
 const fillInName = async (name: string, okText: string) => {
   fireEvent.change(inDialog().getByLabelText("Naam"), {
     target: { value: name }
@@ -83,20 +86,9 @@ describe("HoaContacts", () => {
     queryClient.clear()
     fetchMock.mockClear()
     vi.stubGlobal("fetch", fetchMock)
-    // jsdom has no showModal() and close() for a dialog.
-    HTMLDialogElement.prototype.showModal = function () {
-      this.setAttribute("open", "")
-    }
-    HTMLDialogElement.prototype.close = function () {
-      this.removeAttribute("open")
-    }
   })
 
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal")
-    Reflect.deleteProperty(HTMLDialogElement.prototype, "close")
-  })
+  afterEach(() => vi.unstubAllGlobals())
 
   it("deletes one contact and closes the dialog, not showing the next", async () => {
     await renderContacts()
@@ -123,7 +115,7 @@ describe("HoaContacts", () => {
 
   it("changes a contact", async () => {
     await renderContacts()
-    click("Bewerk Anna")
+    click("Wijzig Anna")
     await fillInName("Bea", "Opslaan")
 
     expect(await screen.findByText("Contactpersoon opgeslagen")).toBeVisible()
@@ -135,7 +127,7 @@ describe("HoaContacts", () => {
     // Another error than above: the same one gives no second toast right away.
     failWith = 403
     await renderContacts()
-    click("Bewerk Anna")
+    click("Wijzig Anna")
     await fillInName("Bea", "Opslaan")
 
     expect(await screen.findByText("Toegang geweigerd!")).toBeVisible()
@@ -158,5 +150,73 @@ describe("HoaContacts", () => {
     expect(names()).toEqual(["Anna", "Mo", "Zeynep"])
     click("Contactpersoon toevoegen")
     expect(inDialog().getByLabelText("Naam")).toHaveValue("")
+  })
+
+  it("asks for the function only when it is another one", async () => {
+    await renderContacts()
+    // The function of Anna ("Voorzitter") is not in the list.
+    click("Wijzig Anna")
+    const save = inDialog().getByRole("button", { name: "Opslaan" })
+    expect(inDialog().getByLabelText("Specificeer functie")).toHaveValue(
+      "Voorzitter"
+    )
+    fillIn("Specificeer functie", "")
+    expect(await screen.findByText("Vul een functie in.")).toBeInTheDocument()
+    expect(save).toBeDisabled()
+
+    // Hidden, so what is wrong with it does not count.
+    const role = OPTIONS_ROLE_FUNCTIONS[0].value
+    fillIn("Functie in VvE", role)
+    await waitFor(() => expect(save).toBeEnabled())
+    expect(inDialog().queryByLabelText("Specificeer functie")).toBeNull()
+
+    fireEvent.click(save)
+    await screen.findByText("Contactpersoon opgeslagen")
+    expect(JSON.parse(calls("POST")[0][1].body as string)).toEqual({
+      contacts: [
+        {
+          id: 1,
+          fullname: "Anna",
+          email: "vve@example.com",
+          phone: "0612345678",
+          role,
+          is_primary: false,
+          course_date: null
+        }
+      ]
+    })
+  })
+
+  it("says what is wrong with an address or number", async () => {
+    await renderContacts()
+    click("Wijzig Anna")
+    fillIn("E-mail", "geen-adres")
+    fillIn("Telefoon", "12")
+
+    expect(
+      await screen.findByText("Dit is geen geldig e-mailadres.")
+    ).toBeInTheDocument()
+    expect(
+      await screen.findByText("Dit is geen geldig telefoonnummer.")
+    ).toBeInTheDocument()
+  })
+
+  it("says at once what is wrong with an existing contact, not with a new one", async () => {
+    contacts[0].phone = "06-12345678"
+    await renderContacts()
+    click("Wijzig Anna")
+    expect(
+      await screen.findByText("Dit is geen geldig telefoonnummer.")
+    ).toBeInTheDocument()
+
+    fireEvent.click(inDialog().getByRole("button", { name: "Annuleren" }))
+    await waitFor(() => expect(openDialog()).toBeNull())
+    click("Contactpersoon toevoegen")
+    await waitFor(() =>
+      expect(
+        inDialog().getByRole("button", { name: "Toevoegen" })
+      ).toBeDisabled()
+    )
+    expect(screen.queryByText("Vul een naam in.")).toBeNull()
   })
 })
