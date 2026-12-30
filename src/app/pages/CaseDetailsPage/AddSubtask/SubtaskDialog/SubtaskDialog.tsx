@@ -1,9 +1,8 @@
 import { Dialog } from "@amsterdam/design-system-react"
 import { useParams } from "react-router-dom"
 import { Form, FormActionButtons, SelectField } from "app/components/forms"
-import { useCaseProcesses, useCaseProcessesStart } from "app/state/rest"
-import { useMemo, useContext } from "react"
-import { ApiContext } from "app/state/rest/provider/ApiProvider"
+import { useCaseProcesses, useCaseProcessesStart } from "app/api/hooks"
+import { useMemo } from "react"
 import { useDialog } from "app/hooks"
 import { useToast } from "app/components/toasts/useToast"
 
@@ -21,9 +20,10 @@ type Option = {
 
 export const SubtaskDialog: React.FC<Props> = ({ id }) => {
   const { caseId } = useParams()
-  const [data] = useCaseProcesses(Number(caseId))
-  const [, { execPost }] = useCaseProcessesStart(Number(caseId))
-  const { clearCache: clearTasksCache } = useContext(ApiContext)["tasks"]
+  const { data } = useCaseProcesses(Number(caseId))
+  const { mutate: startProcess, isPending } = useCaseProcessesStart(
+    Number(caseId)
+  )
 
   const options: Option[] = useMemo(() => {
     if (!data) return []
@@ -34,12 +34,12 @@ export const SubtaskDialog: React.FC<Props> = ({ id }) => {
   const { showToast } = useToast()
 
   const onSubmit = (variables: FormData) => {
-    void execPost(variables).then((response) => {
-      // On an error the response is empty: the dialog stays open.
-      if (!response) return
-      clearTasksCache()
-      closeDialog()
-      showToast({ severity: "success", title: "Extra taak opgevoerd" })
+    startProcess(variables, {
+      // On an error the dialog stays open.
+      onSuccess: () => {
+        closeDialog()
+        showToast({ severity: "success", title: "Extra taak opgevoerd" })
+      }
     })
   }
 
@@ -55,6 +55,7 @@ export const SubtaskDialog: React.FC<Props> = ({ id }) => {
         />
         <FormActionButtons
           okText="Extra taak opvoeren"
+          loading={isPending}
           onCancel={Dialog.close}
           name="ACTION_BUTTONS"
         />

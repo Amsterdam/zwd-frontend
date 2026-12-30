@@ -34,7 +34,8 @@ const getColumns = (
     width: 150,
     render: (_, task) => (
       <TaskReviewGuard task={task}>
-        <TaskButton task={task} caseId={caseId} />
+        {/* The key: see the columns of the communication notes. */}
+        <TaskButton key={task.id} task={task} caseId={caseId} />
       </TaskReviewGuard>
     )
   }

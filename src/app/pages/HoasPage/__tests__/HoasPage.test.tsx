@@ -9,6 +9,7 @@ const useHomeownerAssociations = vi.fn()
 vi.mock("react-oidc-context", () => ({ useAuth: () => ({}) }))
 vi.mock("app/api/hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  useCaseCloseReasons: () => ({ data: [] }),
   useHomeownerAssociations: (...args: unknown[]) =>
     useHomeownerAssociations(...args),
   useDistricts: () => ({ data: ["Centrum", "Noord"] }),
@@ -21,10 +22,6 @@ vi.mock("app/api/hooks", async (importOriginal) => ({
     ]
   }),
   useTags: () => ({ data: [{ id: 4, name: "ALV" }] })
-}))
-vi.mock("app/state/rest", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  useCaseCloseReasons: () => [[]]
 }))
 
 const renderPage = (url: string) => {

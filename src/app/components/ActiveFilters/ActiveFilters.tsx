@@ -1,8 +1,12 @@
 import { useMemo } from "react"
 import { Row } from "@amsterdam/design-system-react"
 import { CloseIcon } from "@amsterdam/design-system-react-icons"
-import { useAdvisorsList, useFases, useTags } from "app/api/hooks"
-import { useCaseCloseReasons } from "app/state/rest"
+import {
+  useAdvisorsList,
+  useCaseCloseReasons,
+  useFases,
+  useTags
+} from "app/api/hooks"
 import { FILTER_CONFIGS } from "./filterConfigs"
 import { FilterValue, FilterChip } from "./types"
 import styles from "./ActiveFilters.module.css"
@@ -27,7 +31,7 @@ export const ActiveFilters: React.FC<Props> = ({
   onChange
 }) => {
   const { data: advisors } = useAdvisorsList()
-  const [caseCloseReasons] = useCaseCloseReasons()
+  const { data: caseCloseReasons } = useCaseCloseReasons()
   // Only the HOA overview filters on these.
   const enabled = contextName === "hoas"
   const { data: fases } = useFases({ enabled })

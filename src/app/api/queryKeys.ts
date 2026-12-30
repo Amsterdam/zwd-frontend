@@ -21,6 +21,23 @@ export const queryKeys = {
       ["bpmn", "models", modelName, "file", version] as const
   },
 
+  caseCloseReasons: {
+    list: () => ["caseCloseReasons", "list"] as const
+  },
+
+  cases: {
+    listAll: ["cases", "list"] as const,
+    list: (params: Record<string, unknown>) =>
+      ["cases", "list", params] as const,
+    detail: (caseId?: CaseId) => ["cases", caseId] as const,
+    documents: (caseId: CaseId) => ["cases", caseId, "documents"] as const,
+    events: (caseId: CaseId) => ["cases", caseId, "events"] as const,
+    processes: (caseId: CaseId) => ["cases", caseId, "processes"] as const,
+    workflowInstances: (caseId: CaseId) =>
+      ["cases", caseId, "workflow-instances"] as const,
+    workflows: (caseId: CaseId) => ["cases", caseId, "workflows"] as const
+  },
+
   caseStatuses: {
     list: () => ["caseStatuses", "list"] as const
   },
@@ -62,5 +79,12 @@ export const queryKeys = {
 
   tags: {
     list: () => ["tags", "list"] as const
+  },
+
+  tasks: {
+    all: ["tasks"] as const,
+    list: (params: Record<string, unknown>) =>
+      ["tasks", "list", params] as const,
+    names: () => ["tasks", "names"] as const
   }
 } as const

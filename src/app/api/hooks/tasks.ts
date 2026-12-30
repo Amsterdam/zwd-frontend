@@ -1,9 +1,9 @@
-import type { Options } from "."
-import { makeApiUrl, useErrorHandler } from "./hooks/utils"
-import useApiRequest from "./hooks/useApiRequest"
+import { useQuery } from "@tanstack/react-query"
+import { useApiFetch } from "app/api/useApiFetch"
+import { queryKeys } from "app/api/queryKeys"
 import stringifyQueryParams from "app/routing/utils/stringifyQueryParams"
-import getOrderingQueryParam from "./utils/getOrderingQueryParam"
-import { cleanParamObject } from "./utils"
+import { makeApiUrl } from "app/state/rest/hooks/utils"
+import { cleanParamObject, getOrderingQueryParam } from "app/state/rest/utils"
 
 // Only what the API can sort on (ordering_fields in zwd-backend).
 const SORTING_INDEX_MAPPING: Record<string, string> = {
@@ -29,13 +29,11 @@ export type TasksQuery = {
 }
 
 export const useTasks = (
-  query: TasksQuery & { pagination: TABLE.Pagination },
-  options?: Options
+  query: TasksQuery & { pagination: TABLE.Pagination }
 ) => {
-  const handleError = useErrorHandler()
+  const fetch = useApiFetch()
   const { pagination } = query
-
-  const params: Record<string, Value> = {
+  const queryParams: Record<string, Value> = {
     page: pagination.page ?? 1,
     page_size: pagination.pageSize ?? 25,
     district: query.district,
@@ -51,24 +49,23 @@ export const useTasks = (
     is_small_hoa: query.isSmallHoa,
     ordering: getOrderingQueryParam(query.sorting, SORTING_INDEX_MAPPING)
   }
-  const queryString = stringifyQueryParams(cleanParamObject(params))
+  const params = cleanParamObject(queryParams)
 
-  return useApiRequest<components["schemas"]["PaginatedCaseUserTaskListList"]>({
-    ...options,
-    url: `${makeApiUrl("tasks")}${queryString}`,
-    groupName: "tasks",
-    handleError,
-    isProtected: true
+  return useQuery({
+    queryKey: queryKeys.tasks.list(params),
+    queryFn: () =>
+      fetch<components["schemas"]["PaginatedCaseUserTaskListList"]>(
+        `${makeApiUrl("tasks")}${stringifyQueryParams(params)}`
+      )
   })
 }
 
-export const useTaskNames = (options?: Options) => {
-  const handleError = useErrorHandler()
-  return useApiRequest<string[]>({
-    ...options,
-    url: `${makeApiUrl("tasks", "names")}`,
-    groupName: "tasks",
-    handleError,
-    isProtected: true
+/** The names of the open tasks, to filter on. */
+export const useTaskNames = () => {
+  const fetch = useApiFetch()
+
+  return useQuery({
+    queryKey: queryKeys.tasks.names(),
+    queryFn: () => fetch<string[]>(makeApiUrl("tasks", "names"))
   })
 }

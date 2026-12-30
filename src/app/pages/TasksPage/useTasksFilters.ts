@@ -1,4 +1,4 @@
-import type { TasksQuery } from "app/state/rest/tasks"
+import type { TasksQuery } from "app/api/hooks/tasks"
 import { PAGE_SIZES } from "app/components/Filters/PageSizeFilter/PageSizeFilter"
 import { createUrlFilters, type OverviewFilters } from "app/routing/urlFilters"
 

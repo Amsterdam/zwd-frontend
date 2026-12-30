@@ -1,7 +1,8 @@
+import { useMemo } from "react"
 import { Dialog, IconButton } from "@amsterdam/design-system-react"
 import { PencilIcon } from "@amsterdam/design-system-react-icons"
 import { Form, FormActionButtons, TextInputField } from "app/components/forms"
-import { useCaseDocumentUpdate } from "app/state/rest"
+import { useCaseDocumentUpdate } from "app/api/hooks"
 import { useDialog } from "app/hooks"
 import { useToast } from "app/components/toasts/useToast"
 
@@ -17,14 +18,21 @@ export const UpdateDocument: React.FC<Props> = ({ record }) => {
   const dialogId = `ams-dialog-form-document-update-${record.id}`
   const { openDialog, closeDialog } = useDialog(dialogId)
   const { showToast } = useToast()
-  const [, { execPatch }] = useCaseDocumentUpdate(record.case, record.id)
+  const { mutate: updateDocument, isPending } = useCaseDocumentUpdate(
+    record.case,
+    record.id
+  )
+  // Memoized: the form is reset when it gets another object, so not on every
+  // render (e.g. when saving failed).
+  const defaultValues = useMemo(() => ({ name: record.name }), [record.name])
 
   const onSubmit = (data: CaseDocumentData) => {
-    void execPatch(data).then((response) => {
-      // On an error the response is empty: the dialog stays open.
-      if (!response) return
-      closeDialog()
-      showToast({ severity: "success", title: "Documentnaam opgeslagen" })
+    updateDocument(data, {
+      // On an error the dialog stays open, with what was filled in.
+      onSuccess: () => {
+        closeDialog()
+        showToast({ severity: "success", title: "Documentnaam opgeslagen" })
+      }
     })
   }
 
@@ -38,7 +46,7 @@ export const UpdateDocument: React.FC<Props> = ({ record }) => {
         size="large"
       />
       <Dialog heading={`Wijzig documentnaam "${record.name}"`} id={dialogId}>
-        <Form onSubmit={onSubmit} defaultValues={{ name: record.name }}>
+        <Form onSubmit={onSubmit} defaultValues={defaultValues}>
           <TextInputField
             name="name"
             label="Naam van het document"
@@ -46,6 +54,7 @@ export const UpdateDocument: React.FC<Props> = ({ record }) => {
           />
           <FormActionButtons
             okText="Opslaan"
+            loading={isPending}
             onCancel={Dialog.close}
             name="ACTION_BUTTONS"
           />

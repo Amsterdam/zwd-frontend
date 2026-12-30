@@ -5,7 +5,7 @@ import {
   RadioGroupFieldSet,
   TextAreaField
 } from "app/components"
-import { useCaseCloseReasons } from "app/state/rest"
+import { useCaseCloseReasons } from "app/api/hooks"
 
 type CaseCloseFormValues = Pick<
   components["schemas"]["CaseClose"],
@@ -24,7 +24,7 @@ export const CloseCaseForm: React.FC<Props> = ({
   submitFormCaseClose,
   loading = false
 }) => {
-  const [reasons] = useCaseCloseReasons()
+  const { data: reasons } = useCaseCloseReasons()
 
   const reasonOptions: FormItem["options"] = useMemo(
     () =>

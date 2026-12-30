@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React from "react"
 import {
   Column,
   DataList,
@@ -16,8 +16,7 @@ import {
   FormActionButtons
 } from "app/components"
 import { useToast } from "app/components/toasts/useToast"
-import { useHomeownerAssociation } from "app/api/hooks"
-import { useCaseCreate } from "app/state/rest"
+import { useCaseCreate, useHomeownerAssociation } from "app/api/hooks"
 import { capitalizeOrDash } from "app/pages/AddressPage/HoaDescription"
 import ContactsFormFields from "./ContactsFormFields"
 import ActivationTeamFormFields from "./ActivationTeamFormFields"
@@ -34,16 +33,9 @@ import type { CaseCreateFormTypes } from "./mapData"
 
 const DUMMY_DATA_PARAM = "dummydata"
 
-type ExecPostResponse = {
-  data: {
-    id: number
-  }
-}
-
 export const CaseCreatePage: React.FC = () => {
   const { hoaId } = useParams<{ hoaId: string }>()
-  const [loading, setLoading] = useState<boolean>(false)
-  const [, { execPost }] = useCaseCreate()
+  const { mutate: createCase, isPending } = useCaseCreate()
   const { data: hoa, isLoading } = useHomeownerAssociation(Number(hoaId))
   const navigate = useNavigate()
   const { showToast } = useToast()
@@ -59,7 +51,6 @@ export const CaseCreatePage: React.FC = () => {
   const onSubmit = (data: CaseCreateFormTypes) => {
     if (!hoaId) return
     const homeowner_association = Number(hoaId)
-    setLoading(true)
     const values = mapData(data, homeowner_association)
     const showError = () =>
       showToast({
@@ -67,24 +58,17 @@ export const CaseCreatePage: React.FC = () => {
         title: "Zaak niet aangemaakt",
         description: "Er ging iets mis. Probeer het opnieuw."
       })
-    execPost(values)
-      .then((resp) => {
-        const zaakId = (resp as ExecPostResponse)?.data?.id
-        if (zaakId) {
-          void navigate(`/zaken/${zaakId}`)
-          showToast({ severity: "success", title: "Zaak aangemaakt" })
-        } else {
-          // On an error the response is empty (the error is logged already).
+    createCase(values, {
+      onSuccess: (createdCase) => {
+        if (!createdCase?.id) {
           showError()
+          return
         }
-      })
-      .catch((err: unknown) => {
-        console.error("Error creating case:", err)
-        showError()
-      })
-      .finally(() => {
-        setLoading(false)
-      })
+        void navigate(`/zaken/${createdCase.id}`)
+        showToast({ severity: "success", title: "Zaak aangemaakt" })
+      },
+      onError: showError
+    })
   }
 
   const adviceOptions = hoa?.is_small
@@ -192,7 +176,7 @@ export const CaseCreatePage: React.FC = () => {
               <FormActionButtons
                 okText="Zaak aanmaken"
                 onCancel={() => void navigate(-1)}
-                loading={loading}
+                loading={isPending}
                 name="ACTION_BUTTONS"
               />
             </Form>

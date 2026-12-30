@@ -22,9 +22,8 @@ export const FormDialog: React.FC<Props> = ({
   const { showToast } = useToast()
   const { form, name } = task
 
-  // The task is gone from the list then, and its dialog with it.
-  const onDone = (title: string) => (succeeded: boolean) => {
-    if (!succeeded) return
+  // On an error the dialog stays open, with what was filled in.
+  const onDone = (title: string) => () => {
     closeDialog()
     showToast({
       severity: "success",
@@ -48,13 +47,15 @@ export const FormDialog: React.FC<Props> = ({
         closeDialog={closeDialog}
         loading={loading}
         submitForm={(variables) => {
-          void submitForm(variables).then(onDone("Taak afgerond"))
+          submitForm(variables, { onSuccess: onDone("Taak afgerond") })
         }}
         submitFormFile={(variables) => {
-          void submitFormFile(variables).then(onDone("Taak afgerond"))
+          submitFormFile(variables, { onSuccess: onDone("Taak afgerond") })
         }}
         submitFormCaseClose={(variables) => {
-          void submitFormCaseClose(variables).then(onDone("Zaak afgesloten"))
+          submitFormCaseClose(variables, {
+            onSuccess: onDone("Zaak afgesloten")
+          })
         }}
       />
     </Dialog>

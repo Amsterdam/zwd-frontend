@@ -8,17 +8,15 @@ const useTasks = vi.fn()
 vi.mock("react-oidc-context", () => ({ useAuth: () => ({}) }))
 vi.mock("app/api/hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  useTasks: (...args: unknown[]) => useTasks(...args),
+  useTaskNames: () => ({ data: ["Beoordelen aanvraag"] }),
+  useCaseCloseReasons: () => ({ data: [] }),
   useAdvisorsList: () => ({ data: [] }),
   useCaseStatuses: () => ({ data: ["Open"] }),
   useDistricts: () => ({ data: ["Centrum", "Noord"] }),
   useNeighborhoods: () => ({ data: [] }),
   useFases: () => ({ data: undefined }),
   useTags: () => ({ data: undefined })
-}))
-vi.mock("app/state/rest", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  useTasks: (...args: unknown[]) => useTasks(...args),
-  useTaskNames: () => [["Beoordelen aanvraag"]]
 }))
 
 const tasks = [
@@ -49,7 +47,10 @@ const renderPage = (url: string) => {
 describe("TasksPage", () => {
   beforeEach(() => {
     window.sessionStorage.clear()
-    useTasks.mockReturnValue([{ count: 1, results: tasks }, { isBusy: false }])
+    useTasks.mockReturnValue({
+      data: { count: 1, results: tasks },
+      isLoading: false
+    })
   })
 
   it("asks the API for the filters and sorting in the URL", () => {
