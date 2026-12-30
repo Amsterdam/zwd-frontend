@@ -11,9 +11,12 @@ const { useHomeownerAssociation, useHomeownerAssociationSubsidy } = vi.hoisted(
   })
 )
 
+vi.mock("app/api/hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useHomeownerAssociationByBagId: () => ({ data: undefined, isLoading: false })
+}))
 vi.mock("app/state/rest", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useHomeownerAssociationByBagId: () => [undefined, { isBusy: false }],
   useHomeownerAssociation,
   useHomeownerAssociationSubsidy
 }))

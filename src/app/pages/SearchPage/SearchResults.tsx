@@ -1,5 +1,5 @@
-import { useBagPdok, useHomeownerAssociationSearch } from "app/state/rest"
-import { BAG_PDOK_MAX_RESULTS } from "app/state/rest/bagPdok"
+import { BAG_PDOK_MAX_RESULTS, useBagPdok } from "app/api/hooks"
+import { useHomeownerAssociationSearch } from "app/state/rest"
 import { MIN_SEARCH_LENGTH, SearchResultsList } from "./SearchResultsList"
 
 type Props = {
@@ -10,7 +10,7 @@ const isValid = (searchString: string) =>
   searchString.length >= MIN_SEARCH_LENGTH
 
 export const AddressSearchResults: React.FC<Props> = ({ searchString }) => {
-  const [data, { isBusy }] = useBagPdok(
+  const { data, isLoading } = useBagPdok(
     isValid(searchString) ? searchString : undefined
   )
 
@@ -27,7 +27,7 @@ export const AddressSearchResults: React.FC<Props> = ({ searchString }) => {
     <SearchResultsList
       searchString={searchString}
       results={results}
-      loading={isBusy}
+      loading={isLoading}
       noun={["adres", "adressen"]}
       maxShown={BAG_PDOK_MAX_RESULTS}
       total={data?.response?.numFound}

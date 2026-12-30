@@ -29,11 +29,17 @@ export const queryKeys = {
     list: () => ["districts", "list"] as const
   },
 
+  externalApis: {
+    bagPdokSuggest: (searchString?: string) =>
+      ["externalApis", "pdok", "suggest", searchString] as const
+  },
+
   fases: {
     list: () => ["fases", "list"] as const
   },
 
   hoas: {
+    byBagId: (bagId?: string) => ["hoas", "byBagId", bagId] as const,
     communicationNotes: (hoaId: HoaId) =>
       ["hoas", hoaId, "communication-notes"] as const
   },

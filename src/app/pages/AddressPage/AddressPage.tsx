@@ -10,9 +10,9 @@ import {
 } from "@amsterdam/design-system-react"
 import { PageHeading, SectionHeading } from "app/components"
 import MapView from "app/components/MapView/MapView"
+import { useHomeownerAssociationByBagId } from "app/api/hooks"
 import {
   useHomeownerAssociation,
-  useHomeownerAssociationByBagId,
   useHomeownerAssociationSubsidy
 } from "app/state/rest"
 import HoaDescription from "./HoaDescription"
@@ -88,10 +88,11 @@ const LoadingTab: React.FC = () => (
 export const AddressPage: React.FC = () => {
   const { bagId, hoaId } = useParams<{ bagId: string; hoaId: string }>()
   const hoaIdNumber = hoaId ? Number(hoaId) : undefined
-  const [dataByBagId, { isBusy }] = useHomeownerAssociationByBagId(bagId)
+  const { data: dataByBagId, isLoading: isLoadingByBagId } =
+    useHomeownerAssociationByBagId(bagId)
   // The HOA stays while it loads again after a change: otherwise its tab would
   // go for a moment, with everything that is being edited there.
-  const [dataByHoaId, { isBusy: isLoading }] = useHomeownerAssociation(
+  const [dataByHoaId, { isBusy: isLoadingByHoaId }] = useHomeownerAssociation(
     hoaIdNumber,
     { keepUsingInvalidCache: true }
   )
@@ -100,7 +101,7 @@ export const AddressPage: React.FC = () => {
   const [searchParams] = useSearchParams()
 
   const hasId = bagId || hoaId
-  const loading = isBusy || isLoading
+  const loading = isLoadingByBagId || isLoadingByHoaId
   const tabParam = searchParams.get(TAB_PARAM)
 
   if (!hasId) return <PageHeading label="VvE-details" />

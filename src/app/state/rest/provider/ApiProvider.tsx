@@ -9,8 +9,6 @@ import { ApiGroup } from "../index"
 type GroupedContext = Record<ApiGroup, ApiCache & RequestQueue>
 
 export const ApiContext = createContext<GroupedContext>({
-  address: noopContext,
-  bagPdok: noopContext,
   cases: noopContext,
   hoas: noopContext,
   tasks: noopContext
@@ -22,14 +20,6 @@ type Props = {
 
 const ApiProvider: React.FC<Props> = ({ children }) => {
   const value: GroupedContext = {
-    address: {
-      ...useApiCache(),
-      ...useRequestQueue()
-    },
-    bagPdok: {
-      ...useApiCache(),
-      ...useRequestQueue()
-    },
     cases: {
       ...useApiCache(),
       ...useRequestQueue()

@@ -1,9 +1,10 @@
-import type { Options } from "."
-import { useErrorHandler } from "./hooks/utils/errorHandler"
-import useApiRequest from "./hooks/useApiRequest"
+import { useQuery } from "@tanstack/react-query"
 import qs from "qs"
+import { useApiFetch } from "app/api/useApiFetch"
+import { queryKeys } from "app/api/queryKeys"
 
-// Constants
+// These are external APIs: never send the user's token (authenticated: false).
+
 const PDOK_URL = "https://api.pdok.nl/bzk/locatieserver/search/v3_1"
 const MUNICIPALITY_FILTER = "gemeentenaam:(amsterdam)"
 const ADDRESS_FILTER = "AND (type:adres) AND (adrestype: hoofdadres)"
@@ -31,15 +32,16 @@ const constructQuery = (searchString?: string): string =>
   )
 
 // The pdok /suggest endpoint is used to get the address details by search string
-export const useBagPdok = (searchString?: string, options?: Options) => {
-  const handleError = useErrorHandler()
-  const query = constructQuery(searchString)
+export const useBagPdok = (searchString?: string) => {
+  const fetch = useApiFetch()
 
-  return useApiRequest<BAGPdokResponse>({
-    url: `${PDOK_URL}/suggest${query}`,
-    lazy: searchString === undefined,
-    ...options,
-    groupName: "bagPdok",
-    handleError
+  return useQuery({
+    queryKey: queryKeys.externalApis.bagPdokSuggest(searchString),
+    queryFn: () =>
+      fetch<BAGPdokResponse>(
+        `${PDOK_URL}/suggest${constructQuery(searchString)}`,
+        { authenticated: false }
+      ),
+    enabled: searchString !== undefined
   })
 }

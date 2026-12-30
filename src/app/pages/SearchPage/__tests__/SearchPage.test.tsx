@@ -6,9 +6,12 @@ import { SearchPage } from "../SearchPage"
 const useBagPdok = vi.fn()
 const useHomeownerAssociationSearch = vi.fn()
 
+vi.mock("app/api/hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useBagPdok: (...args: unknown[]) => useBagPdok(...args)
+}))
 vi.mock("app/state/rest", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useBagPdok: (...args: unknown[]) => useBagPdok(...args),
   useHomeownerAssociationSearch: (...args: unknown[]) =>
     useHomeownerAssociationSearch(...args)
 }))
@@ -27,8 +30,8 @@ const renderPage = (url: string) => {
 
 describe("SearchPage", () => {
   beforeEach(() => {
-    useBagPdok.mockReturnValue([
-      {
+    useBagPdok.mockReturnValue({
+      data: {
         response: {
           docs: [
             { adresseerbaarobject_id: "0363", weergavenaam: "Amstel 1" },
@@ -36,8 +39,8 @@ describe("SearchPage", () => {
           ]
         }
       },
-      { isBusy: false }
-    ])
+      isLoading: false
+    })
     useHomeownerAssociationSearch.mockReturnValue([
       [{ votIdentificatie: "0400", brkVveStatutaireNaam: "VvE Voorbeeld" }],
       { isBusy: false }
@@ -65,15 +68,15 @@ describe("SearchPage", () => {
   })
 
   it("says when there are more addresses than are shown", () => {
-    useBagPdok.mockReturnValue([
-      {
+    useBagPdok.mockReturnValue({
+      data: {
         response: {
           numFound: 40,
           docs: [{ adresseerbaarobject_id: "0363", weergavenaam: "Amstel 1" }]
         }
       },
-      { isBusy: false }
-    ])
+      isLoading: false
+    })
     renderPage("/zoeken?zoekterm=Amstel")
 
     expect(screen.getByText(/gevonden voor “Amstel”/)).toHaveTextContent(
