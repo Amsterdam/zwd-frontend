@@ -13,10 +13,7 @@ const { useHomeownerAssociation, useHomeownerAssociationSubsidy } = vi.hoisted(
 
 vi.mock("app/api/hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useHomeownerAssociationByBagId: () => ({ data: undefined, isLoading: false })
-}))
-vi.mock("app/state/rest", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
+  useHomeownerAssociationByBagId: () => ({ data: undefined, isLoading: false }),
   useHomeownerAssociation,
   useHomeownerAssociationSubsidy
 }))
@@ -40,12 +37,18 @@ const renderPage = (search = "") => {
 
 describe("AddressPage", () => {
   beforeEach(() => {
-    useHomeownerAssociation.mockReturnValue([hoa, { isBusy: false }])
-    useHomeownerAssociationSubsidy.mockReturnValue([[], { isBusy: false }])
+    useHomeownerAssociation.mockReturnValue({ data: hoa, isLoading: false })
+    useHomeownerAssociationSubsidy.mockReturnValue({
+      data: [],
+      isLoading: false
+    })
   })
 
   it("shows the tabs while the HOA loads, with skeletons for the rest", () => {
-    useHomeownerAssociation.mockReturnValue([undefined, { isBusy: true }])
+    useHomeownerAssociation.mockReturnValue({
+      data: undefined,
+      isLoading: true
+    })
     renderPage("?tab=contactpersonen")
 
     expect(screen.queryByRole("heading", { level: 1 })).toBeNull()
@@ -94,20 +97,20 @@ describe("AddressPage", () => {
   })
 
   it("shows no subsidies tab while the subsidies load", () => {
-    useHomeownerAssociationSubsidy.mockReturnValue([
-      undefined,
-      { isBusy: true }
-    ])
+    useHomeownerAssociationSubsidy.mockReturnValue({
+      data: undefined,
+      isLoading: true
+    })
     renderPage()
 
     expect(screen.queryByRole("link", { name: /Subsidies/ })).toBeNull()
   })
 
   it("keeps the subsidies tab in the URL while they load", () => {
-    useHomeownerAssociationSubsidy.mockReturnValue([
-      undefined,
-      { isBusy: true }
-    ])
+    useHomeownerAssociationSubsidy.mockReturnValue({
+      data: undefined,
+      isLoading: true
+    })
     renderPage("?tab=subsidies")
 
     expect(screen.getByRole("link", { name: "Subsidies" })).toHaveAttribute(
@@ -117,10 +120,10 @@ describe("AddressPage", () => {
   })
 
   it("shows the subsidies tab with their number", () => {
-    useHomeownerAssociationSubsidy.mockReturnValue([
-      [{ id: 1 }, { id: 2 }],
-      { isBusy: false }
-    ])
+    useHomeownerAssociationSubsidy.mockReturnValue({
+      data: [{ id: 1 }, { id: 2 }],
+      isLoading: false
+    })
     renderPage()
 
     expect(

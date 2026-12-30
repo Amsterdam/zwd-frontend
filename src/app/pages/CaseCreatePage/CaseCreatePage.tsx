@@ -16,7 +16,8 @@ import {
   FormActionButtons
 } from "app/components"
 import { useToast } from "app/components/toasts/useToast"
-import { useCaseCreate, useHomeownerAssociation } from "app/state/rest"
+import { useHomeownerAssociation } from "app/api/hooks"
+import { useCaseCreate } from "app/state/rest"
 import { capitalizeOrDash } from "app/pages/AddressPage/HoaDescription"
 import ContactsFormFields from "./ContactsFormFields"
 import ActivationTeamFormFields from "./ActivationTeamFormFields"
@@ -43,7 +44,7 @@ export const CaseCreatePage: React.FC = () => {
   const { hoaId } = useParams<{ hoaId: string }>()
   const [loading, setLoading] = useState<boolean>(false)
   const [, { execPost }] = useCaseCreate()
-  const [hoa, { isBusy }] = useHomeownerAssociation(Number(hoaId))
+  const { data: hoa, isLoading } = useHomeownerAssociation(Number(hoaId))
   const navigate = useNavigate()
   const { showToast } = useToast()
   const [searchParams] = useSearchParams()
@@ -105,7 +106,7 @@ export const CaseCreatePage: React.FC = () => {
         >
           <Column gap="small">
             <Heading level={2}>VvE</Heading>
-            {isBusy || !hoa ? (
+            {isLoading || !hoa ? (
               <Skeleton>
                 <Skeleton.Paragraph lines={3} />
               </Skeleton>
@@ -131,7 +132,7 @@ export const CaseCreatePage: React.FC = () => {
           start={1}
           rowStart={{ narrow: 2, medium: 2, wide: 1 }}
         >
-          {isBusy ? (
+          {isLoading ? (
             <Skeleton>
               <Skeleton.Paragraph lines={6} />
             </Skeleton>

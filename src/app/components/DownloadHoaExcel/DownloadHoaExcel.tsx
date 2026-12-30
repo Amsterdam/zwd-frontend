@@ -9,7 +9,7 @@ import stringifyQueryParams from "app/routing/utils/stringifyQueryParams"
 import { cleanParamObject } from "app/state/rest/utils"
 import { makeApiUrl } from "app/state/rest/hooks/utils"
 import { Spinner } from "app/components"
-import { getHoasQueryParams, type HoasQuery } from "app/state/rest/hoa"
+import { getHoasQueryParams, type HoasQuery } from "app/api/hooks/hoas"
 
 const PAGE_SIZE = 1000
 

@@ -39,7 +39,19 @@ export const queryKeys = {
   },
 
   hoas: {
+    all: ["hoas"] as const,
+    listAll: ["hoas", "list"] as const,
+    list: (params: Record<string, unknown>) =>
+      ["hoas", "list", params] as const,
+    search: (searchString?: string) =>
+      ["hoas", "search", searchString] as const,
+    byBagIdAll: ["hoas", "byBagId"] as const,
     byBagId: (bagId?: string) => ["hoas", "byBagId", bagId] as const,
+    detail: (hoaId?: HoaId) => ["hoas", hoaId] as const,
+    apartments: (hoaId?: HoaId) => ["hoas", hoaId, "apartments"] as const,
+    cases: (hoaId?: HoaId) => ["hoas", hoaId, "cases"] as const,
+    contacts: (hoaId?: HoaId) => ["hoas", hoaId, "contacts"] as const,
+    subsidy: (hoaId?: HoaId) => ["hoas", hoaId, "subsidy"] as const,
     communicationNotes: (hoaId: HoaId) =>
       ["hoas", hoaId, "communication-notes"] as const
   },

@@ -10,11 +10,11 @@ import {
 } from "@amsterdam/design-system-react"
 import { PageHeading, SectionHeading } from "app/components"
 import MapView from "app/components/MapView/MapView"
-import { useHomeownerAssociationByBagId } from "app/api/hooks"
 import {
   useHomeownerAssociation,
+  useHomeownerAssociationByBagId,
   useHomeownerAssociationSubsidy
-} from "app/state/rest"
+} from "app/api/hooks"
 import HoaDescription from "./HoaDescription"
 import HoaCases from "./HoaCases"
 import HoaOwners from "./HoaOwners"
@@ -90,14 +90,13 @@ export const AddressPage: React.FC = () => {
   const hoaIdNumber = hoaId ? Number(hoaId) : undefined
   const { data: dataByBagId, isLoading: isLoadingByBagId } =
     useHomeownerAssociationByBagId(bagId)
-  // The HOA stays while it loads again after a change: otherwise its tab would
-  // go for a moment, with everything that is being edited there.
-  const [dataByHoaId, { isBusy: isLoadingByHoaId }] = useHomeownerAssociation(
-    hoaIdNumber,
-    { keepUsingInvalidCache: true }
-  )
+  const { data: dataByHoaId, isLoading: isLoadingByHoaId } =
+    useHomeownerAssociation(hoaIdNumber, {
+      // When there is no such HOA, this page says so itself.
+      globalErrorToast: (error) => error.status !== 404
+    })
   const hoa = bagId ? dataByBagId : dataByHoaId
-  const [dataSubsidy] = useHomeownerAssociationSubsidy(hoa?.id)
+  const { data: dataSubsidy } = useHomeownerAssociationSubsidy(hoa?.id)
   const [searchParams] = useSearchParams()
 
   const hasId = bagId || hoaId

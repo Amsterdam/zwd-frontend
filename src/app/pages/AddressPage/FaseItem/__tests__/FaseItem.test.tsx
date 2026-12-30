@@ -11,19 +11,20 @@ const fases = [
   { id: 12, name: "Fase 1: Verkenning", position: 1, color: "green" }
 ] as const
 
-const { useHomeownerAssociation, execPatch, showToast } = vi.hoisted(() => ({
+const { useHomeownerAssociation, mutate, showToast } = vi.hoisted(() => ({
   useHomeownerAssociation: vi.fn(),
-  execPatch: vi.fn(),
+  mutate: vi.fn(),
   showToast: vi.fn()
 }))
 
+const succeed = (_data: unknown, options: { onSuccess: () => void }) =>
+  options.onSuccess()
+
 vi.mock("app/api/hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useFases: () => ({ data: sortFases([...fases]) })
-}))
-vi.mock("app/state/rest", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  useHomeownerAssociation
+  useFases: () => ({ data: sortFases([...fases]) }),
+  useHomeownerAssociation,
+  useUpdateHomeownerAssociation: () => ({ mutate, isPending: false })
 }))
 
 vi.mock("app/components/toasts/useToast", () => ({
@@ -34,10 +35,9 @@ const renderItem = (
   fase: (typeof fases)[number] | null,
   change: object = { fase_changed_at: null, fase_changed_by: null }
 ) => {
-  useHomeownerAssociation.mockReturnValue([
-    { id: 7, name: "VvE Voorbeeld", fase, ...change },
-    { execPatch }
-  ])
+  useHomeownerAssociation.mockReturnValue({
+    data: { id: 7, name: "VvE Voorbeeld", fase, ...change }
+  })
   render(
     <DataList>
       <FaseItem hoaId={7} />
@@ -49,7 +49,7 @@ const getSelect = () => screen.getByLabelText("In welke fase zit deze VvE?")
 
 describe("FaseItem", () => {
   beforeEach(() => {
-    execPatch.mockReset()
+    mutate.mockReset()
     showToast.mockReset()
   })
 
@@ -121,7 +121,7 @@ describe("FaseItem", () => {
   })
 
   it("does not open while the HOA loads", () => {
-    useHomeownerAssociation.mockReturnValue([undefined, { execPatch }])
+    useHomeownerAssociation.mockReturnValue({ data: undefined })
     render(
       <DataList>
         <FaseItem hoaId={7} />
@@ -152,7 +152,7 @@ describe("FaseItem", () => {
   })
 
   it("saves the chosen fase and goes back to the value", async () => {
-    execPatch.mockResolvedValue({ id: 7 })
+    mutate.mockImplementation(succeed)
     renderItem(fases[0])
 
     fireEvent.click(screen.getByRole("button", { name: "Wijzigen fase" }))
@@ -165,7 +165,7 @@ describe("FaseItem", () => {
         title: "Fase opgeslagen"
       })
     )
-    expect(execPatch).toHaveBeenCalledWith({ fase: 15 })
+    expect(mutate).toHaveBeenCalledWith({ fase: 15 }, expect.anything())
     expect(screen.queryByRole("combobox")).toBeNull()
     // The focus moves in an effect, after the response.
     await waitFor(() =>
@@ -176,7 +176,7 @@ describe("FaseItem", () => {
   })
 
   it("removes the fase with 'Geen fase'", async () => {
-    execPatch.mockResolvedValue({ id: 7 })
+    mutate.mockImplementation(succeed)
     renderItem(fases[0])
 
     fireEvent.click(screen.getByRole("button", { name: "Wijzigen fase" }))
@@ -189,11 +189,10 @@ describe("FaseItem", () => {
         title: "Fase verwijderd"
       })
     )
-    expect(execPatch).toHaveBeenCalledWith({ fase: null })
+    expect(mutate).toHaveBeenCalledWith({ fase: null }, expect.anything())
   })
 
   it("keeps the select without a toast when saving fails", async () => {
-    execPatch.mockResolvedValue(undefined)
     renderItem(null)
 
     fireEvent.click(screen.getByRole("button", { name: "Wijzigen fase" }))
@@ -202,7 +201,7 @@ describe("FaseItem", () => {
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Opslaan" })).toBeEnabled()
     )
-    expect(execPatch).toHaveBeenCalled()
+    expect(mutate).toHaveBeenCalled()
     expect(showToast).not.toHaveBeenCalled()
     expect(getSelect()).toBeVisible()
   })
@@ -214,7 +213,7 @@ describe("FaseItem", () => {
     fireEvent.change(getSelect(), { target: { value: "15" } })
     fireEvent.click(screen.getByRole("button", { name: "Annuleren" }))
 
-    expect(execPatch).not.toHaveBeenCalled()
+    expect(mutate).not.toHaveBeenCalled()
     expect(screen.getByText("Fase 2: Advies")).toBeVisible()
     expect(screen.getByRole("button", { name: "Wijzigen fase" })).toHaveFocus()
   })

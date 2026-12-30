@@ -2,6 +2,8 @@ import { useCallback, useEffect, useContext } from "react"
 
 import { ApiContext } from "../provider/ApiProvider"
 import { ApiGroup } from "../index"
+import { queryClient } from "app/api/queryClient"
+import { queryKeys } from "app/api/queryKeys"
 import useRequestWrapper, { RequestError } from "./useRequestWrapper"
 
 type GetOptions = {
@@ -77,6 +79,12 @@ const useApiRequest = <Schema, Payload = Partial<Schema>>({
           url,
           payload
         ) //TODO any used to be unknown
+
+        // Until the cases use TanStack Query too: a change of a case also
+        // changes its HOA (its cases, and its contacts for a new case).
+        if (isMutateOptions(options)) {
+          void queryClient.invalidateQueries({ queryKey: queryKeys.hoas.all })
+        }
 
         if (
           isGetOptions(options) ||

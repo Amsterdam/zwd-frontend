@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react"
 import { Dialog } from "@amsterdam/design-system-react"
 import { useDialog } from "app/hooks"
 import {
@@ -8,7 +9,7 @@ import {
   TextInputField,
   DateInputField
 } from "app/components"
-import { useHomeownerAssociationContactsCreateOrUpdate } from "app/state/rest"
+import { useCreateOrUpdateContacts } from "app/api/hooks"
 import {
   CUSTOM_ROLE,
   OPTIONS_ROLE_FUNCTIONS
@@ -84,44 +85,56 @@ export const AddOrEditHoaContactDialog: React.FC<Props> = ({
   contact
 }) => {
   const { closeDialog } = useDialog(dialogId)
-  const [, { execPost }] = useHomeownerAssociationContactsCreateOrUpdate(hoaId)
+  const { mutate: saveContacts, isPending } = useCreateOrUpdateContacts(hoaId)
   const { showToast } = useToast()
 
-  const defaultValues = resolveDefaultValues(mode, contact)
+  // Memoized: the form is reset when it gets another object, so not on every
+  // render (e.g. when saving failed).
+  const defaultValues = useMemo(
+    () => resolveDefaultValues(mode, contact),
+    [mode, contact]
+  )
+  // A new form after a contact is added: empty for the next one.
+  const [addedCount, setAddedCount] = useState(0)
 
   const onSubmit = (values: FormValues) => {
     const roleValue = resolveSubmittedRole(values, contact?.role)
 
-    void execPost({
-      contacts: [
-        {
-          ...(mode === FormMode.EDIT && contact ? { id: contact.id } : {}),
-          fullname: values.fullname,
-          email: values.email,
-          phone: values.phone,
-          role: roleValue as string,
-          is_primary: values.is_primary ?? false,
-          course_date: values.course_date || null
+    const isAdd = mode === FormMode.ADD
+    saveContacts(
+      {
+        contacts: [
+          {
+            ...(mode === FormMode.EDIT && contact ? { id: contact.id } : {}),
+            fullname: values.fullname,
+            email: values.email,
+            phone: values.phone,
+            role: roleValue as string,
+            is_primary: values.is_primary ?? false,
+            course_date: values.course_date || null
+          }
+        ]
+      },
+      {
+        // On an error the dialog stays open, with what was filled in.
+        onSuccess: () => {
+          closeDialog()
+          if (isAdd) setAddedCount((count) => count + 1)
+          showToast({
+            severity: "success",
+            title: isAdd
+              ? "Contactpersoon toegevoegd"
+              : "Contactpersoon opgeslagen",
+            description: (
+              <>
+                <strong>{values.fullname}</strong>{" "}
+                {isAdd ? "is toegevoegd." : "is opgeslagen."}
+              </>
+            )
+          })
         }
-      ]
-    }).then((response) => {
-      const isAdd = mode === FormMode.ADD
-      // On an error the response is empty: the dialog stays open, without a toast.
-      if (!response) return
-      closeDialog()
-      showToast({
-        severity: "success",
-        title: isAdd
-          ? "Contactpersoon toegevoegd"
-          : "Contactpersoon opgeslagen",
-        description: (
-          <>
-            <strong>{values.fullname}</strong>{" "}
-            {isAdd ? "is toegevoegd." : "is opgeslagen."}
-          </>
-        )
-      })
-    })
+      }
+    )
   }
 
   const heading =
@@ -131,7 +144,11 @@ export const AddOrEditHoaContactDialog: React.FC<Props> = ({
 
   return (
     <Dialog id={dialogId} heading={heading}>
-      <Form<FormValues> defaultValues={defaultValues} onSubmit={onSubmit}>
+      <Form<FormValues>
+        key={addedCount}
+        defaultValues={defaultValues}
+        onSubmit={onSubmit}
+      >
         <TextInputField
           name="fullname"
           id={`${dialogId}_fullname`}
@@ -187,6 +204,7 @@ export const AddOrEditHoaContactDialog: React.FC<Props> = ({
           name="actions"
           okText={okText}
           cancelText="Annuleren"
+          loading={isPending}
           onCancel={closeDialog}
         />
       </Form>

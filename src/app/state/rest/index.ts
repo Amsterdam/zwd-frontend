@@ -1,4 +1,4 @@
-export type ApiGroup = "cases" | "hoas" | "tasks"
+export type ApiGroup = "cases" | "tasks"
 
 export type Options = {
   keepUsingInvalidCache?: boolean
@@ -7,5 +7,4 @@ export type Options = {
 }
 
 export * from "./cases"
-export * from "./hoa"
 export * from "./tasks"

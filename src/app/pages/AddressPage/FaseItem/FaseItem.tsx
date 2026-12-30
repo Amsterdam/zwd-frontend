@@ -11,8 +11,11 @@ import {
 } from "@amsterdam/design-system-react"
 import { EditIcon } from "@amsterdam/design-system-react-icons"
 import { FaseBadge } from "app/components/FaseBadge/FaseBadge"
-import { useFases } from "app/api/hooks"
-import { useHomeownerAssociation } from "app/state/rest"
+import {
+  useFases,
+  useHomeownerAssociation,
+  useUpdateHomeownerAssociation
+} from "app/api/hooks"
 import { useToast } from "app/components/toasts/useToast"
 import { formatDate } from "app/utils"
 
@@ -27,13 +30,12 @@ const SELECT_ID = "hoa-fase"
  * does not fit in an item of a Data List. One select needs no more than state.
  */
 export const FaseItem: React.FC<{ hoaId: number }> = ({ hoaId }) => {
-  const [hoa, { execPatch }] = useHomeownerAssociation(hoaId)
+  const { data: hoa } = useHomeownerAssociation(hoaId)
+  const { mutate: updateHoa, isPending } = useUpdateHomeownerAssociation(hoaId)
   const { data: fases } = useFases()
   const [isEditing, setIsEditing] = useState(false)
   // The id of the chosen fase, or "" for none.
   const [value, setValue] = useState("")
-  // Once: a second click while saving would save again.
-  const [isSaving, setIsSaving] = useState(false)
   const { showToast } = useToast()
 
   // The focus goes to the select, and back to "Wijzigen" when done; not on
@@ -64,17 +66,19 @@ export const FaseItem: React.FC<{ hoaId: number }> = ({ hoaId }) => {
 
   const onSave = () => {
     const id = value === "" ? null : Number(value)
-    setIsSaving(true)
-    void execPatch({ fase: id }).then((response) => {
-      setIsSaving(false)
-      // On an error the response is empty: the select stays, without a toast.
-      if (!response) return
-      setIsEditing(false)
-      showToast({
-        severity: "success",
-        title: id === null ? "Fase verwijderd" : "Fase opgeslagen"
-      })
-    })
+    updateHoa(
+      { fase: id },
+      {
+        // On an error the select stays, with what was chosen.
+        onSuccess: () => {
+          setIsEditing(false)
+          showToast({
+            severity: "success",
+            title: id === null ? "Fase verwijderd" : "Fase opgeslagen"
+          })
+        }
+      }
+    )
   }
 
   return (
@@ -101,7 +105,7 @@ export const FaseItem: React.FC<{ hoaId: number }> = ({ hoaId }) => {
                 ))}
               </Select>
               <Row gap="small" wrap>
-                <Button onClick={onSave} disabled={isSaving}>
+                <Button onClick={onSave} disabled={isPending}>
                   Opslaan
                 </Button>
                 <Button variant="secondary" onClick={() => setIsEditing(false)}>

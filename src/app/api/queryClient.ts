@@ -5,7 +5,7 @@ import { mapApiErrorToToast } from "app/api/utils/mapApiErrorToToast"
 import { showToastOutsideReact } from "app/components/toasts/toastBridge"
 
 /** Whether an error gets the global toast: never, or not for some errors. */
-type GlobalErrorToast = boolean | ((error: ApiError) => boolean)
+export type GlobalErrorToast = boolean | ((error: ApiError) => boolean)
 
 /**
  * Meta options queries/mutations can pass to opt out of the global error

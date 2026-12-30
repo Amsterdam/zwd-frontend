@@ -1,5 +1,6 @@
 import { ConfirmationDialog } from "app/components"
-import { useHomeownerAssociationContactDelete } from "app/state/rest"
+import { useDeleteContact } from "app/api/hooks"
+import { useDialog } from "app/hooks"
 import { useToast } from "app/components/toasts/useToast"
 
 type Contact = components["schemas"]["Contact"]
@@ -15,17 +16,18 @@ export const DeleteHoaContactDialog: React.FC<Props> = ({
   hoaId,
   contact
 }) => {
-  const [, { execDelete }] = useHomeownerAssociationContactDelete(
+  const { mutate: deleteContact, isPending } = useDeleteContact(
     hoaId,
     contact.id
   )
-
+  const { closeDialog } = useDialog(dialogId)
   const { showToast } = useToast()
 
   const onConfirm = () =>
-    void execDelete().then((response) => {
-      // On an error the response is empty: then no toast.
-      if (response)
+    deleteContact(undefined, {
+      // On an error the dialog stays open.
+      onSuccess: () => {
+        closeDialog()
         showToast({
           severity: "success",
           title: "Contactpersoon verwijderd",
@@ -35,6 +37,7 @@ export const DeleteHoaContactDialog: React.FC<Props> = ({
             </>
           )
         })
+      }
     })
 
   return (
@@ -49,6 +52,7 @@ export const DeleteHoaContactDialog: React.FC<Props> = ({
       }
       onOk={onConfirm}
       onOkText="Verwijderen"
+      isPending={isPending}
     />
   )
 }

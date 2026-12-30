@@ -9,6 +9,8 @@ const useHomeownerAssociations = vi.fn()
 vi.mock("react-oidc-context", () => ({ useAuth: () => ({}) }))
 vi.mock("app/api/hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  useHomeownerAssociations: (...args: unknown[]) =>
+    useHomeownerAssociations(...args),
   useDistricts: () => ({ data: ["Centrum", "Noord"] }),
   useNeighborhoods: () => ({ data: [] }),
   useAdvisorsList: () => ({ data: [] }),
@@ -22,8 +24,6 @@ vi.mock("app/api/hooks", async (importOriginal) => ({
 }))
 vi.mock("app/state/rest", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useHomeownerAssociations: (...args: unknown[]) =>
-    useHomeownerAssociations(...args),
   useCaseCloseReasons: () => [[]]
 }))
 
@@ -46,10 +46,10 @@ const renderPage = (url: string) => {
 describe("HoasPage", () => {
   beforeEach(() => {
     window.sessionStorage.clear()
-    useHomeownerAssociations.mockReturnValue([
-      { count: 1, results: [{ id: 7, name: "VvE Voorbeeld" }] },
-      { isBusy: false }
-    ])
+    useHomeownerAssociations.mockReturnValue({
+      data: { count: 1, results: [{ id: 7, name: "VvE Voorbeeld" }] },
+      isLoading: false
+    })
   })
 
   it("sorts on the name by default, so the pages are stable", () => {
@@ -113,8 +113,8 @@ describe("HoasPage", () => {
   })
 
   it("shows the fase and the tags when you choose them in Kolomweergave", () => {
-    useHomeownerAssociations.mockReturnValue([
-      {
+    useHomeownerAssociations.mockReturnValue({
+      data: {
         count: 2,
         results: [
           {
@@ -129,8 +129,8 @@ describe("HoasPage", () => {
           { id: 8, name: "VvE Leeg", fase: null, tags: [] }
         ]
       },
-      { isBusy: false }
-    ])
+      isLoading: false
+    })
     renderPage("/vve")
     const getHeaders = () =>
       screen.getAllByRole("columnheader").map((th) => th.textContent)

@@ -1,4 +1,4 @@
-import type { HoasQuery } from "app/state/rest/hoa"
+import type { HoasQuery } from "app/api/hooks/hoas"
 import { PAGE_SIZES } from "app/components/Filters/PageSizeFilter/PageSizeFilter"
 import { createUrlFilters, type OverviewFilters } from "app/routing/urlFilters"
 

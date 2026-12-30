@@ -3,7 +3,7 @@ import { Column, Grid } from "@amsterdam/design-system-react"
 import { Table, PageHeading, ActiveFilters } from "app/components"
 import { ContextValues } from "app/state/context/ValueProvider"
 import { useNavigateWithModifier } from "app/hooks"
-import { useHomeownerAssociations } from "app/state/rest"
+import { useHomeownerAssociations } from "app/api/hooks"
 import { RestoreLastSearch } from "app/routing/RestoreLastSearch"
 import getColumns from "./columns"
 import HoasFilters from "./HoasFilters"
@@ -20,7 +20,7 @@ const Hoas: React.FC = () => {
   const { columnsVisible } = useContext(ContextValues)["hoas"]
   const { filters, update } = useHoasFilters()
   const navigateWithModifier = useNavigateWithModifier()
-  const [dataSource, { isBusy }] = useHomeownerAssociations(filters)
+  const { data: dataSource, isLoading } = useHomeownerAssociations(filters)
 
   // The last known number stays while the next page or filter loads.
   const [count, setCount] = useState(0)
@@ -58,7 +58,7 @@ const Hoas: React.FC = () => {
           <Table
             columns={columns}
             data={dataSource?.results ?? []}
-            loading={isBusy}
+            loading={isLoading}
             // As many as a page has, so the table keeps its height.
             numLoadingRows={Math.min(filters.pagination.pageSize, 25)}
             emptyPlaceholder="Er zijn geen VvE's gevonden voor de gekozen filters."

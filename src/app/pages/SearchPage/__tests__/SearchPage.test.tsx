@@ -8,14 +8,10 @@ const useHomeownerAssociationSearch = vi.fn()
 
 vi.mock("app/api/hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useBagPdok: (...args: unknown[]) => useBagPdok(...args)
-}))
-vi.mock("app/state/rest", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
+  useBagPdok: (searchString?: string) => useBagPdok(searchString),
   useHomeownerAssociationSearch: (...args: unknown[]) =>
     useHomeownerAssociationSearch(...args)
 }))
-
 const renderPage = (url: string) => {
   const router = createMemoryRouter(
     [
@@ -41,10 +37,12 @@ describe("SearchPage", () => {
       },
       isLoading: false
     })
-    useHomeownerAssociationSearch.mockReturnValue([
-      [{ votIdentificatie: "0400", brkVveStatutaireNaam: "VvE Voorbeeld" }],
-      { isBusy: false }
-    ])
+    useHomeownerAssociationSearch.mockReturnValue({
+      data: [
+        { votIdentificatie: "0400", brkVveStatutaireNaam: "VvE Voorbeeld" }
+      ],
+      isLoading: false
+    })
   })
 
   it("asks for at least 3 characters", () => {
@@ -83,6 +81,21 @@ describe("SearchPage", () => {
       "(maximaal 25 getoond)"
     )
   })
+
+  it.each(["", "&zoekOp=vve"])(
+    "says that the search failed, not that nothing was found (%s)",
+    (param) => {
+      const failed = { data: undefined, isLoading: false, isError: true }
+      useBagPdok.mockReturnValue(failed)
+      useHomeownerAssociationSearch.mockReturnValue(failed)
+      renderPage(`/zoeken?zoekterm=Amstel${param}`)
+
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Zoeken is niet gelukt."
+      )
+      expect(screen.queryByText(/^Geen .* gevonden/)).toBeNull()
+    }
+  )
 
   it("searches on the name of a HOA with the switch", () => {
     const router = renderPage("/zoeken?zoekterm=Voorbeeld")

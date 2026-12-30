@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import qs from "qs"
 import { useApiFetch } from "app/api/useApiFetch"
 import { queryKeys } from "app/api/queryKeys"
+import type { GlobalErrorToast } from "app/api/queryClient"
 
 // These are external APIs: never send the user's token (authenticated: false).
 
@@ -32,7 +33,11 @@ const constructQuery = (searchString?: string): string =>
   )
 
 // The pdok /suggest endpoint is used to get the address details by search string
-export const useBagPdok = (searchString?: string) => {
+export const useBagPdok = (
+  searchString?: string,
+  /** False when the page itself says that the search failed. */
+  { globalErrorToast = true }: { globalErrorToast?: GlobalErrorToast } = {}
+) => {
   const fetch = useApiFetch()
 
   return useQuery({
@@ -42,6 +47,7 @@ export const useBagPdok = (searchString?: string) => {
         `${PDOK_URL}/suggest${constructQuery(searchString)}`,
         { authenticated: false }
       ),
-    enabled: searchString !== undefined
+    enabled: searchString !== undefined,
+    meta: { globalErrorToast }
   })
 }

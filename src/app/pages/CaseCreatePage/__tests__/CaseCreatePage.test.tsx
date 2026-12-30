@@ -15,9 +15,12 @@ const { useHomeownerAssociation, execPost, showToast } = vi.hoisted(() => ({
   showToast: vi.fn()
 }))
 
+vi.mock("app/api/hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useHomeownerAssociation
+}))
 vi.mock("app/state/rest", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useHomeownerAssociation,
   useCaseCreate: () => [undefined, { execPost }]
 }))
 
@@ -37,16 +40,16 @@ const renderPage = (search = "") =>
 
 describe("CaseCreatePage", () => {
   beforeEach(() => {
-    useHomeownerAssociation.mockReturnValue([
-      {
+    useHomeownerAssociation.mockReturnValue({
+      data: {
         id: 7,
         name: "VvE Voorbeeld",
         is_small: false,
         district: "nieuw-west",
         wijk: "kolenkit"
       },
-      { isBusy: false }
-    ])
+      isLoading: false
+    })
   })
 
   it("shows the HOA, with where it is, beside the form", () => {
@@ -81,7 +84,10 @@ describe("CaseCreatePage", () => {
   })
 
   it("shows skeletons while the HOA loads", () => {
-    useHomeownerAssociation.mockReturnValue([undefined, { isBusy: true }])
+    useHomeownerAssociation.mockReturnValue({
+      data: undefined,
+      isLoading: true
+    })
     renderPage()
 
     expect(screen.queryByText("Wat is de aanvraagdatum?")).toBeNull()
