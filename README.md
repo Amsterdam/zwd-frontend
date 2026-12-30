@@ -78,9 +78,3 @@ npm run format:check
 npm test
 npm run build
 ```
-
-# Directory tree structure
-
-```typescript
-tree -I "node_modules|.next|.git" -L 10 > directory-tree.txt
-```
