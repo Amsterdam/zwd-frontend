@@ -6,7 +6,7 @@ import {
   type ColumnType
 } from "app/components"
 import { useURLState } from "app/hooks"
-import { useHomeownerAssociationApartments } from "app/state/rest"
+import { useHomeownerAssociationApartments } from "app/api/hooks"
 import {
   parseSorting,
   serializeSorting,
@@ -46,7 +46,9 @@ type Props = {
 
 /** The apartments of a HOA, with their owners: a tab of the HOA page. */
 export const HoaApartments: React.FC<Props> = ({ hoa }) => {
-  const [apartments, { isBusy }] = useHomeownerAssociationApartments(hoa.id)
+  const { data: apartments, isLoading } = useHomeownerAssociationApartments(
+    hoa.id
+  )
   // In the URL, like the order of the overviews ("sorteer").
   const [sort, setSort] = useURLState("sorteer", "")
   const sorting = parseSorting(sort)
@@ -76,7 +78,7 @@ export const HoaApartments: React.FC<Props> = ({ hoa }) => {
       <Table<Apartment>
         columns={columns}
         data={data}
-        loading={isBusy}
+        loading={isLoading}
         emptyPlaceholder="Er zijn geen woningen gevonden."
         pagination={{ pageSize: 100 }}
       />

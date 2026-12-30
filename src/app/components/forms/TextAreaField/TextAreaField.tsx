@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useId } from "react"
 import type {
   FieldValues,
   RegisterOptions,
@@ -27,6 +27,8 @@ export const TextAreaField: React.FC<Props> = ({
   const { formState, register, watch } =
     formMethods as UseFormReturn<FieldValues>
   const hasError = !!formState?.errors?.[name]
+  // Unique: the same field can be in several dialogs on one page.
+  const id = useId()
   const formValues = watch()
   const isVisible = shouldShow ? shouldShow(formValues) : true
 
@@ -36,11 +38,11 @@ export const TextAreaField: React.FC<Props> = ({
 
   return (
     <Field>
-      <Label htmlFor={name} optional={!validation?.required}>
+      <Label htmlFor={id} optional={!validation?.required}>
         {label}
       </Label>
       <TextArea
-        id={name}
+        id={id}
         rows={rows}
         invalid={hasError}
         resize="vertical"

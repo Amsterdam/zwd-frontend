@@ -14,7 +14,7 @@ import {
   useHomeownerAssociation,
   useHomeownerAssociationByBagId,
   useHomeownerAssociationSubsidy
-} from "app/state/rest"
+} from "app/api/hooks"
 import HoaDescription from "./HoaDescription"
 import HoaCases from "./HoaCases"
 import HoaOwners from "./HoaOwners"
@@ -88,19 +88,19 @@ const LoadingTab: React.FC = () => (
 export const AddressPage: React.FC = () => {
   const { bagId, hoaId } = useParams<{ bagId: string; hoaId: string }>()
   const hoaIdNumber = hoaId ? Number(hoaId) : undefined
-  const [dataByBagId, { isBusy }] = useHomeownerAssociationByBagId(bagId)
-  // The HOA stays while it loads again after a change: otherwise its tab would
-  // go for a moment, with everything that is being edited there.
-  const [dataByHoaId, { isBusy: isLoading }] = useHomeownerAssociation(
-    hoaIdNumber,
-    { keepUsingInvalidCache: true }
-  )
+  const { data: dataByBagId, isLoading: isLoadingByBagId } =
+    useHomeownerAssociationByBagId(bagId)
+  const { data: dataByHoaId, isLoading: isLoadingByHoaId } =
+    useHomeownerAssociation(hoaIdNumber, {
+      // When there is no such HOA, this page says so itself.
+      globalErrorToast: (error) => error.status !== 404
+    })
   const hoa = bagId ? dataByBagId : dataByHoaId
-  const [dataSubsidy] = useHomeownerAssociationSubsidy(hoa?.id)
+  const { data: dataSubsidy } = useHomeownerAssociationSubsidy(hoa?.id)
   const [searchParams] = useSearchParams()
 
   const hasId = bagId || hoaId
-  const loading = isBusy || isLoading
+  const loading = isLoadingByBagId || isLoadingByHoaId
   const tabParam = searchParams.get(TAB_PARAM)
 
   if (!hasId) return <PageHeading label="VvE-details" />

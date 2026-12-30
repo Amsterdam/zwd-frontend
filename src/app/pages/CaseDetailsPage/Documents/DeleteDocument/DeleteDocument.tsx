@@ -1,6 +1,6 @@
 import { IconButton } from "@amsterdam/design-system-react"
 import { TrashBinIcon } from "@amsterdam/design-system-react-icons"
-import { useCaseDocumentDelete } from "app/state/rest"
+import { useCaseDocumentDelete } from "app/api/hooks"
 import { ConfirmationDialog } from "app/components"
 import { useDialog } from "app/hooks"
 import { useToast } from "app/components/toasts/useToast"
@@ -10,16 +10,20 @@ type Props = {
 }
 
 export const DeleteDocument: React.FC<Props> = ({ record }) => {
-  const [, { execDelete }] = useCaseDocumentDelete(record.case, record.id)
+  const { mutate: deleteDocument, isPending } = useCaseDocumentDelete(
+    record.case,
+    record.id
+  )
   const dialogId = `confirmation-dialog-${record.id}`
-  const { openDialog } = useDialog(dialogId)
+  const { openDialog, closeDialog } = useDialog(dialogId)
 
   const { showToast } = useToast()
 
-  const deleteDocument = () =>
-    void execDelete().then((response) => {
-      // On an error the response is empty: then no toast.
-      if (response)
+  const onConfirm = () =>
+    deleteDocument(undefined, {
+      // On an error the dialog stays open.
+      onSuccess: () => {
+        closeDialog()
         showToast({
           severity: "success",
           title: "Document verwijderd",
@@ -29,6 +33,7 @@ export const DeleteDocument: React.FC<Props> = ({ record }) => {
             </>
           )
         })
+      }
     })
 
   return (
@@ -49,8 +54,9 @@ export const DeleteDocument: React.FC<Props> = ({ record }) => {
             <strong>&quot;{record.name}&quot;</strong> wilt verwijderen?
           </span>
         }
-        onOk={deleteDocument}
+        onOk={onConfirm}
         onOkText="Verwijderen"
+        isPending={isPending}
       />
     </>
   )

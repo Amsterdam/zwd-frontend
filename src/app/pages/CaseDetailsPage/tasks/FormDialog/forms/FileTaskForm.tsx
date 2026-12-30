@@ -2,7 +2,7 @@ import React from "react"
 import { useParams } from "react-router-dom"
 import { Paragraph } from "@amsterdam/design-system-react"
 import { Form, FormActionButtons, FileInputField } from "app/components"
-import { useCase } from "app/state/rest"
+import { useCase } from "app/api/hooks"
 import type { ComletedTaskFormData } from "./CompletedTaskForm"
 
 type FileVariables = {
@@ -31,7 +31,7 @@ export const FileTaskForm: React.FC<Props> = ({
    * If the case has been migrated, the file is no longer required.
    * The task can be completed with the generic task complete endpoint.
    */
-  const [caseData] = useCase(Number(caseId))
+  const { data: caseData } = useCase(Number(caseId))
   const formItem = form[0]
   const required = caseData?.legacy_id ? false : formItem.required
 

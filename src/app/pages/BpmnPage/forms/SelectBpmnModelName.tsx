@@ -1,5 +1,5 @@
 // SelectBpmnModelName.tsx
-import { useBpmnModelNames } from "app/state/rest"
+import { useBpmnModelNames } from "app/api/hooks"
 import { Field, Label, Select } from "@amsterdam/design-system-react"
 import { formatWorkflowType } from "app/utils"
 
@@ -9,7 +9,7 @@ type Props = {
 }
 
 export const SelectBpmnModelName: React.FC<Props> = ({ value, onSelect }) => {
-  const [modelNames, { isBusy }] = useBpmnModelNames()
+  const { data: modelNames, isLoading } = useBpmnModelNames()
   const names = modelNames ?? []
 
   return (
@@ -19,11 +19,11 @@ export const SelectBpmnModelName: React.FC<Props> = ({ value, onSelect }) => {
         id="bpmn-model"
         value={value ?? ""}
         // While the options load, the field keeps its place.
-        disabled={isBusy}
+        disabled={isLoading}
         onChange={(e) => onSelect(e.target.value)}
       >
         <Select.Option key="placeholder" value="">
-          {isBusy ? "Laden..." : "Selecteer naam"}
+          {isLoading ? "Laden..." : "Selecteer naam"}
         </Select.Option>
         {names.map((name) => (
           <Select.Option key={name} value={name}>

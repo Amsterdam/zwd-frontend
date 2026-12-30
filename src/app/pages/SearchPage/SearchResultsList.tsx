@@ -1,4 +1,8 @@
-import { LinkList, Paragraph } from "@amsterdam/design-system-react"
+import {
+  ErrorMessage,
+  LinkList,
+  Paragraph
+} from "@amsterdam/design-system-react"
 import { useHref, useLinkClickHandler } from "react-router-dom"
 import { useLinkState } from "app/routing/linkState"
 
@@ -10,6 +14,7 @@ type Props = {
   searchString: string
   results: SearchResult[]
   loading: boolean
+  failed: boolean
   /** E.g. ["adres", "adressen"]. */
   noun: [string, string]
   /** When the search returns at most this many, of more that were found. */
@@ -35,6 +40,7 @@ export const SearchResultsList: React.FC<Props> = ({
   searchString,
   results,
   loading,
+  failed,
   noun: [one, many],
   maxShown,
   total = 0
@@ -47,6 +53,13 @@ export const SearchResultsList: React.FC<Props> = ({
     )
   }
   if (loading) return <Paragraph>Zoeken naar {many}...</Paragraph>
+  if (failed) {
+    return (
+      <ErrorMessage role="alert">
+        Zoeken is niet gelukt. Probeer het later opnieuw.
+      </ErrorMessage>
+    )
+  }
   if (results.length === 0) return <Paragraph>Geen {many} gevonden.</Paragraph>
 
   return (

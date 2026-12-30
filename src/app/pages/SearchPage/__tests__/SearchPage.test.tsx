@@ -6,13 +6,12 @@ import { SearchPage } from "../SearchPage"
 const useBagPdok = vi.fn()
 const useHomeownerAssociationSearch = vi.fn()
 
-vi.mock("app/state/rest", async (importOriginal) => ({
+vi.mock("app/api/hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useBagPdok: (...args: unknown[]) => useBagPdok(...args),
+  useBagPdok: (searchString?: string) => useBagPdok(searchString),
   useHomeownerAssociationSearch: (...args: unknown[]) =>
     useHomeownerAssociationSearch(...args)
 }))
-
 const renderPage = (url: string) => {
   const router = createMemoryRouter(
     [
@@ -27,8 +26,8 @@ const renderPage = (url: string) => {
 
 describe("SearchPage", () => {
   beforeEach(() => {
-    useBagPdok.mockReturnValue([
-      {
+    useBagPdok.mockReturnValue({
+      data: {
         response: {
           docs: [
             { adresseerbaarobject_id: "0363", weergavenaam: "Amstel 1" },
@@ -36,12 +35,14 @@ describe("SearchPage", () => {
           ]
         }
       },
-      { isBusy: false }
-    ])
-    useHomeownerAssociationSearch.mockReturnValue([
-      [{ votIdentificatie: "0400", brkVveStatutaireNaam: "VvE Voorbeeld" }],
-      { isBusy: false }
-    ])
+      isLoading: false
+    })
+    useHomeownerAssociationSearch.mockReturnValue({
+      data: [
+        { votIdentificatie: "0400", brkVveStatutaireNaam: "VvE Voorbeeld" }
+      ],
+      isLoading: false
+    })
   })
 
   it("asks for at least 3 characters", () => {
@@ -65,21 +66,36 @@ describe("SearchPage", () => {
   })
 
   it("says when there are more addresses than are shown", () => {
-    useBagPdok.mockReturnValue([
-      {
+    useBagPdok.mockReturnValue({
+      data: {
         response: {
           numFound: 40,
           docs: [{ adresseerbaarobject_id: "0363", weergavenaam: "Amstel 1" }]
         }
       },
-      { isBusy: false }
-    ])
+      isLoading: false
+    })
     renderPage("/zoeken?zoekterm=Amstel")
 
     expect(screen.getByText(/gevonden voor “Amstel”/)).toHaveTextContent(
       "(maximaal 25 getoond)"
     )
   })
+
+  it.each(["", "&zoekOp=vve"])(
+    "says that the search failed, not that nothing was found (%s)",
+    (param) => {
+      const failed = { data: undefined, isLoading: false, isError: true }
+      useBagPdok.mockReturnValue(failed)
+      useHomeownerAssociationSearch.mockReturnValue(failed)
+      renderPage(`/zoeken?zoekterm=Amstel${param}`)
+
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Zoeken is niet gelukt."
+      )
+      expect(screen.queryByText(/^Geen .* gevonden/)).toBeNull()
+    }
+  )
 
   it("searches on the name of a HOA with the switch", () => {
     const router = renderPage("/zoeken?zoekterm=Voorbeeld")

@@ -1,3 +1,4 @@
+import { useId } from "react"
 import type {
   FieldValues,
   RegisterOptions,
@@ -31,12 +32,14 @@ export const FileInputField: React.FC<Props> = ({
   formMethods = {}
 }) => {
   const { formState, register } = formMethods as UseFormReturn<FieldValues>
+  // Unique: the same field can be in several dialogs on one page.
+  const id = useId()
   const hasError = !!formState?.errors?.[name]
   const errorMessage = formState?.errors?.[name]?.message as string
 
   return (
     <Field invalid={hasError}>
-      <Label htmlFor={name}>{label}</Label>
+      <Label htmlFor={id}>{label}</Label>
       <Paragraph size="small">
         De volgende bestandstypes zijn toegestaan: PDF, Word-documenten,
         tekstbestanden en afbeeldingen in PNG- en JPEG-formaat. De maximale
@@ -44,7 +47,7 @@ export const FileInputField: React.FC<Props> = ({
       </Paragraph>
       <FileInput
         aria-invalid={hasError || undefined}
-        id={name}
+        id={id}
         accept={ACCEPTED_FILE_TYPES}
         {...(register
           ? register(name, {

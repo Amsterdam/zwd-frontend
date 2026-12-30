@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom"
 import { Grid, Skeleton } from "@amsterdam/design-system-react"
-import { useCase } from "app/state/rest"
-import { isNotFoundError } from "app/state/rest/utils/isNotFoundError"
+import { useCase } from "app/api/hooks"
+import { normalizeApiError } from "app/api/utils/normalizeApiError"
 import { NotFoundPage } from "app/pages/NotFoundPage/NotFoundPage"
 import { PageHeading, SectionHeading } from "app/components"
 import CaseEvents from "./CaseEvents/CaseEvents"
@@ -23,13 +23,11 @@ export const CaseDetailsPage: React.FC = () => {
   const { caseId } = useParams()
   const id = Number(caseId)
   const isValidId = Number.isInteger(id) && id > 0
-  const [data, { isBusy }, errors] = useCase(isValidId ? id : undefined)
+  const { data: caseItem, error } = useCase(isValidId ? id : undefined)
 
-  if (!isValidId || isNotFoundError(errors)) {
+  if (!isValidId || (error && normalizeApiError(error).status === 404)) {
     return <NotFoundPage />
   }
-
-  const caseItem = isBusy ? undefined : data
 
   return (
     <>

@@ -1,6 +1,6 @@
 import React from "react"
 import { Field, Label } from "@amsterdam/design-system-react"
-import { useAdvisorsList } from "app/state/rest"
+import { useAdvisorsList } from "app/api/hooks"
 import { MultiSelectField } from "app/components/MultiSelectField/MultiSelectField"
 import styles from "../filters.module.css"
 
@@ -10,7 +10,7 @@ type Props = {
 }
 
 export const AdvisorFilter: React.FC<Props> = ({ value, onChangeFilter }) => {
-  const [advisors] = useAdvisorsList()
+  const { data: advisors } = useAdvisorsList()
 
   const options: Option[] =
     advisors?.map((adv) => ({

@@ -1,6 +1,6 @@
 import React, { useEffect } from "react"
 import { Field, Label, Select } from "@amsterdam/design-system-react"
-import { useTaskNames } from "app/state/rest"
+import { useTaskNames } from "app/api/hooks"
 import styles from "../filters.module.css"
 
 type Props = {
@@ -12,7 +12,7 @@ export const TaskNameFilter: React.FC<Props> = ({
   onChangeFilter,
   value: taskName
 }) => {
-  const [taskNames] = useTaskNames()
+  const { data: taskNames } = useTaskNames()
 
   // If the currently selected taskName is no longer available in options after updating a task
   // and invalidating the cache, reset it to "Alle taken" to avoid a stale, non-existent filter value.

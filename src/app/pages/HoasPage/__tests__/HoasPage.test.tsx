@@ -1,27 +1,28 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { render, screen, fireEvent, within } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router-dom"
+import { ToastProvider } from "app/components/toasts/ToastProvider"
 import ValueProvider from "app/state/context/ValueProvider"
 import { HoasPage } from "../HoasPage"
 
 const useHomeownerAssociations = vi.fn()
 
 vi.mock("react-oidc-context", () => ({ useAuth: () => ({}) }))
-vi.mock("app/state/rest", async (importOriginal) => ({
+vi.mock("app/api/hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  useCaseCloseReasons: () => ({ data: [] }),
   useHomeownerAssociations: (...args: unknown[]) =>
     useHomeownerAssociations(...args),
-  useDistricts: () => [["Centrum", "Noord"]],
-  useNeighborhoods: () => [[]],
-  useAdvisorsList: () => [[]],
-  useCaseCloseReasons: () => [[]],
-  useFases: () => [
-    [
+  useDistricts: () => ({ data: ["Centrum", "Noord"] }),
+  useNeighborhoods: () => ({ data: [] }),
+  useAdvisorsList: () => ({ data: [] }),
+  useFases: () => ({
+    data: [
       { id: 1, name: "Fase 0: Geen contact", position: 0 },
       { id: 3, name: "Fase 2: Advies", position: 2 }
     ]
-  ],
-  useTags: () => [[{ id: 4, name: "ALV" }]]
+  }),
+  useTags: () => ({ data: [{ id: 4, name: "ALV" }] })
 }))
 
 const renderPage = (url: string) => {
@@ -34,7 +35,9 @@ const renderPage = (url: string) => {
   )
   render(
     <ValueProvider>
-      <RouterProvider router={router} />
+      <ToastProvider>
+        <RouterProvider router={router} />
+      </ToastProvider>
     </ValueProvider>
   )
   return router
@@ -43,10 +46,10 @@ const renderPage = (url: string) => {
 describe("HoasPage", () => {
   beforeEach(() => {
     window.sessionStorage.clear()
-    useHomeownerAssociations.mockReturnValue([
-      { count: 1, results: [{ id: 7, name: "VvE Voorbeeld" }] },
-      { isBusy: false }
-    ])
+    useHomeownerAssociations.mockReturnValue({
+      data: { count: 1, results: [{ id: 7, name: "VvE Voorbeeld" }] },
+      isLoading: false
+    })
   })
 
   it("sorts on the name by default, so the pages are stable", () => {
@@ -110,8 +113,8 @@ describe("HoasPage", () => {
   })
 
   it("shows the fase and the tags when you choose them in Kolomweergave", () => {
-    useHomeownerAssociations.mockReturnValue([
-      {
+    useHomeownerAssociations.mockReturnValue({
+      data: {
         count: 2,
         results: [
           {
@@ -126,8 +129,8 @@ describe("HoasPage", () => {
           { id: 8, name: "VvE Leeg", fase: null, tags: [] }
         ]
       },
-      { isBusy: false }
-    ])
+      isLoading: false
+    })
     renderPage("/vve")
     const getHeaders = () =>
       screen.getAllByRole("columnheader").map((th) => th.textContent)

@@ -9,16 +9,16 @@ import {
 import { createMemoryRouter, RouterProvider } from "react-router-dom"
 import { CaseCreatePage } from "../CaseCreatePage"
 
-const { useHomeownerAssociation, execPost, showToast } = vi.hoisted(() => ({
+const { useHomeownerAssociation, mutate, showToast } = vi.hoisted(() => ({
   useHomeownerAssociation: vi.fn(),
-  execPost: vi.fn(),
+  mutate: vi.fn(),
   showToast: vi.fn()
 }))
 
-vi.mock("app/state/rest", async (importOriginal) => ({
+vi.mock("app/api/hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useHomeownerAssociation,
-  useCaseCreate: () => [undefined, { execPost }]
+  useCaseCreate: () => ({ mutate, isPending: false })
 }))
 
 vi.mock("app/components/toasts/useToast", () => ({
@@ -37,16 +37,16 @@ const renderPage = (search = "") =>
 
 describe("CaseCreatePage", () => {
   beforeEach(() => {
-    useHomeownerAssociation.mockReturnValue([
-      {
+    useHomeownerAssociation.mockReturnValue({
+      data: {
         id: 7,
         name: "VvE Voorbeeld",
         is_small: false,
         district: "nieuw-west",
         wijk: "kolenkit"
       },
-      { isBusy: false }
-    ])
+      isLoading: false
+    })
   })
 
   it("shows the HOA, with where it is, beside the form", () => {
@@ -81,7 +81,10 @@ describe("CaseCreatePage", () => {
   })
 
   it("shows skeletons while the HOA loads", () => {
-    useHomeownerAssociation.mockReturnValue([undefined, { isBusy: true }])
+    useHomeownerAssociation.mockReturnValue({
+      data: undefined,
+      isLoading: true
+    })
     renderPage()
 
     expect(screen.queryByText("Wat is de aanvraagdatum?")).toBeNull()
@@ -89,8 +92,7 @@ describe("CaseCreatePage", () => {
   })
 
   it("shows a toast when the case could not be created", async () => {
-    // On an error the request resolves without a response.
-    execPost.mockResolvedValue(undefined)
+    mutate.mockImplementation((_data, { onError }) => onError())
     renderPage("?dummydata=true")
 
     const submit = screen.getByRole("button", { name: "Zaak aanmaken" })
@@ -105,5 +107,28 @@ describe("CaseCreatePage", () => {
         })
       )
     )
+  })
+
+  it("goes to the new case", async () => {
+    mutate.mockImplementation((_data, { onSuccess }) => onSuccess({ id: 12 }))
+    const router = createMemoryRouter(
+      [
+        { path: "/vve/:hoaId/zaken/nieuw", element: <CaseCreatePage /> },
+        { path: "/zaken/:caseId", element: <p>De zaak</p> }
+      ],
+      { initialEntries: ["/vve/7/zaken/nieuw?dummydata=true"] }
+    )
+    render(<RouterProvider router={router} />)
+
+    const submit = screen.getByRole("button", { name: "Zaak aanmaken" })
+    await waitFor(() => expect(submit).toBeEnabled())
+    fireEvent.click(submit)
+
+    expect(await screen.findByText("De zaak")).toBeVisible()
+    expect(router.state.location.pathname).toBe("/zaken/12")
+    expect(showToast).toHaveBeenCalledWith({
+      severity: "success",
+      title: "Zaak aangemaakt"
+    })
   })
 })

@@ -1,4 +1,4 @@
-import type { CasesQuery } from "app/state/rest/cases"
+import type { CasesQuery } from "app/api/hooks/cases"
 import { PAGE_SIZES } from "app/components/Filters/PageSizeFilter/PageSizeFilter"
 import { createUrlFilters, type OverviewFilters } from "app/routing/urlFilters"
 

@@ -4,10 +4,10 @@ import { createMemoryRouter, RouterProvider } from "react-router-dom"
 import { ImportPage } from "../ImportPage"
 import ImportResult from "../ImportResult"
 
-vi.mock("app/state/rest", async (importOriginal) => ({
+vi.mock("app/api/hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useLetterImport: () => [undefined, { execPost: vi.fn() }],
-  useCourseParticipantImport: () => [undefined, { execPost: vi.fn() }]
+  useLetterImport: () => ({ mutate: vi.fn(), isPending: false }),
+  useCourseParticipantImport: () => ({ mutate: vi.fn(), isPending: false })
 }))
 
 vi.mock("app/components/toasts/useToast", () => ({

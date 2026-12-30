@@ -1,5 +1,8 @@
-import { useBagPdok, useHomeownerAssociationSearch } from "app/state/rest"
-import { BAG_PDOK_MAX_RESULTS } from "app/state/rest/bagPdok"
+import {
+  BAG_PDOK_MAX_RESULTS,
+  useBagPdok,
+  useHomeownerAssociationSearch
+} from "app/api/hooks"
 import { MIN_SEARCH_LENGTH, SearchResultsList } from "./SearchResultsList"
 
 type Props = {
@@ -10,8 +13,9 @@ const isValid = (searchString: string) =>
   searchString.length >= MIN_SEARCH_LENGTH
 
 export const AddressSearchResults: React.FC<Props> = ({ searchString }) => {
-  const [data, { isBusy }] = useBagPdok(
-    isValid(searchString) ? searchString : undefined
+  const { data, isLoading, isError } = useBagPdok(
+    isValid(searchString) ? searchString : undefined,
+    { globalErrorToast: false }
   )
 
   // Only addresses with a bagId.
@@ -27,7 +31,8 @@ export const AddressSearchResults: React.FC<Props> = ({ searchString }) => {
     <SearchResultsList
       searchString={searchString}
       results={results}
-      loading={isBusy}
+      loading={isLoading}
+      failed={isError}
       noun={["adres", "adressen"]}
       maxShown={BAG_PDOK_MAX_RESULTS}
       total={data?.response?.numFound}
@@ -36,7 +41,7 @@ export const AddressSearchResults: React.FC<Props> = ({ searchString }) => {
 }
 
 export const HoaSearchResults: React.FC<Props> = ({ searchString }) => {
-  const [data, { isBusy }] = useHomeownerAssociationSearch(
+  const { data, isLoading, isError } = useHomeownerAssociationSearch(
     isValid(searchString) ? searchString : undefined
   )
 
@@ -52,7 +57,8 @@ export const HoaSearchResults: React.FC<Props> = ({ searchString }) => {
     <SearchResultsList
       searchString={searchString}
       results={results}
-      loading={isBusy}
+      loading={isLoading}
+      failed={isError}
       noun={["VvE", "VvE's"]}
     />
   )

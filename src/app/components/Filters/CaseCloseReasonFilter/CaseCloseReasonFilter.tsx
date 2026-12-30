@@ -1,6 +1,6 @@
 import React from "react"
 import { Field, Label } from "@amsterdam/design-system-react"
-import { useCaseCloseReasons } from "app/state/rest"
+import { useCaseCloseReasons } from "app/api/hooks"
 import { MultiSelectField } from "app/components/MultiSelectField/MultiSelectField"
 import styles from "../filters.module.css"
 
@@ -13,7 +13,7 @@ export const CaseCloseReasonFilter: React.FC<Props> = ({
   onChangeFilter,
   value
 }) => {
-  const [reasons] = useCaseCloseReasons()
+  const { data: reasons } = useCaseCloseReasons()
 
   const options: Option[] =
     reasons?.map((reason) => ({

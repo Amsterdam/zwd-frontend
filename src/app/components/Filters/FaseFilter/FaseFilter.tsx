@@ -1,6 +1,6 @@
 import React from "react"
 import { Field, Label } from "@amsterdam/design-system-react"
-import { useFases } from "app/state/rest"
+import { useFases } from "app/api/hooks"
 import { MultiSelectField } from "app/components/MultiSelectField/MultiSelectField"
 import styles from "../filters.module.css"
 
@@ -11,7 +11,7 @@ type Props = {
 }
 
 export const FaseFilter: React.FC<Props> = ({ value, onChangeFilter }) => {
-  const [fases] = useFases()
+  const { data: fases } = useFases()
 
   const options: Option[] =
     fases?.map(({ id, name }) => ({ value: String(id), label: name })) || []

@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react"
 import { PageHeading, Form, FormActionButtons } from "app/components"
-import { useLetterImport, useCourseParticipantImport } from "app/state/rest"
+import { useLetterImport, useCourseParticipantImport } from "app/api/hooks"
 import {
   Button,
   Column,
@@ -65,12 +65,16 @@ export const ImportPage: React.FC = () => {
     null
   )
   const [error, setError] = useState<string | null>(null)
-  const [isSubmitting, setIsSubmitting] = useState(false)
   const userFullName = useUserFullName()
 
-  const [, { execPost: execLetterImport }] = useLetterImport({ lazy: true })
-  const [, { execPost: execCourseParticipantImport }] =
-    useCourseParticipantImport({ lazy: true })
+  const letterImport = useLetterImport()
+  const courseParticipantImport = useCourseParticipantImport()
+  const imports = {
+    letters: letterImport,
+    "course-participants": courseParticipantImport
+  }
+  const isSubmitting =
+    letterImport.isPending || courseParticipantImport.isPending
 
   const importConfig = importType ? importTypeRegistry[importType] : null
 
@@ -80,42 +84,22 @@ export const ImportPage: React.FC = () => {
     [importConfig, userFullName]
   )
 
-  const onSubmit = async (data: ImportFormData) => {
+  const onSubmit = (data: ImportFormData) => {
     if (!importType || !importConfig) {
       setError("Selecteer een import type")
       return
     }
 
-    setIsSubmitting(true)
     setError(null)
     setImportResult(null)
 
-    const formData = importConfig.buildFormData(data as ImportFormData)
-
-    let response: unknown
-    if (importType === "letters") {
-      response = await execLetterImport(
-        formData as unknown as Partial<ImportResultData>
-      )
-    } else if (importType === "course-participants") {
-      response = await execCourseParticipantImport(
-        formData as unknown as Partial<ImportResultData>
-      )
-    } else {
-      throw new Error("Onbekend import type")
-    }
-
-    const result =
-      (response as { data?: ImportResultData })?.data ??
-      (response as ImportResultData)
-    if (result) {
-      setImportResult(result)
-      window.scrollTo({ top: 0, behavior: "smooth" })
-    } else {
-      setError("Er is een fout opgetreden bij het importeren")
-    }
-
-    setIsSubmitting(false)
+    imports[importType].mutate(importConfig.buildFormData(data), {
+      onSuccess: (result) => {
+        setImportResult(result as ImportResultData)
+        window.scrollTo({ top: 0, behavior: "smooth" })
+      },
+      onError: () => setError("Er is een fout opgetreden bij het importeren")
+    })
   }
 
   const handleReset = () => {

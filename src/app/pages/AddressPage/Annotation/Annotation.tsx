@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react"
 import { Button, Paragraph } from "@amsterdam/design-system-react"
-import { useHomeownerAssociation } from "app/state/rest"
+import {
+  useHomeownerAssociation,
+  useUpdateHomeownerAssociation
+} from "app/api/hooks"
 import {
   SectionHeading,
   TextAreaField,
@@ -16,7 +19,8 @@ type FormValues = {
 }
 
 export const Annotation: React.FC<{ hoaId: number }> = ({ hoaId }) => {
-  const [data, { execPatch }] = useHomeownerAssociation(hoaId)
+  const { data } = useHomeownerAssociation(hoaId)
+  const { mutate: updateHoa, isPending } = useUpdateHomeownerAssociation(hoaId)
   const [isEditing, setIsEditing] = useState(false)
   const { showToast } = useToast()
 
@@ -25,6 +29,13 @@ export const Annotation: React.FC<{ hoaId: number }> = ({ hoaId }) => {
       data?.annotation?.length &&
       data?.annotation?.length > 0 &&
       data?.annotation,
+    [data?.annotation]
+  )
+
+  // Memoized: the form is reset when it gets another object, so not on every
+  // render (e.g. when saving failed).
+  const defaultValues = useMemo(
+    () => ({ annotation: data?.annotation }),
     [data?.annotation]
   )
 
@@ -40,17 +51,18 @@ export const Annotation: React.FC<{ hoaId: number }> = ({ hoaId }) => {
         return
       }
     }
-    void execPatch(values).then((response) => {
-      // On an error the response is empty: the form stays open, without a toast.
-      if (!response) return
-      setIsEditing(false)
-      showToast({
-        severity: "success",
-        title:
-          values.annotation === null
-            ? "Aantekening verwijderd"
-            : "Aantekening opgeslagen"
-      })
+    updateHoa(values, {
+      // On an error the form stays open, with what was filled in.
+      onSuccess: () => {
+        setIsEditing(false)
+        showToast({
+          severity: "success",
+          title:
+            values.annotation === null
+              ? "Aantekening verwijderd"
+              : "Aantekening opgeslagen"
+        })
+      }
     })
   }
 
@@ -80,7 +92,7 @@ export const Annotation: React.FC<{ hoaId: number }> = ({ hoaId }) => {
       />
       {isEditing ? (
         <Form<FormValues>
-          defaultValues={{ annotation: data?.annotation }}
+          defaultValues={defaultValues}
           onSubmit={onSubmit}
           formGrid={{ narrow: 4, medium: 8, wide: 12 }}
         >
@@ -96,6 +108,7 @@ export const Annotation: React.FC<{ hoaId: number }> = ({ hoaId }) => {
             name="actions"
             okText="Opslaan"
             cancelText="Annuleren"
+            loading={isPending}
             onCancel={toggleEdit}
           />
         </Form>

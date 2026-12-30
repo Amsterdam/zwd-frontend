@@ -1,3 +1,4 @@
+import { useId } from "react"
 import type {
   FieldValues,
   RegisterOptions,
@@ -14,6 +15,7 @@ type Props = {
 }
 
 export const CheckboxField: React.FC<Props> = ({
+  id,
   name,
   label,
   validation = {},
@@ -22,12 +24,14 @@ export const CheckboxField: React.FC<Props> = ({
 }) => {
   const { formState, register } = formMethods as UseFormReturn<FieldValues>
   const error = formState?.errors?.[name]
+  // Unique: the same field can be in several dialogs on one page.
+  const uniqueId = useId()
   const hasError = !!error
 
   return (
     <Field>
       <Checkbox
-        id={name}
+        id={id ?? uniqueId}
         invalid={hasError}
         {...(register ? register(name, validation) : {})}
         {...rest}

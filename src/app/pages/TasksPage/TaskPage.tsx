@@ -2,7 +2,7 @@ import { useContext, useMemo, useState } from "react"
 import { Column, Grid } from "@amsterdam/design-system-react"
 import { useNavigateWithModifier } from "app/hooks"
 import { PageHeading, Table, ActiveFilters } from "app/components"
-import { useTasks } from "app/state/rest"
+import { useTasks } from "app/api/hooks"
 import { ContextValues } from "app/state/context/ValueProvider"
 import { RestoreLastSearch } from "app/routing/RestoreLastSearch"
 import getColumns from "./columns"
@@ -20,7 +20,7 @@ const Tasks: React.FC = () => {
   const { columnsVisible } = useContext(ContextValues)["tasks"]
   const { filters, update } = useTasksFilters()
   const navigateWithModifier = useNavigateWithModifier()
-  const [dataSource, { isBusy }] = useTasks(filters)
+  const { data: dataSource, isLoading } = useTasks(filters)
 
   // The last known number stays while the next page or filter loads.
   const [count, setCount] = useState(0)
@@ -58,7 +58,7 @@ const Tasks: React.FC = () => {
           <Table
             columns={columns}
             data={dataSource?.results ?? []}
-            loading={isBusy}
+            loading={isLoading}
             // As many as a page has, so the table keeps its height.
             numLoadingRows={Math.min(filters.pagination.pageSize, 25)}
             emptyPlaceholder="Er zijn geen taken gevonden voor de gekozen filters."

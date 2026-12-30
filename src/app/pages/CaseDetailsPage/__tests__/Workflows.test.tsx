@@ -8,10 +8,10 @@ const task = (id: number, name: string, due_date: string) => ({
   due_date
 })
 
-vi.mock("app/state/rest", async (importOriginal) => ({
+vi.mock("app/api/hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useWorkflows: () => [
-    [
+  useWorkflows: () => ({
+    data: [
       {
         id: 1,
         tasks: [
@@ -21,8 +21,8 @@ vi.mock("app/state/rest", async (importOriginal) => ({
       },
       { id: 2, tasks: [task(3, "Notitie toevoegen", "2026-12-08")] }
     ],
-    { isBusy: false }
-  ]
+    isLoading: false
+  })
 }))
 
 // The cells with a guard or a button: not what is tested here.

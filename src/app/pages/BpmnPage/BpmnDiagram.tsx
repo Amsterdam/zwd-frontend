@@ -1,5 +1,5 @@
 import { Skeleton } from "@amsterdam/design-system-react"
-import { useBpmnFile } from "app/state/rest"
+import { useBpmnFile } from "app/api/hooks"
 import BpmnDiagramViewer from "./BpmnDiagramViewer/BpmnDiagramViewer"
 import styles from "./BpmnDiagramViewer/BpmnDiagramViewer.module.css"
 
@@ -14,9 +14,9 @@ export const BpmnDiagram: React.FC<Props> = ({
   version,
   currentTaskSpecs
 }) => {
-  const [xml, { isBusy }] = useBpmnFile(model, version)
+  const { data: xml, isLoading } = useBpmnFile(model, version)
 
-  if (isBusy) {
+  if (isLoading) {
     // As large as the diagram, so nothing moves once it is there.
     return (
       <Skeleton>

@@ -1,14 +1,14 @@
 import { Button } from "@amsterdam/design-system-react"
 import { DownloadIcon } from "@amsterdam/design-system-react-icons"
-import { useCase, useHomeownerAssociation } from "app/state/rest"
+import { useCase, useHomeownerAssociation } from "app/api/hooks"
 import createPdf from "./createPdf"
 
 export const DownloadPdf: React.FC<{
   caseId: components["schemas"]["Case"]["id"]
 }> = ({ caseId }) => {
-  const [caseData] = useCase(caseId)
+  const { data: caseData } = useCase(caseId)
   const hoaId = caseData?.homeowner_association?.id
-  const [hoaData] = useHomeownerAssociation(hoaId)
+  const { data: hoaData } = useHomeownerAssociation(hoaId)
   return (
     caseData &&
     hoaData && (

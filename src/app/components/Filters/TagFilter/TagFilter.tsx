@@ -1,6 +1,6 @@
 import React from "react"
 import { Field, Label } from "@amsterdam/design-system-react"
-import { useTags } from "app/state/rest"
+import { useTags } from "app/api/hooks"
 import { MultiSelectField } from "app/components/MultiSelectField/MultiSelectField"
 import styles from "../filters.module.css"
 
@@ -11,7 +11,7 @@ type Props = {
 }
 
 export const TagFilter: React.FC<Props> = ({ value, onChangeFilter }) => {
-  const [tags] = useTags()
+  const { data: tags } = useTags()
 
   const options: Option[] =
     tags?.map(({ id, name }) => ({ value: String(id), label: name })) || []

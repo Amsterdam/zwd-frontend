@@ -3,15 +3,15 @@ import { render, screen, fireEvent, within } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router-dom"
 import { HoaApartments } from "../HoaApartments"
 
-vi.mock("app/state/rest", async (importOriginal) => ({
+vi.mock("app/api/hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useHomeownerAssociationApartments: () => [
-    [
+  useHomeownerAssociationApartments: () => ({
+    data: [
       { straatnaam: "Zeedijk", huisnummer: 1, postcode: "1012AA" },
       { straatnaam: "Amstel", huisnummer: 3, postcode: "1017AB" }
     ],
-    { isBusy: false }
-  ]
+    isLoading: false
+  })
 }))
 
 const hoa = {

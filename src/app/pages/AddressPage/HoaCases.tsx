@@ -3,7 +3,7 @@ import { Button, Column } from "@amsterdam/design-system-react"
 import { PlusIcon } from "@amsterdam/design-system-react-icons"
 import { useNavigate } from "react-router-dom"
 import { ColumnType, LinkButton, Table, SectionHeading } from "app/components"
-import { useHomeownerAssociationCases } from "app/state/rest"
+import { useHomeownerAssociationCases } from "app/api/hooks"
 import { useNavigateWithModifier } from "app/hooks"
 import { useLinkState } from "app/routing/linkState"
 import { formatDate } from "app/utils"
@@ -56,7 +56,7 @@ const openColumns = columns.filter((column) => column.dataIndex !== "end_date")
 const closedColumns = columns.filter((column) => column.dataIndex !== "updated")
 
 export const HoaCases: React.FC<Props> = ({ hoaId }) => {
-  const [cases, { isBusy }] = useHomeownerAssociationCases(hoaId)
+  const { data: cases, isLoading } = useHomeownerAssociationCases(hoaId)
   const navigate = useNavigate()
   const linkState = useLinkState()
   const navigateWithModifier = useNavigateWithModifier()
@@ -96,7 +96,7 @@ export const HoaCases: React.FC<Props> = ({ hoaId }) => {
           data={openCases}
           columns={openColumns}
           emptyPlaceholder="Geen open zaken gevonden"
-          loading={isBusy}
+          loading={isLoading}
           onClickRow={handleRowClick}
         />
       </section>

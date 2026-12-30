@@ -1,6 +1,6 @@
 import { useContext, useMemo, useState } from "react"
 import { Column, Grid } from "@amsterdam/design-system-react"
-import { useCases } from "app/state/rest"
+import { useCases } from "app/api/hooks"
 import { Table, PageHeading, ActiveFilters } from "app/components"
 import { ContextValues } from "app/state/context/ValueProvider"
 import { useNavigateWithModifier } from "app/hooks"
@@ -20,7 +20,7 @@ const Cases: React.FC = () => {
   const { columnsVisible } = useContext(ContextValues)["cases"]
   const { filters, update } = useCasesFilters()
   const navigateWithModifier = useNavigateWithModifier()
-  const [dataSource, { isBusy }] = useCases(filters)
+  const { data: dataSource, isLoading } = useCases(filters)
 
   // The last known number stays while the next page or filter loads.
   const [count, setCount] = useState(0)
@@ -58,7 +58,7 @@ const Cases: React.FC = () => {
           <Table
             columns={columns}
             data={dataSource?.results ?? []}
-            loading={isBusy}
+            loading={isLoading}
             // As many as a page has, so the table keeps its height.
             numLoadingRows={Math.min(filters.pagination.pageSize, 25)}
             emptyPlaceholder="Er zijn geen zaken gevonden voor de gekozen filters."

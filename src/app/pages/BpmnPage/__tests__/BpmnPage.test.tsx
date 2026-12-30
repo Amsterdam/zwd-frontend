@@ -8,20 +8,20 @@ const rest = vi.hoisted(() => ({
   fileBusy: true
 }))
 
-vi.mock("app/state/rest", async (importOriginal) => ({
+vi.mock("app/api/hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useBpmnModelNames: () => [
-    rest.modelNamesBusy ? undefined : ["sluiten"],
-    { isBusy: rest.modelNamesBusy }
-  ],
-  useBpmnModels: () => [
-    ["0.2.0", "0.10.0", "0.9.0"].map((version) => ({
+  useBpmnModelNames: () => ({
+    data: rest.modelNamesBusy ? undefined : ["sluiten"],
+    isLoading: rest.modelNamesBusy
+  }),
+  useBpmnModels: () => ({
+    data: ["0.2.0", "0.10.0", "0.9.0"].map((version) => ({
       model: "sluiten",
       version
     })),
-    { isBusy: false }
-  ],
-  useBpmnFile: () => [undefined, { isBusy: rest.fileBusy }]
+    isLoading: false
+  }),
+  useBpmnFile: () => ({ data: undefined, isLoading: rest.fileBusy })
 }))
 
 // bpmn-js needs a real browser (SVG layout); the page is what is tested here.

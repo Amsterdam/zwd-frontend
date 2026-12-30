@@ -1,6 +1,5 @@
 import { useCallback } from "react"
 import { useAuth } from "react-oidc-context"
-import axios, { AxiosError, AxiosResponse } from "axios"
 
 /**
  * Validates that the input is a Blob.
@@ -58,21 +57,16 @@ export const useFetchFile = (fileUrl: string) => {
   const auth = useAuth()
   const token = auth.user?.access_token
 
+  // Not useApiFetch: that reads the response as text, and this is a file.
   const fetchFile = useCallback(async () => {
-    try {
-      const response: AxiosResponse = await axios.get(fileUrl, {
-        responseType: "blob", // Important to ensure the file is received as a blob
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      })
-      return response.data as Blob
-    } catch (error: unknown) {
-      const axiosError = error as AxiosError
-      const err = new Error(axiosError.message)
-
-      throw err
+    const response = await fetch(fileUrl, {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+    // Otherwise the error of the API would be saved as the file.
+    if (!response.ok) {
+      throw new Error(`Request failed with status code ${response.status}`)
     }
+    return response.blob()
   }, [token, fileUrl])
 
   return fetchFile

@@ -1,4 +1,4 @@
-import { useWorkflows } from "app/state/rest"
+import { useWorkflows } from "app/api/hooks"
 import { Table } from "app/components"
 import getColumns from "./columns"
 
@@ -11,10 +11,10 @@ type Props = {
  * means nothing to the user. The first due date first.
  */
 export const Workflows: React.FC<Props> = ({ caseId }) => {
-  const [data, { isBusy }] = useWorkflows(caseId)
+  const { data, isLoading } = useWorkflows(caseId)
   const columns = getColumns(caseId)
 
-  if (isBusy) {
+  if (isLoading) {
     return <Table columns={columns} loading numLoadingRows={3} />
   }
 

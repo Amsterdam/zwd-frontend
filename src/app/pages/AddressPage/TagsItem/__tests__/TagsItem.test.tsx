@@ -9,16 +9,20 @@ const tags = [
   { id: 9, name: "Nieuwsbrief" }
 ]
 
-const { useHomeownerAssociation, execPatch, showToast } = vi.hoisted(() => ({
+const { useHomeownerAssociation, mutate, showToast } = vi.hoisted(() => ({
   useHomeownerAssociation: vi.fn(),
-  execPatch: vi.fn(),
+  mutate: vi.fn(),
   showToast: vi.fn()
 }))
 
-vi.mock("app/state/rest", async (importOriginal) => ({
+const succeed = (_data: unknown, options: { onSuccess: () => void }) =>
+  options.onSuccess()
+
+vi.mock("app/api/hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  useTags: () => ({ data: tags }),
   useHomeownerAssociation,
-  useTags: () => [tags, { isBusy: false }]
+  useUpdateHomeownerAssociation: () => ({ mutate, isPending: false })
 }))
 
 vi.mock("app/components/toasts/useToast", () => ({
@@ -46,10 +50,9 @@ const mockLayout = () => {
 }
 
 const renderItem = (hoaTags?: typeof tags) => {
-  useHomeownerAssociation.mockReturnValue([
-    hoaTags && { id: 7, name: "VvE Voorbeeld", tags: hoaTags },
-    { execPatch }
-  ])
+  useHomeownerAssociation.mockReturnValue({
+    data: hoaTags && { id: 7, name: "VvE Voorbeeld", tags: hoaTags }
+  })
   render(
     <DataList>
       <TagsItem hoaId={7} />
@@ -72,7 +75,7 @@ describe("TagsItem", () => {
 
   beforeEach(() => {
     isWide = true
-    execPatch.mockReset().mockResolvedValue(undefined)
+    mutate.mockReset()
     showToast.mockReset()
   })
 
@@ -99,7 +102,7 @@ describe("TagsItem", () => {
   })
 
   it("saves the tags of the HOA with the added one", async () => {
-    execPatch.mockResolvedValue({ id: 7 })
+    mutate.mockImplementation(succeed)
     renderItem([tags[0]])
 
     click("Wijzigen tags")
@@ -113,7 +116,7 @@ describe("TagsItem", () => {
         title: "Tags opgeslagen"
       })
     )
-    expect(execPatch).toHaveBeenCalledWith({ tags: [4, 9] })
+    expect(mutate).toHaveBeenCalledWith({ tags: [4, 9] }, expect.anything())
     expect(screen.queryByRole("combobox")).toBeNull()
     await waitFor(() =>
       expect(
@@ -130,7 +133,7 @@ describe("TagsItem", () => {
     fireEvent.click(screen.getByRole("option", { name: "Cursus" }))
     click("Opslaan")
 
-    expect(execPatch).toHaveBeenCalledWith({ tags: [4, 2] })
+    expect(mutate).toHaveBeenCalledWith({ tags: [4, 2] }, expect.anything())
   })
 
   it.each([
@@ -151,7 +154,7 @@ describe("TagsItem", () => {
   })
 
   it("removes the last tag", async () => {
-    execPatch.mockResolvedValue({ id: 7 })
+    mutate.mockImplementation(succeed)
     renderItem([tags[0]])
 
     click("Wijzigen tags")
@@ -164,11 +167,10 @@ describe("TagsItem", () => {
         title: "Tags verwijderd"
       })
     )
-    expect(execPatch).toHaveBeenCalledWith({ tags: [] })
+    expect(mutate).toHaveBeenCalledWith({ tags: [] }, expect.anything())
   })
 
   it("keeps the choice without a toast when saving fails", async () => {
-    execPatch.mockResolvedValue(undefined)
     renderItem([])
 
     click("Wijzigen tags")
@@ -178,7 +180,7 @@ describe("TagsItem", () => {
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Opslaan" })).toBeEnabled()
     )
-    expect(execPatch).toHaveBeenCalledWith({ tags: [2] })
+    expect(mutate).toHaveBeenCalledWith({ tags: [2] }, expect.anything())
     expect(showToast).not.toHaveBeenCalled()
     expect(screen.getByText("Cursus")).toBeVisible()
   })
@@ -190,7 +192,7 @@ describe("TagsItem", () => {
     choose("Cursus")
     click("Annuleren")
 
-    expect(execPatch).not.toHaveBeenCalled()
+    expect(mutate).not.toHaveBeenCalled()
     expect(screen.getByText("ALV")).toBeVisible()
   })
 })

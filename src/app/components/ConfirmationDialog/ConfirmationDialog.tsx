@@ -12,6 +12,8 @@ type Props = {
   content?: ReactNode
   onOk: () => void
   onOkText?: string
+  /** The action is busy: it can not be confirmed again. */
+  isPending?: boolean
 }
 
 export const ConfirmationDialog: React.FC<Props> = ({
@@ -19,13 +21,18 @@ export const ConfirmationDialog: React.FC<Props> = ({
   title,
   content,
   onOk,
-  onOkText
+  onOkText,
+  isPending = false
 }) => (
   <Dialog
     id={id}
     footer={
       <ActionGroup>
-        <Button form="ams-dialog-asking-to-confirm-form" onClick={onOk}>
+        <Button
+          form="ams-dialog-asking-to-confirm-form"
+          onClick={onOk}
+          disabled={isPending}
+        >
           {onOkText ?? "Doorgaan"}
         </Button>
         <Button onClick={Dialog.close} variant="secondary">

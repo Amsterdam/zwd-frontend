@@ -2,7 +2,7 @@ import { Badge, Row } from "@amsterdam/design-system-react"
 import { ColumnType, Table, SectionHeading } from "app/components"
 import { CopyEmailButton } from "app/components/CopyEmailButton/CopyEmailButton"
 import { useMemo } from "react"
-import { useHomeownerAssociationContacts } from "app/state/rest"
+import { useHomeownerAssociationContacts } from "app/api/hooks"
 import { formatDate } from "app/utils"
 import DeleteHoaContact from "./DeleteHoaContact/DeleteHoaContact"
 import EditHoaContact from "./EditHoaContact/EditHoaContact"
@@ -15,7 +15,7 @@ type Props = {
 type Contact = components["schemas"]["Contact"]
 
 export const HoaContacts: React.FC<Props> = ({ hoaId }) => {
-  const [contacts, { isBusy }] = useHomeownerAssociationContacts(hoaId)
+  const { data: contacts, isLoading } = useHomeownerAssociationContacts(hoaId)
 
   // A fixed order: by name, A-Z.
   const sortedContacts = useMemo(
@@ -61,7 +61,8 @@ export const HoaContacts: React.FC<Props> = ({ hoaId }) => {
       header: "Acties",
       dataIndex: "actions",
       render: (_, record: Contact) => (
-        <Row gap="small">
+        // The key: see the columns of the communication notes.
+        <Row key={record.id} gap="small">
           <CopyEmailButton email={record.email} name={record.fullname} />
           <EditHoaContact
             hoaId={hoaId}
@@ -85,7 +86,7 @@ export const HoaContacts: React.FC<Props> = ({ hoaId }) => {
         action={<AddHoaContact hoaId={hoaId} />}
       />
       <Table
-        loading={isBusy}
+        loading={isLoading}
         data={sortedContacts}
         columns={columns}
         emptyPlaceholder="Geen contactpersonen gevonden"

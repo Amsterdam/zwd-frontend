@@ -1,6 +1,6 @@
 import React from "react"
 import { Field, Label } from "@amsterdam/design-system-react"
-import { useDistricts } from "app/state/rest"
+import { useDistricts } from "app/api/hooks"
 import { MultiSelectField } from "app/components/MultiSelectField/MultiSelectField"
 import styles from "../filters.module.css"
 
@@ -10,7 +10,7 @@ type Props = {
 }
 
 export const DistrictFilter: React.FC<Props> = ({ value, onChangeFilter }) => {
-  const [districts] = useDistricts()
+  const { data: districts } = useDistricts()
 
   const options: Option[] =
     districts?.map((name) => ({ value: String(name), label: String(name) })) ||

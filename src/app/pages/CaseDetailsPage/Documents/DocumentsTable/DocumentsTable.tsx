@@ -3,7 +3,7 @@ import { useMemo } from "react"
 import { Column, Row } from "@amsterdam/design-system-react"
 import { ColumnType, SortingFilter, Table } from "app/components"
 import { useURLState } from "app/hooks"
-import { useCaseDocuments } from "app/state/rest"
+import { useCaseDocuments } from "app/api/hooks"
 import { formatDate } from "app/utils"
 import DoucumentsActions from "./DocumentActions"
 import {
@@ -28,13 +28,16 @@ const columns: ColumnType<components["schemas"]["CaseDocument"]>[] = [
     header: "",
     dataIndex: "id",
     width: 80,
-    render: (_, record) => <DoucumentsActions record={record} />
+    render: (_, record) => (
+      // The key: see the columns of the communication notes.
+      <DoucumentsActions key={record.id} record={record} />
+    )
   }
 ]
 
 const DocumentsTable: React.FC = () => {
   const { caseId } = useParams()
-  const [documents, { isBusy }] = useCaseDocuments(Number(caseId))
+  const { data: documents, isLoading } = useCaseDocuments(Number(caseId))
   // In the URL, like the order of the overviews ("sorteer").
   const [sort, setSort] = useURLState("sorteer", "")
   const sorting = parseSorting(sort)
@@ -62,7 +65,7 @@ const DocumentsTable: React.FC = () => {
         data={sortedDocuments}
         columns={columns}
         emptyPlaceholder="Geen documenten gevonden"
-        loading={isBusy}
+        loading={isLoading}
       />
     </Column>
   )

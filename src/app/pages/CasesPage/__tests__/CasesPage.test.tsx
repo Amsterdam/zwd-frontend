@@ -1,19 +1,22 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { render, screen, fireEvent } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router-dom"
+import { ToastProvider } from "app/components/toasts/ToastProvider"
 import { CasesPage } from "../CasesPage"
 
 const useCases = vi.fn()
 
 vi.mock("react-oidc-context", () => ({ useAuth: () => ({}) }))
-vi.mock("app/state/rest", async (importOriginal) => ({
+vi.mock("app/api/hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useCases: (...args: unknown[]) => useCases(...args),
-  useAdvisorsList: () => [[]],
-  useCaseCloseReasons: () => [[]],
-  useCaseStatuses: () => [["Open", "Afgesloten"]],
-  useDistricts: () => [["Centrum", "Noord"]],
-  useNeighborhoods: () => [[]]
+  useCaseCloseReasons: () => ({ data: [] }),
+  useAdvisorsList: () => ({ data: [] }),
+  useCaseStatuses: () => ({ data: ["Open", "Afgesloten"] }),
+  useDistricts: () => ({ data: ["Centrum", "Noord"] }),
+  useNeighborhoods: () => ({ data: [] }),
+  useFases: () => ({ data: undefined }),
+  useTags: () => ({ data: undefined })
 }))
 
 const cases = [
@@ -35,14 +38,21 @@ const renderPage = (url: string) => {
     ],
     { initialEntries: [url] }
   )
-  render(<RouterProvider router={router} />)
+  render(
+    <ToastProvider>
+      <RouterProvider router={router} />
+    </ToastProvider>
+  )
   return router
 }
 
 describe("CasesPage", () => {
   beforeEach(() => {
     window.sessionStorage.clear()
-    useCases.mockReturnValue([{ count: 1, results: cases }, { isBusy: false }])
+    useCases.mockReturnValue({
+      data: { count: 1, results: cases },
+      isLoading: false
+    })
   })
 
   it("asks the API for the filters and sorting in the URL", () => {

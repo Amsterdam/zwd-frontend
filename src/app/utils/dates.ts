@@ -11,7 +11,7 @@ export const isValidDate = (dateString: string): boolean =>
 const DEFAULT_DATE_FORMAT = "DD-MM-YYYY"
 const DEFAULT_DATE_FORMAT_TIME = "DD-MM-YYYY HH:mm"
 const DEFAULT_TIME_FORMAT = "HH:mm"
-export const ISO_DATE_FORMAT_TIME = "YYYY-MM-DD HH:mm"
+export const ISO_DATE_FORMAT = "YYYY-MM-DD"
 
 export const formatDate = (
   dateString?: string,

@@ -1,5 +1,5 @@
 import { Column, Paragraph } from "@amsterdam/design-system-react"
-import { useWorkflowInstances } from "app/state/rest"
+import { useWorkflowInstances } from "app/api/hooks"
 import { Table } from "app/components"
 import columns from "./columns"
 
@@ -9,7 +9,7 @@ type Props = {
 
 /** All processes started on a case, the finished ones too. */
 export const WorkflowInstances: React.FC<Props> = ({ caseId }) => {
-  const [data, { isBusy }] = useWorkflowInstances(caseId)
+  const { data, isLoading } = useWorkflowInstances(caseId)
 
   return (
     <Column gap="large">
@@ -21,7 +21,7 @@ export const WorkflowInstances: React.FC<Props> = ({ caseId }) => {
       <Table
         columns={columns}
         data={data}
-        loading={isBusy}
+        loading={isLoading}
         numLoadingRows={3}
         pagination={false}
         emptyPlaceholder="Geen workflow processen beschikbaar."

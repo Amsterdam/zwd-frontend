@@ -1,5 +1,5 @@
 import { Skeleton } from "@amsterdam/design-system-react"
-import { useCaseEvents } from "app/state/rest"
+import { useCaseEvents } from "app/api/hooks"
 import { Timeline } from "app/components"
 
 type Props = {
@@ -8,9 +8,9 @@ type Props = {
 
 /** The history of a case, the newest first. */
 export const CaseEvents: React.FC<Props> = ({ caseId }) => {
-  const [data, { isBusy }] = useCaseEvents(caseId)
+  const { data, isLoading } = useCaseEvents(caseId)
 
-  if (isBusy) {
+  if (isLoading) {
     return (
       <Skeleton>
         <Skeleton.Paragraph lines={4} />

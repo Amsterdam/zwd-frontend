@@ -1,12 +1,19 @@
+import { useState } from "react"
 import dayjs from "dayjs"
 import { Button } from "@amsterdam/design-system-react"
 import { PlusIcon } from "@amsterdam/design-system-react-icons"
 import { useToast } from "app/components/toasts/useToast"
 import { useDialog, useUserFullName } from "app/hooks"
 import { CommunicationNoteDialog } from "./CommunicationNoteDialog"
-import { ISO_DATE_FORMAT_TIME } from "app/utils/dates"
-import { useCommunicationNotes } from "app/state/rest"
+import { ISO_DATE_FORMAT } from "app/utils/dates"
+import { useCreateCommunicationNote } from "app/api/hooks"
 import type { FormValues } from "./types"
+
+const getDefaultValues = (authorName = ""): FormValues => ({
+  date: dayjs().format(ISO_DATE_FORMAT),
+  author_name: authorName,
+  note: ""
+})
 
 type CreateCommunicationNoteProps = {
   hoaId: number
@@ -19,25 +26,30 @@ export const CreateCommunicationNote: React.FC<
   const { openDialog, closeDialog } = useDialog(dialogId)
   const userFullName = useUserFullName()
   const { showToast } = useToast()
-  const [, { execPost }] = useCommunicationNotes(hoaId)
+  const { mutate: createNote, isPending } = useCreateCommunicationNote(hoaId)
 
-  const defaultValues = {
-    date: dayjs().format(ISO_DATE_FORMAT_TIME),
-    author_name: userFullName || "",
-    note: ""
-  }
+  // In the state: the form is reset when it gets another object, so only after
+  // a note is added and not on every render (e.g. when adding it failed).
+  const [defaultValues, setDefaultValues] = useState(() =>
+    getDefaultValues(userFullName)
+  )
 
   const onSubmit = (values: FormValues) => {
-    void execPost({
-      date: dayjs(values.date).toISOString(),
-      author_name: values.author_name,
-      note: values.note
-    }).then((response) => {
-      // On an error the response is empty: the dialog stays open, without a toast.
-      if (!response) return
-      closeDialog()
-      showToast({ severity: "success", title: "Contactmelding toegevoegd" })
-    })
+    createNote(
+      {
+        date: dayjs(values.date).toISOString(),
+        author_name: values.author_name,
+        note: values.note
+      },
+      {
+        // On an error the dialog stays open, with what was filled in.
+        onSuccess: () => {
+          closeDialog()
+          setDefaultValues(getDefaultValues(userFullName))
+          showToast({ severity: "success", title: "Contactmelding toegevoegd" })
+        }
+      }
+    )
   }
 
   return (
@@ -56,6 +68,7 @@ export const CreateCommunicationNote: React.FC<
         heading="Nieuwe contactmelding"
         okText="Toevoegen"
         onSubmit={onSubmit}
+        isPending={isPending}
       />
     </>
   )

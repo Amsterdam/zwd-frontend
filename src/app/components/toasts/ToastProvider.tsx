@@ -1,5 +1,4 @@
-// From zaken-frontend (without its toastBridge: nothing outside React shows
-// a toast here).
+// From zaken-frontend.
 import {
   useCallback,
   useEffect,
@@ -8,6 +7,7 @@ import {
   useState
 } from "react"
 import { ToastContext } from "./ToastContext"
+import { registerToastBridge } from "./toastBridge"
 import { Toast } from "./Toast"
 import type { ToastMessage } from "./types"
 import styles from "./ToastProvider.module.css"
@@ -55,6 +55,10 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
     },
     [removeToast]
   )
+
+  useEffect(() => {
+    registerToastBridge(showToast)
+  }, [showToast])
 
   // The toasts are a popover, so they are in the top layer: an error that
   // comes while a modal dialog is open is shown above it, not under its

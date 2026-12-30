@@ -1,3 +1,4 @@
+import { useId } from "react"
 import type {
   FieldValues,
   RegisterOptions,
@@ -29,13 +30,16 @@ export const SelectField: React.FC<Props> = ({
 }) => {
   const { formState, register } = formMethods as UseFormReturn<FieldValues>
   const error = formState?.errors?.[name]
+  // Unique: the same field can be in several dialogs on one page.
+  const uniqueId = useId()
+  const fieldId = id ?? uniqueId
   const hasError = !!error
 
   return (
     <Field>
-      <Label htmlFor={id ?? name}>{label}</Label>
+      <Label htmlFor={fieldId}>{label}</Label>
       <Select
-        id={id ?? name}
+        id={fieldId}
         invalid={hasError}
         {...(register ? register(name, validation) : {})}
         {...rest}

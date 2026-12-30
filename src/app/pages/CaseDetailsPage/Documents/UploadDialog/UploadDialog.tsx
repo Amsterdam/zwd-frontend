@@ -1,9 +1,8 @@
-import { useCallback, useRef } from "react"
 import { Dialog } from "@amsterdam/design-system-react"
 import { useParams } from "react-router-dom"
 import { Form, FormActionButtons, FileInputField } from "app/components/forms"
-import { useCaseDocumentUpload } from "app/state/rest"
-import type { RequestError } from "app/state/rest/hooks/useRequest"
+import { useCaseDocumentUpload } from "app/api/hooks"
+import { normalizeApiError } from "app/api/utils/normalizeApiError"
 import { useDialog } from "app/hooks"
 import { useToast } from "app/components/toasts/useToast"
 
@@ -21,12 +20,12 @@ type CaseDocumentData = {
 const MIME_TYPE_MISMATCH = "MIME-type does not match file extension"
 
 /** The messages of the backend about the document, if there are any. */
-const getDocumentErrors = (error: RequestError): string[] => {
-  const data = error.response?.data as { document?: unknown } | undefined
-  return Array.isArray(data?.document) ? (data.document as string[]) : []
+const getDocumentErrors = (error: unknown): string[] => {
+  const { document } = normalizeApiError(error) as { document?: unknown }
+  return Array.isArray(document) ? (document as string[]) : []
 }
 
-const getErrorDescription = (error: RequestError, name: string) =>
+const getErrorDescription = (error: unknown, name: string) =>
   getDocumentErrors(error).includes(MIME_TYPE_MISMATCH) ? (
     <>
       Het type bestand <strong>{name}</strong> past niet bij de extensie. Open
@@ -44,43 +43,36 @@ export const UploadDialog: React.FC<Props> = ({ id }) => {
   const { caseId } = useParams()
   const { closeDialog } = useDialog(id)
   const { showToast } = useToast()
-  // The name of the file being uploaded, for the message on an error.
-  const nameRef = useRef("Onbekend")
-
-  const onError = useCallback(
-    (error: RequestError) =>
-      showToast({
-        severity: "error",
-        title: "Document niet toegevoegd",
-        description: getErrorDescription(error, nameRef.current)
-      }),
-    [showToast]
+  const { mutate: uploadDocument, isPending } = useCaseDocumentUpload(
+    Number(caseId)
   )
-  const [, { execPost }] = useCaseDocumentUpload(onError)
 
   const onSubmit = (data: CaseDocumentData) => {
     const name = data.upload[0]?.name ?? "Onbekend"
-    nameRef.current = name
     const formData = new FormData()
     formData.append("case", caseId as string)
     formData.append("name", name)
     formData.append("document", data.upload[0])
-    void execPost(
-      formData as unknown as Partial<components["schemas"]["CaseDocument"]>
-    ).then((response) => {
-      // On an error the response is empty and onError shows a message: the
-      // dialog stays open, so you can try again.
-      if (!response) return
-      closeDialog()
-      showToast({
-        severity: "success",
-        title: "Document toegevoegd",
-        description: (
-          <>
-            <strong>{name}</strong> is toegevoegd.
-          </>
-        )
-      })
+    uploadDocument(formData, {
+      onSuccess: () => {
+        closeDialog()
+        showToast({
+          severity: "success",
+          title: "Document toegevoegd",
+          description: (
+            <>
+              <strong>{name}</strong> is toegevoegd.
+            </>
+          )
+        })
+      },
+      // The dialog stays open, so you can try again.
+      onError: (error) =>
+        showToast({
+          severity: "error",
+          title: "Document niet toegevoegd",
+          description: getErrorDescription(error, name)
+        })
     })
   }
 
@@ -90,6 +82,7 @@ export const UploadDialog: React.FC<Props> = ({ id }) => {
         <FileInputField name="upload" validation={{ required: true }} />
         <FormActionButtons
           okText="Upload"
+          loading={isPending}
           onCancel={Dialog.close}
           name="ACTION_BUTTONS"
         />

@@ -8,7 +8,11 @@ import {
   Skeleton
 } from "@amsterdam/design-system-react"
 import { EditIcon } from "@amsterdam/design-system-react-icons"
-import { useHomeownerAssociation, useTags } from "app/state/rest"
+import {
+  useTags,
+  useHomeownerAssociation,
+  useUpdateHomeownerAssociation
+} from "app/api/hooks"
 import { MultiSelectField } from "app/components/MultiSelectField/MultiSelectField"
 import { useIsWideWindow } from "app/hooks/useIsWideWindow"
 import { TagList } from "app/components/TagList/TagList"
@@ -21,13 +25,12 @@ const SELECT_ID = "hoa-tags"
  * its fase (see FaseItem), but with a select for more than one.
  */
 export const TagsItem: React.FC<{ hoaId: number }> = ({ hoaId }) => {
-  const [hoa, { execPatch }] = useHomeownerAssociation(hoaId)
-  const [tags] = useTags()
+  const { data: hoa } = useHomeownerAssociation(hoaId)
+  const { mutate: updateHoa, isPending } = useUpdateHomeownerAssociation(hoaId)
+  const { data: tags } = useTags()
   const [isEditing, setIsEditing] = useState(false)
   // The ids of the chosen tags.
   const [value, setValue] = useState<string[]>([])
-  // Once: a second click while saving would save again.
-  const [isSaving, setIsSaving] = useState(false)
   const { showToast } = useToast()
   const isWideWindow = useIsWideWindow()
 
@@ -50,17 +53,19 @@ export const TagsItem: React.FC<{ hoaId: number }> = ({ hoaId }) => {
   }
 
   const onSave = () => {
-    setIsSaving(true)
-    void execPatch({ tags: value.map(Number) }).then((response) => {
-      setIsSaving(false)
-      // On an error the response is empty: the select stays, without a toast.
-      if (!response) return
-      setIsEditing(false)
-      showToast({
-        severity: "success",
-        title: value.length === 0 ? "Tags verwijderd" : "Tags opgeslagen"
-      })
-    })
+    updateHoa(
+      { tags: value.map(Number) },
+      {
+        // On an error the select stays, with what was chosen.
+        onSuccess: () => {
+          setIsEditing(false)
+          showToast({
+            severity: "success",
+            title: value.length === 0 ? "Tags verwijderd" : "Tags opgeslagen"
+          })
+        }
+      }
+    )
   }
 
   return (
@@ -87,7 +92,7 @@ export const TagsItem: React.FC<{ hoaId: number }> = ({ hoaId }) => {
               onChange={setValue}
             />
             <Row gap="small" wrap>
-              <Button onClick={onSave} disabled={isSaving}>
+              <Button onClick={onSave} disabled={isPending}>
                 Opslaan
               </Button>
               <Button variant="secondary" onClick={() => setIsEditing(false)}>

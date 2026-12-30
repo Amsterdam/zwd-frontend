@@ -5,7 +5,7 @@ import { CaseDetailsPage } from "../CaseDetailsPage"
 
 const { useCase } = vi.hoisted(() => ({ useCase: vi.fn() }))
 
-vi.mock("app/state/rest", async (importOriginal) => ({
+vi.mock("app/api/hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useCase
 }))
@@ -50,7 +50,7 @@ const renderPage = (search = "") => {
 
 describe("CaseDetailsPage", () => {
   beforeEach(() => {
-    useCase.mockReturnValue([caseItem, { isBusy: false }, []])
+    useCase.mockReturnValue({ data: caseItem, error: null })
   })
 
   it("shows the information, the open tasks and the history", () => {
@@ -87,8 +87,20 @@ describe("CaseDetailsPage", () => {
     expect(screen.getByText("De processen")).toBeVisible()
   })
 
+  it.each([
+    { status: 404, isNotFound: true },
+    { status: 500, isNotFound: false }
+  ])("is the 404 page only for a 404 ($status)", ({ status, isNotFound }) => {
+    useCase.mockReturnValue({ data: undefined, error: { status, message: "" } })
+    renderPage()
+
+    expect(
+      screen.queryByRole("heading", { name: "Zaakdetails" }) === null
+    ).toBe(isNotFound)
+  })
+
   it("shows skeletons while the case loads", () => {
-    useCase.mockReturnValue([undefined, { isBusy: true }, []])
+    useCase.mockReturnValue({ data: undefined, error: null })
     renderPage()
 
     expect(screen.getByRole("heading", { name: "Zaakdetails" })).toBeVisible()

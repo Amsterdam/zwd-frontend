@@ -1,3 +1,4 @@
+import { useId } from "react"
 import type {
   FieldValues,
   RegisterOptions,
@@ -30,6 +31,8 @@ export const FileInputFieldCSV: React.FC<Props> = ({
   formMethods = {}
 }) => {
   const { formState, register } = formMethods as UseFormReturn<FieldValues>
+  // Unique: the same field can be in several dialogs on one page.
+  const id = useId()
   const hasError = !!formState?.errors?.[name]
   const errorMessage = formState?.errors?.[name]?.message as string
 
@@ -55,13 +58,13 @@ export const FileInputFieldCSV: React.FC<Props> = ({
 
   return (
     <Field invalid={hasError}>
-      <Label htmlFor={name}>{label}</Label>
+      <Label htmlFor={id}>{label}</Label>
       <Paragraph size="small">
         Alleen CSV-bestanden zijn toegestaan (maximaal {MAX_FILE_SIZE_MB} MB).
       </Paragraph>
       <FileInput
         aria-invalid={hasError || undefined}
-        id={name}
+        id={id}
         accept={ACCEPTED_FILE_TYPES}
         {...(register
           ? register(name, {

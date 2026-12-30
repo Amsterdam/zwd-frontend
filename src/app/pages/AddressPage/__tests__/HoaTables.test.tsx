@@ -5,24 +5,24 @@ import { HoaCases } from "../HoaCases"
 import { HoaContacts } from "../HoaContacts"
 import { HoaOwners } from "../HoaOwners"
 
-vi.mock("app/state/rest", async (importOriginal) => ({
+vi.mock("app/api/hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useHomeownerAssociationCases: () => [
-    [
+  useHomeownerAssociationCases: () => ({
+    data: [
       { id: 1, prefixed_dossier_id: "ZWD-1", status: "Afgesloten" },
       { id: 3, prefixed_dossier_id: "ZWD-3", status: "Nieuw" },
       { id: 2, prefixed_dossier_id: "ZWD-2", status: "Nieuw" },
       { id: 4, prefixed_dossier_id: "ZWD-4", status: "Gearchiveerd" }
     ],
-    { isBusy: false }
-  ],
-  useHomeownerAssociationContacts: () => [
-    [
+    isLoading: false
+  }),
+  useHomeownerAssociationContacts: () => ({
+    data: [
       { id: 1, fullname: "Zeynep", email: "z@example.com" },
       { id: 2, fullname: "Anna", email: "a@example.com" }
     ],
-    { isBusy: false }
-  ]
+    isLoading: false
+  })
 }))
 
 // The actions in a row are tested on their own.
