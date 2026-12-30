@@ -132,7 +132,6 @@ describe("HoasPage", () => {
     renderPage("/vve")
     const getHeaders = () =>
       screen.getAllByRole("columnheader").map((th) => th.textContent)
-    // In the dialog, which is closed here.
     const getCheckbox = (name: string) =>
       screen.getByRole("checkbox", { name, hidden: true })
     const defaultHeaders = [
@@ -148,9 +147,7 @@ describe("HoasPage", () => {
     ]
 
     expect(getHeaders()).toEqual(defaultHeaders)
-    expect(
-      screen.getByRole("button", { name: "Kolomweergave" })
-    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Kolomweergave" }))
     expect(getCheckbox("Statutaire naam (verplicht)")).toBeDisabled()
 
     fireEvent.click(getCheckbox("Fase"))

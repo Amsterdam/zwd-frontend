@@ -2,7 +2,6 @@ import { StrictMode } from "react"
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import {
   act,
-  cleanup,
   fireEvent,
   render,
   screen,
@@ -103,28 +102,9 @@ describe("Communication", () => {
     queryClient.clear()
     fetchMock.mockClear()
     vi.stubGlobal("fetch", fetchMock)
-    // jsdom has no showModal() and close() for a dialog. As in a browser: the
-    // focus goes back, and there is a close event a moment later.
-    const openers = new Map<HTMLDialogElement, Element | null>()
-    HTMLDialogElement.prototype.showModal = function () {
-      openers.set(this, document.activeElement)
-      this.setAttribute("open", "")
-    }
-    HTMLDialogElement.prototype.close = function () {
-      if (!this.hasAttribute("open")) return
-      this.removeAttribute("open")
-      ;(openers.get(this) as HTMLElement | null)?.focus()
-      setTimeout(() => fireEvent(this, new Event("close")))
-    }
   })
 
-  afterEach(() => {
-    // First: a dialog that is still open is closed when it goes away.
-    cleanup()
-    vi.unstubAllGlobals()
-    Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal")
-    Reflect.deleteProperty(HTMLDialogElement.prototype, "close")
-  })
+  afterEach(() => vi.unstubAllGlobals())
 
   it("fills in the date: today for a new note, else the date of the note", async () => {
     await renderNotes()
@@ -227,6 +207,9 @@ describe("Communication", () => {
 
   it("deletes a note, with a toast although its row is gone", async () => {
     await renderNotes()
+    fireEvent.click(
+      screen.getByRole("button", { name: "Verwijder contactmelding" })
+    )
     fireEvent.click(button("Verwijderen", "Contactmelding verwijderen"))
 
     expect(await screen.findByText("Contactmelding verwijderd")).toBeVisible()

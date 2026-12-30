@@ -1,9 +1,5 @@
-import {
-  ActionGroup,
-  Dialog,
-  Checkbox,
-  Button
-} from "@amsterdam/design-system-react"
+import { ActionGroup, Checkbox, Button } from "@amsterdam/design-system-react"
+import { OpenDialog } from "../../OpenDialog/OpenDialog"
 import type { VisibleColumns } from "@/hooks"
 
 export type ColumnSettingsProps = {
@@ -15,14 +11,12 @@ export type ColumnSettingsProps = {
 }
 
 type Props = ColumnSettingsProps & {
-  dialogId: string
   onClose: () => void
 }
 
 const ACTION_COLUMNS = ["id", "case.id"]
 
 export const ColumnSettingsDialog = ({
-  dialogId,
   columns,
   mandatoryColumn,
   visibleColumns,
@@ -35,9 +29,9 @@ export const ColumnSettingsDialog = ({
     ACTION_COLUMNS.includes(dataIndex)
 
   return (
-    <Dialog
+    <OpenDialog
       heading="Kolomweergave aanpassen"
-      id={dialogId}
+      onClose={onClose}
       footer={
         <ActionGroup>
           <Button variant="primary" onClick={onClose}>
@@ -79,7 +73,7 @@ export const ColumnSettingsDialog = ({
             )
           })}
       </>
-    </Dialog>
+    </OpenDialog>
   )
 }
 

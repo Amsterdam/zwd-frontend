@@ -1,6 +1,6 @@
 export * from "./ActiveFilters/ActiveFilters"
 export * from "./ColumnSettings/ColumnSettings"
-export * from "./ConfirmationDialog/ConfirmationDialog"
+export * from "./ConfirmDialog/ConfirmDialog"
 export * from "./DownloadExcel/DownloadExcel"
 export * from "./DownloadHoaExcel/DownloadHoaExcel"
 export * from "./DateTime/DateTime"

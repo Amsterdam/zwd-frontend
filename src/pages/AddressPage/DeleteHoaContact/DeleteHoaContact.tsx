@@ -1,13 +1,13 @@
-import { useDialog } from "@/hooks"
+import { useState } from "react"
 import { IconButton } from "@amsterdam/design-system-react"
-import DeleteHoaContactDialog from "./DeleteHoaContactDialog/DeleteHoaContactDialog"
 import { TrashBinIcon } from "@amsterdam/design-system-react-icons"
-
-type Contact = components["schemas"]["Contact"]
+import { useDeleteContact } from "@/api/hooks"
+import { ConfirmDialog } from "@/components"
+import { useToast } from "@/components/toasts/useToast"
 
 type Props = {
   hoaId: components["schemas"]["HomeownerAssociation"]["id"]
-  contact: Contact
+  contact: components["schemas"]["Contact"]
   label: string
 }
 
@@ -16,22 +16,50 @@ export const DeleteHoaContact: React.FC<Props> = ({
   contact,
   label
 }) => {
-  const dialogId = `delete-contact-${contact.id}`
-  const { openDialog } = useDialog(dialogId)
+  const [isOpen, setIsOpen] = useState(false)
+  const { mutate: deleteContact, isPending } = useDeleteContact(
+    hoaId,
+    contact.id
+  )
+  const { showToast } = useToast()
+
+  const onConfirm = () =>
+    deleteContact(undefined, {
+      // On an error the dialog stays open.
+      onSuccess: () => {
+        setIsOpen(false)
+        showToast({
+          severity: "success",
+          title: "Contactpersoon verwijderd",
+          description: (
+            <>
+              <strong>{contact.fullname}</strong> is verwijderd.
+            </>
+          )
+        })
+      }
+    })
 
   return (
     <>
       <IconButton
         svg={TrashBinIcon}
         label={label}
-        onClick={openDialog}
+        onClick={() => setIsOpen(true)}
         size="large"
       />
-      <DeleteHoaContactDialog
-        dialogId={dialogId}
-        hoaId={hoaId}
-        contact={contact}
-      />
+      {isOpen && (
+        <ConfirmDialog
+          title="Contactpersoon verwijderen"
+          confirmText="Verwijderen"
+          onConfirm={onConfirm}
+          onCancel={() => setIsOpen(false)}
+          isPending={isPending}
+        >
+          Weet je zeker dat je contactpersoon{" "}
+          <strong>{contact.fullname}</strong> wilt verwijderen?
+        </ConfirmDialog>
+      )}
     </>
   )
 }

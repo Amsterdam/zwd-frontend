@@ -24,6 +24,7 @@ type Item = { id: number; name: string; [key: string]: unknown }
 // A small API: only fetch is not real.
 let tasks: Item[]
 let documents: Item[]
+let holdMutation: Promise<void> | undefined
 let failure: { status: number; body: string } | undefined
 const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
   const json = (value: unknown) => new Response(JSON.stringify(value))
@@ -34,6 +35,7 @@ const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
     if (url.endsWith("/processes/")) return json([{ id: 4, name: "Extra" }])
     return json({})
   }
+  await holdMutation
   if (failure) return new Response(failure.body, { status: failure.status })
   if (url.endsWith("/generic-tasks/complete/")) {
     const { case_user_task_id } = JSON.parse(init.body as string)
@@ -100,23 +102,13 @@ describe("CaseWork", () => {
       { id: 6, case: 12, name: "b.zip", document: "b.zip", created: "2026-01" }
     ]
     failure = undefined
+    holdMutation = undefined
     queryClient.clear()
     fetchMock.mockClear()
     vi.stubGlobal("fetch", fetchMock)
-    // jsdom has no showModal() and close() for a dialog.
-    HTMLDialogElement.prototype.showModal = function () {
-      this.setAttribute("open", "")
-    }
-    HTMLDialogElement.prototype.close = function () {
-      this.removeAttribute("open")
-    }
   })
 
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal")
-    Reflect.deleteProperty(HTMLDialogElement.prototype, "close")
-  })
+  afterEach(() => vi.unstubAllGlobals())
 
   it("completes a task, once, and does not show the next one in its dialog", async () => {
     const overview = queryKeys.tasks.list({ page: 1 })
@@ -154,6 +146,22 @@ describe("CaseWork", () => {
     expect(await screen.findByText("Oeps, iets ging mis!")).toBeVisible()
     expect(inDialog().getByRole("checkbox")).toBeChecked()
     expect(screen.queryByText("Taak afgerond")).toBeNull()
+  })
+
+  it("still says that a task is completed when its dialog was closed", async () => {
+    let release = () => {}
+    holdMutation = new Promise((resolve) => (release = resolve))
+    renderWork()
+    await screen.findByRole("cell", { name: "Beoordelen" })
+    fireEvent.click(screen.getAllByRole("link", { name: "Taak uitvoeren" })[0])
+    fireEvent.click(inDialog().getByRole("checkbox"))
+    await submit("Taak uitvoeren")
+    await waitFor(() => expect(changes()).toHaveLength(1))
+    fireEvent.click(inDialog().getByRole("button", { name: "Annuleren" }))
+    await waitFor(() => expect(openDialog()).toBeNull())
+    release()
+
+    expect(await screen.findByText("Taak afgerond")).toBeVisible()
   })
 
   it("adds an extra task", async () => {
@@ -213,6 +221,23 @@ describe("CaseWork", () => {
     const body = changes()[0][1].body as FormData
     expect(body.get("case")).toBe("12")
     expect((body.get("document") as File).name).toBe("c.zip")
+  })
+
+  it("does not upload a file that is too large", async () => {
+    renderWork("?tab=documenten")
+    await screen.findByRole("cell", { name: "a.zip" })
+    fireEvent.click(screen.getByRole("button", { name: "Document toevoegen" }))
+    const file = new File(["x"], "groot.pdf")
+    Object.defineProperty(file, "size", { value: 100 * 1024 * 1024 + 1 })
+    fireEvent.change(
+      inDialog().getByLabelText("Welk document wil je toevoegen?"),
+      { target: { files: [file] } }
+    )
+
+    expect(
+      await screen.findByText("Kies een bestand van maximaal 100 MB.")
+    ).toBeInTheDocument()
+    expect(inDialog().getByRole("button", { name: "Upload" })).toBeDisabled()
   })
 
   it("says why an upload failed, in one message", async () => {

@@ -1,29 +1,61 @@
+import { useState } from "react"
 import { Button } from "@amsterdam/design-system-react"
 import { PlusIcon } from "@amsterdam/design-system-react-icons"
-import { useDialog } from "@/hooks"
-import AddHoaContactDialog from "./AddHoaContactDialog/AddHoaContactDialog"
+import { useCreateOrUpdateContacts } from "@/api/hooks"
+import { useToast } from "@/components/toasts/useToast"
+import {
+  HoaContactDialog,
+  type ContactData
+} from "../HoaContactDialog/HoaContactDialog"
 
 type Props = {
   hoaId: components["schemas"]["HomeownerAssociation"]["id"]
-  label?: string
 }
 
-export const AddHoaContact: React.FC<Props> = ({ hoaId, label }) => {
-  const dialogId = `add-contact-${hoaId}`
-  const { openDialog } = useDialog(dialogId)
+export const AddHoaContact: React.FC<Props> = ({ hoaId }) => {
+  const [isOpen, setIsOpen] = useState(false)
+  const { mutate: saveContacts, isPending } = useCreateOrUpdateContacts(hoaId)
+  const { showToast } = useToast()
+
+  const onSubmit = (contact: ContactData) =>
+    saveContacts(
+      { contacts: [contact] },
+      {
+        // On an error the dialog stays open, with what was filled in.
+        onSuccess: () => {
+          setIsOpen(false)
+          showToast({
+            severity: "success",
+            title: "Contactpersoon toegevoegd",
+            description: (
+              <>
+                <strong>{contact.fullname}</strong> is toegevoegd.
+              </>
+            )
+          })
+        }
+      }
+    )
 
   return (
     <>
       <Button
-        key="id-add-contact"
         variant="secondary"
         icon={PlusIcon}
         iconBefore
-        onClick={openDialog}
+        onClick={() => setIsOpen(true)}
       >
-        {label ?? "Contactpersoon toevoegen"}
+        Contactpersoon toevoegen
       </Button>
-      <AddHoaContactDialog hoaId={hoaId} dialogId={dialogId} />
+      {isOpen && (
+        <HoaContactDialog
+          heading="Contactpersoon toevoegen"
+          okText="Toevoegen"
+          onSubmit={onSubmit}
+          onClose={() => setIsOpen(false)}
+          isPending={isPending}
+        />
+      )}
     </>
   )
 }

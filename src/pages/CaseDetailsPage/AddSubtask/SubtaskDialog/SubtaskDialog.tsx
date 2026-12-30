@@ -1,66 +1,50 @@
-import { Dialog } from "@amsterdam/design-system-react"
-import { useParams } from "react-router-dom"
-import { Form, FormActionButtons, SelectField } from "@/components/forms"
-import { useCaseProcesses, useCaseProcessesStart } from "@/api/hooks"
-import { useMemo } from "react"
-import { useDialog } from "@/hooks"
-import { useToast } from "@/components/toasts/useToast"
+import { useForm } from "react-hook-form"
+import { SelectControl } from "@amsterdam/ee-ads-rhf"
+import { useCaseProcesses } from "@/api/hooks"
+import { FormDialog } from "@/components"
+
+export type FormValues = {
+  workflow_option_id: string
+}
 
 type Props = {
-  id: string
+  caseId: components["schemas"]["Case"]["id"]
+  onSubmit: (values: FormValues) => void
+  onClose: () => void
+  isPending: boolean
 }
 
-type Value = boolean | string | object
-type FormData = Record<string, Value>
-
-type Option = {
-  value: string
-  label: string
-}
-
-export const SubtaskDialog: React.FC<Props> = ({ id }) => {
-  const { caseId } = useParams()
-  const { data } = useCaseProcesses(Number(caseId))
-  const { mutate: startProcess, isPending } = useCaseProcessesStart(
-    Number(caseId)
-  )
-
-  const options: Option[] = useMemo(() => {
-    if (!data) return []
-    return data.map(({ id, name }) => ({ value: `${id}`, label: name }))
-  }, [data])
-
-  const { closeDialog } = useDialog(id)
-  const { showToast } = useToast()
-
-  const onSubmit = (variables: FormData) => {
-    startProcess(variables, {
-      // On an error the dialog stays open.
-      onSuccess: () => {
-        closeDialog()
-        showToast({ severity: "success", title: "Extra taak opgevoerd" })
-      }
-    })
-  }
+export const SubtaskDialog: React.FC<Props> = ({
+  caseId,
+  onSubmit,
+  onClose,
+  isPending
+}) => {
+  const { data: processes = [] } = useCaseProcesses(caseId)
+  const form = useForm<FormValues>({
+    defaultValues: { workflow_option_id: "" },
+    mode: "onChange"
+  })
 
   return (
-    <Dialog heading="Extra taak opvoeren" id={id}>
-      <Form onSubmit={onSubmit}>
-        <SelectField
-          name="workflow_option_id"
-          label="Selecteer een taak"
-          options={options}
-          hasDefaultOption
-          validation={{ required: true }}
-        />
-        <FormActionButtons
-          okText="Extra taak opvoeren"
-          loading={isPending}
-          onCancel={Dialog.close}
-          name="ACTION_BUTTONS"
-        />
-      </Form>
-    </Dialog>
+    <FormDialog
+      heading="Extra taak opvoeren"
+      form={form}
+      onSubmit={onSubmit}
+      onClose={onClose}
+      okText="Extra taak opvoeren"
+      isPending={isPending}
+    >
+      <SelectControl<FormValues>
+        name="workflow_option_id"
+        label="Selecteer een taak"
+        options={[
+          { value: "", label: "Maak een keuze" },
+          ...processes.map(({ id, name }) => ({ value: `${id}`, label: name }))
+        ]}
+        registerOptions={{ required: "Kies een taak." }}
+      />
+    </FormDialog>
   )
 }
 
