@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react"
-import { Outlet, useHref, useLinkClickHandler } from "react-router-dom"
+import { Outlet, useHref, useLinkClickHandler } from "react-router"
 import { useAuth } from "react-oidc-context"
 import {
   Grid,

@@ -1,6 +1,6 @@
 import { beforeEach, describe, it, expect, vi } from "vitest"
 import { render, screen, fireEvent } from "@testing-library/react"
-import { createMemoryRouter, RouterProvider } from "react-router-dom"
+import { createMemoryRouter, RouterProvider } from "react-router"
 import { AddressPage } from "../AddressPage"
 
 const hoa = { id: 7, name: "VvE Voorbeeld", number_of_apartments: 2 }

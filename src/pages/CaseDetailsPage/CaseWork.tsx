@@ -1,4 +1,4 @@
-import { useLocation, useSearchParams } from "react-router-dom"
+import { useLocation, useSearchParams } from "react-router"
 import { Tabs } from "@amsterdam/design-system-react"
 import Workflows from "./Workflows/Workflows"
 import AddSubtask from "./AddSubtask/AddSubtask"

@@ -6,7 +6,7 @@ import {
   Heading,
   Skeleton
 } from "@amsterdam/design-system-react"
-import { useNavigate, useParams, useSearchParams } from "react-router-dom"
+import { useNavigate, useParams, useSearchParams } from "react-router"
 import {
   DateControl,
   RadioControl,

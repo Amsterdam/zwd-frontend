@@ -1,7 +1,7 @@
 import { useMemo } from "react"
 import { Button, Column } from "@amsterdam/design-system-react"
 import { PlusIcon } from "@amsterdam/design-system-react-icons"
-import { useNavigate } from "react-router-dom"
+import { useNavigate } from "react-router"
 import { ColumnType, LinkButton, Table, SectionHeading } from "@/components"
 import { useHomeownerAssociationCases } from "@/api/hooks"
 import { useNavigateWithModifier } from "@/hooks"

@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react"
-import { useLocation, useNavigate } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router"
 import { Breadcrumb } from "@amsterdam/design-system-react"
 import { getTitledRoutes } from "@/routing/routeTitles"
 import type { LinkState } from "@/routing/linkState"

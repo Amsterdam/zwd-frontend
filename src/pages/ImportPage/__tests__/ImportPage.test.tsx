@@ -1,6 +1,6 @@
 import { beforeEach, describe, it, expect, vi } from "vitest"
 import { render, screen, fireEvent, waitFor } from "@testing-library/react"
-import { createMemoryRouter, RouterProvider } from "react-router-dom"
+import { createMemoryRouter, RouterProvider } from "react-router"
 import { ImportPage } from "../ImportPage"
 import ImportResult from "../ImportResult"
 

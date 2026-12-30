@@ -6,7 +6,7 @@ import {
   waitFor,
   within
 } from "@testing-library/react"
-import { createMemoryRouter, RouterProvider } from "react-router-dom"
+import { createMemoryRouter, RouterProvider } from "react-router"
 import { CaseCreatePage } from "../CaseCreatePage"
 
 const { useHomeownerAssociation, mutate, showToast } = vi.hoisted(() => ({

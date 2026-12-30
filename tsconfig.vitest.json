@@ -1,6 +1,7 @@
 {
   "extends": "./tsconfig.app.json",
   "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.vitest.tsbuildinfo",
     "types": ["vitest/globals", "@testing-library/jest-dom"]
   },
   "include": [
@@ -8,5 +9,6 @@
     "vitest.setup.ts",
     "**/*.test.ts",
     "**/*.test.tsx"
-  ]
+  ],
+  "exclude": ["**/generateSwaggerSchema.ts"]
 }

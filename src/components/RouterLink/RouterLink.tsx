@@ -1,6 +1,6 @@
 import React from "react"
 import { Link } from "@amsterdam/design-system-react"
-import { useHref, useLinkClickHandler } from "react-router-dom"
+import { useHref, useLinkClickHandler } from "react-router"
 import { useLinkState } from "@/routing/linkState"
 
 type RouterLinkProps = {

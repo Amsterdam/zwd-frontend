@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom"
+import { useParams } from "react-router"
 import { Grid, Skeleton } from "@amsterdam/design-system-react"
 import { useCase } from "@/api/hooks"
 import { normalizeApiError } from "@/api/utils/normalizeApiError"

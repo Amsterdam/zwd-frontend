@@ -7,7 +7,7 @@ import {
   within
 } from "@testing-library/react"
 import { QueryClientProvider } from "@tanstack/react-query"
-import { createMemoryRouter, RouterProvider } from "react-router-dom"
+import { createMemoryRouter, RouterProvider } from "react-router"
 import { queryClient } from "@/api/queryClient"
 import { queryKeys } from "@/api/queryKeys"
 import { ToastProvider } from "@/components/toasts/ToastProvider"

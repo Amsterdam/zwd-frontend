@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react"
-import { useSearchParams } from "react-router-dom"
+import { useSearchParams } from "react-router"
 
 /** The filters of an overview, with its page and sorting. */
 export type OverviewFilters = {
