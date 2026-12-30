@@ -1,6 +1,10 @@
 import { describe, it, expect } from "vitest"
 import { cleanParamObject } from "../cleanParamObject"
 
+// Also values the type doesn't allow, such as null: they should not end up in a URL.
+const clean = (input: Record<string, unknown>) =>
+  cleanParamObject(input as Parameters<typeof cleanParamObject>[0])
+
 describe("cleanParamObject", () => {
   it("should remove keys with undefined, null, or empty string values", () => {
     const input = {
@@ -20,7 +24,7 @@ describe("cleanParamObject", () => {
       key7: "value7"
     }
 
-    expect(cleanParamObject(input)).toEqual(expectedOutput)
+    expect(clean(input)).toEqual(expectedOutput)
   })
 
   it("should return an empty object if all values are undefined, null, or empty strings", () => {
@@ -32,7 +36,7 @@ describe("cleanParamObject", () => {
 
     const expectedOutput = {}
 
-    expect(cleanParamObject(input)).toEqual(expectedOutput)
+    expect(clean(input)).toEqual(expectedOutput)
   })
 
   it("should return the same object if no values are undefined, null, or empty strings", () => {
@@ -48,13 +52,13 @@ describe("cleanParamObject", () => {
       key3: true
     }
 
-    expect(cleanParamObject(input)).toEqual(expectedOutput)
+    expect(clean(input)).toEqual(expectedOutput)
   })
 
   it("should handle an empty object", () => {
     const input = {}
     const expectedOutput = {}
 
-    expect(cleanParamObject(input)).toEqual(expectedOutput)
+    expect(clean(input)).toEqual(expectedOutput)
   })
 })

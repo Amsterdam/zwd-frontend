@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest"
-import { createExcel } from "./createExcel"
+import { createExcel, type ExpandedHoa } from "./createExcel"
 
 describe("createExcel", () => {
   it("should create a workbook with correct columns and data", () => {
+    // Only the fields the Excel file uses.
     const mockData = [
       {
         name: "VVE De Zonnebloem",
@@ -21,7 +22,7 @@ describe("createExcel", () => {
       },
       // Without a fase and tags
       { name: "VVE De Roos", fase: null, tags: [] }
-    ]
+    ] as ExpandedHoa[]
 
     const workbook = createExcel(mockData)
     const worksheet = workbook.getWorksheet("VvE's")

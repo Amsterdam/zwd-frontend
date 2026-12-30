@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest"
-import { createExcel } from "./createExcel"
+import { createExcel, type ExpandedCase } from "./createExcel"
 
 describe("createExcel", () => {
   it("should create a workbook with correct columns and data", () => {
+    // Only the fields the Excel file uses.
     const mockData = [
       {
         prefixed_dossier_id: "D001",
@@ -57,7 +58,7 @@ describe("createExcel", () => {
           { header: "Extra Field 2", value: "Value 2" }
         ]
       }
-    ]
+    ] as unknown as ExpandedCase[]
 
     const workbook = createExcel(mockData)
     const worksheet = workbook.getWorksheet("Zaken")
