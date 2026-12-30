@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { useApiFetch } from "app/api/useApiFetch"
 import { queryKeys } from "app/api/queryKeys"
-import { makeApiUrl } from "app/state/rest/hooks/utils"
+import { makeApiUrl } from "app/api/utils/makeApiUrl"
 
 type CaseId = components["schemas"]["Case"]["id"]
 type CaseAdvisor = components["schemas"]["CaseAdvisor"]

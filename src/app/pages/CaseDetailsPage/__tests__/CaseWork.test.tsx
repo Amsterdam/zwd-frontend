@@ -30,6 +30,7 @@ const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
   if (init.method === "GET") {
     if (url.endsWith("/workflows/")) return json([{ id: 1, tasks }])
     if (url.endsWith("/documents/")) return json(documents)
+    if (url.includes("/download/")) return new Response("", { status: 404 })
     if (url.endsWith("/processes/")) return json([{ id: 4, name: "Extra" }])
     return json({})
   }
@@ -229,5 +230,21 @@ describe("CaseWork", () => {
     expect(screen.getByText(/past niet bij de extensie/)).toBeVisible()
     expect(screen.queryByText("Oeps, iets ging mis!")).toBeNull()
     expect(openDialog()).not.toBeNull()
+  })
+
+  it("says that downloading a document failed", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    renderWork("?tab=documenten")
+    await screen.findByRole("cell", { name: "a.zip" })
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Download document" })[0]
+    )
+
+    expect(await screen.findByText("Document niet gedownload")).toBeVisible()
+    // The button is back, to try again.
+    expect(
+      screen.getAllByRole("button", { name: "Download document" })
+    ).toHaveLength(2)
+    vi.mocked(console.error).mockRestore()
   })
 })

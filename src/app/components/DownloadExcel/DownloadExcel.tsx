@@ -7,9 +7,10 @@ import { createExcel } from "./createExcel"
 import type { ExpandedCase } from "./createExcel"
 import { getCasesQueryParams, type CasesQuery } from "app/api/hooks/cases"
 import stringifyQueryParams from "app/routing/utils/stringifyQueryParams"
-import { cleanParamObject } from "app/state/rest/utils"
-import { makeApiUrl } from "app/state/rest/hooks/utils"
+import { cleanParamObject } from "app/api/utils/cleanParamObject"
+import { makeApiUrl } from "app/api/utils/makeApiUrl"
 import { Spinner } from "app/components"
+import { useToast } from "app/components/toasts/useToast"
 
 const PAGE_SIZE = 1000
 
@@ -47,6 +48,7 @@ export const DownloadExcel: React.FC<Props> = ({ filters }) => {
   const auth = useAuth()
   const token = auth.user?.access_token
   const [loading, setLoading] = useState(false)
+  const { showToast } = useToast()
 
   const queryParams = getCasesQueryParams(filters)
 
@@ -85,6 +87,11 @@ export const DownloadExcel: React.FC<Props> = ({ filters }) => {
       saveAs(blob, "ZWD-Zaken.xlsx")
     } catch (error) {
       console.error("Error fetching all cases:", error)
+      showToast({
+        severity: "error",
+        title: "Excel niet gedownload",
+        description: "Er ging iets mis. Probeer het opnieuw."
+      })
     }
     setLoading(false)
   }

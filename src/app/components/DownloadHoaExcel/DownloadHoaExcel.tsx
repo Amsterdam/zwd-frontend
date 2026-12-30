@@ -6,9 +6,10 @@ import { useAuth } from "react-oidc-context"
 import { createExcel } from "./createExcel"
 import type { ExpandedHoa } from "./createExcel"
 import stringifyQueryParams from "app/routing/utils/stringifyQueryParams"
-import { cleanParamObject } from "app/state/rest/utils"
-import { makeApiUrl } from "app/state/rest/hooks/utils"
+import { cleanParamObject } from "app/api/utils/cleanParamObject"
+import { makeApiUrl } from "app/api/utils/makeApiUrl"
 import { Spinner } from "app/components"
+import { useToast } from "app/components/toasts/useToast"
 import { getHoasQueryParams, type HoasQuery } from "app/api/hooks/hoas"
 
 const PAGE_SIZE = 1000
@@ -46,6 +47,7 @@ export const DownloadHoaExcel: React.FC<Props> = ({ filters }) => {
   const auth = useAuth()
   const token = auth.user?.access_token
   const [loading, setLoading] = useState(false)
+  const { showToast } = useToast()
 
   const queryParams = getHoasQueryParams(filters)
 
@@ -84,6 +86,11 @@ export const DownloadHoaExcel: React.FC<Props> = ({ filters }) => {
       saveAs(blob, "ZWD-VvE.xlsx")
     } catch (error) {
       console.error("Error fetching all hoas:", error)
+      showToast({
+        severity: "error",
+        title: "Excel niet gedownload",
+        description: "Er ging iets mis. Probeer het opnieuw."
+      })
     }
     setLoading(false)
   }

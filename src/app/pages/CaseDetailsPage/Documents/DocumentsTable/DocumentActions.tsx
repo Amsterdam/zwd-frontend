@@ -17,6 +17,7 @@ const DocumentsActions: React.FC<Props> = ({ record }) => (
         record={record}
         icon={EyeOpenIcon}
         label="Bekijk document"
+        errorTitle="Document niet geopend"
         onFile={viewFile}
       />
     )}
@@ -25,6 +26,7 @@ const DocumentsActions: React.FC<Props> = ({ record }) => (
       record={record}
       icon={DownloadIcon}
       label="Download document"
+      errorTitle="Document niet gedownload"
       onFile={(file) => downloadFile(file, record.name)}
     />
     <DeleteDocument record={record} />

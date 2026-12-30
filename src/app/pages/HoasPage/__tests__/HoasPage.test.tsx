@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { render, screen, fireEvent, within } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router-dom"
+import { ToastProvider } from "app/components/toasts/ToastProvider"
 import ValueProvider from "app/state/context/ValueProvider"
 import { HoasPage } from "../HoasPage"
 
@@ -34,7 +35,9 @@ const renderPage = (url: string) => {
   )
   render(
     <ValueProvider>
-      <RouterProvider router={router} />
+      <ToastProvider>
+        <RouterProvider router={router} />
+      </ToastProvider>
     </ValueProvider>
   )
   return router

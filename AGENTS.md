@@ -10,7 +10,7 @@ Vite, TypeScript, React 19, Amsterdam Design System (`@amsterdam/design-system-*
 
 - **Eerst een voorbeeld, dan uitrollen.** Elke nieuwe soort wijziging begint met één pilot (één hook, component of pagina) die getest en goedgekeurd wordt. Voer een patroon nooit in één keer door de hele codebase door.
 - Kijk voor een nieuw onderdeel eerst of het Amsterdam Design System het al heeft, en daarna of `zaken-frontend` er een voorbeeld van heeft.
-- Imports gebruiken de `app/`-alias voor `src/app/` (`app/components`, `app/state/rest`).
+- Imports gebruiken de `app/`-alias voor `src/app/` (`app/components`, `app/api/hooks`).
 
 ## Structuur
 
@@ -18,7 +18,11 @@ Vite, TypeScript, React 19, Amsterdam Design System (`@amsterdam/design-system-*
 - `src/app/pages`: de pagina's, elk in een eigen map met de componenten die alleen daar worden gebruikt.
 - `src/app/routing`: de routes en de titels van de pagina's (breadcrumbs en tabblad).
 - `src/app/api`: de hooks voor de API met TanStack Query (`hooks`, `queryKeys`, `queryClient`), zoals in `zaken-frontend`. Een fout geeft vanzelf een toast (uit te zetten met `meta: { globalErrorToast: false }`).
-- `src/app/state/rest`: alleen nog hulpfuncties (`makeApiUrl`, `cleanParamObject`), die naar `src/app/api/utils` gaan.
+  - Een mutatie ververst in `onSuccess` alles wat de gewijzigde gegevens toont (`invalidateQueries` met een key uit `queryKeys`).
+  - Wat een component na een actie doet (venster sluiten, toast), staat in `onSuccess` van `mutate`. De knop staat uit zolang `isPending` waar is.
+  - Een venster in een tabelrij krijgt een `key` met het id van het item: `Table` hergebruikt een rij voor het item dat ervoor in de plaats komt.
+  - Geef `Form` geen nieuw object als `defaultValues` bij elke render (`useMemo`): dan wordt het formulier leeggemaakt.
+- `src/app/state/context`: de instellingen van de overzichten (zichtbare kolommen).
 - `src/app/hooks`, `src/app/utils`, `src/app/styles`: gedeelde hooks, functies zonder React en globale stijlen.
 
 ## Regels
@@ -34,7 +38,7 @@ Vite, TypeScript, React 19, Amsterdam Design System (`@amsterdam/design-system-*
 - **Koppen:** een blok of deel van een pagina krijgt een h2 met `SectionHeading`. De actie van dat blok (zoals "Contactpersoon toevoegen") staat rechts op dezelfde regel, niet op een eigen regel. Een link naar meer detail over de inhoud (zoals "Bekijk eigenaren per woning") staat onder de inhoud, niet naast de kop. Sla geen kopniveau over.
 - **Knoppen en links:** een knop doet iets, een link gaat ergens heen. Alleen de hoofdactie van een pagina (zoals "Nieuwe zaak aanmaken") is een primaire knop; andere acties zijn `variant="secondary"`. Wat alleen naar een andere pagina gaat, is een link (`RouterLink`, of een ADS-`StandaloneLink` met `useLinkClickHandler`), geen knop.
 - **Laden:** een `Skeleton` van ADS in de vorm van wat er komt, geen spinner op een wit blok. De Amsterdam-spinner (drie kruisen) is alleen voor het inloggen.
-- **Meldingen:** een geslaagde actie geeft een toast (`app/components/toasts`, `useToast`), alleen als de response er is. Een fout bij een actie geeft een toast met `severity: "error"` (zoals "Zaak niet aangemaakt"); gebruik voor fouten `console.error`, niet `console.log`. Toon één melding per fout. Een venster sluit pas na een geslaagde actie.
+- **Meldingen:** een geslaagde actie geeft een toast (`app/components/toasts`, `useToast`), in `onSuccess`. Een fout van de API geeft vanzelf een toast; een eigen melding (zoals "Zaak niet aangemaakt") komt daarvoor in de plaats, met `globalErrorToast: false`; gebruik voor fouten `console.error`, niet `console.log`. Toon één melding per fout. Een venster sluit pas na een geslaagde actie.
 - **Tabellen:** gebruik het gedeelde `Table`. Rijen zijn klikbaar (`onClickRow` met `useNavigateWithModifier`, zodat Ctrl/Cmd-klik een nieuw tabblad opent). Sorteren gaat via een apart veld "Sorteren op", niet via de kolomkop. Een kleine tabel zonder dat veld heeft een vaste volgorde.
 - **Filters, sorteren en paginering:** staan in de URL, met Nederlandse namen voor parameters en waarden.
 - **Statussen:** een ADS-`Badge`. Zonder kleur is een badge groen (geslaagd/afgerond).

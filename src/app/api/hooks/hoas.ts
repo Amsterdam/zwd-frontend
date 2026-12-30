@@ -3,8 +3,9 @@ import { useApiFetch } from "app/api/useApiFetch"
 import { queryKeys } from "app/api/queryKeys"
 import type { GlobalErrorToast } from "app/api/queryClient"
 import stringifyQueryParams from "app/routing/utils/stringifyQueryParams"
-import { makeApiUrl } from "app/state/rest/hooks/utils"
-import { cleanParamObject, getOrderingQueryParam } from "app/state/rest/utils"
+import { makeApiUrl } from "app/api/utils/makeApiUrl"
+import { cleanParamObject } from "app/api/utils/cleanParamObject"
+import { getOrderingQueryParam } from "app/api/utils/getOrderingQueryParam"
 
 type HoaId = components["schemas"]["HomeownerAssociation"]["id"]
 type Contact = components["schemas"]["Contact"]

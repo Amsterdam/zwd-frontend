@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { render, screen, fireEvent } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router-dom"
+import { ToastProvider } from "app/components/toasts/ToastProvider"
 import { CasesPage } from "../CasesPage"
 
 const useCases = vi.fn()
@@ -37,7 +38,11 @@ const renderPage = (url: string) => {
     ],
     { initialEntries: [url] }
   )
-  render(<RouterProvider router={router} />)
+  render(
+    <ToastProvider>
+      <RouterProvider router={router} />
+    </ToastProvider>
+  )
   return router
 }
 

@@ -2,8 +2,9 @@ import { useQuery } from "@tanstack/react-query"
 import { useApiFetch } from "app/api/useApiFetch"
 import { queryKeys } from "app/api/queryKeys"
 import stringifyQueryParams from "app/routing/utils/stringifyQueryParams"
-import { makeApiUrl } from "app/state/rest/hooks/utils"
-import { cleanParamObject, getOrderingQueryParam } from "app/state/rest/utils"
+import { makeApiUrl } from "app/api/utils/makeApiUrl"
+import { cleanParamObject } from "app/api/utils/cleanParamObject"
+import { getOrderingQueryParam } from "app/api/utils/getOrderingQueryParam"
 
 // Only what the API can sort on (ordering_fields in zwd-backend).
 const SORTING_INDEX_MAPPING: Record<string, string> = {
