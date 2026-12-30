@@ -116,20 +116,14 @@ export const HoaContactDialog: React.FC<Props> = ({
         label="E-mail"
         type="email"
         size={40}
-        registerOptions={{
-          ...validationEmail,
-          required: "Vul een e-mailadres in."
-        }}
+        registerOptions={validationEmail}
       />
       <TextInputControl<FormValues>
         name="phone"
         label="Telefoon"
         type="tel"
         size={14}
-        registerOptions={{
-          ...validationPhone,
-          required: "Vul een telefoonnummer in."
-        }}
+        registerOptions={validationPhone}
       />
       <SelectControl<FormValues>
         name="role"

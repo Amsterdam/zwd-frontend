@@ -1,27 +1,18 @@
-import { FieldValues, UseFormReturn } from "react-hook-form"
 import {
   ImportInstructions as LetterImportInstructions,
   ImportFormFields as LetterImportFormFields
 } from "../types/LetterImport"
-import {
-  ImportInstructions as CourseParticipantImportInstructions,
-  ImportFormFields as CourseParticipantImportFormFields
-} from "../types/CourseParticipantImport"
+import { ImportInstructions as CourseParticipantImportInstructions } from "../types/CourseParticipantImport"
 
 export type ImportType = "letters" | "course-participants"
 
-type LetterFormData = {
-  file: FileList
+/** The fields of all imports; an import only shows and sends its own. */
+export type ImportFormData = {
+  file: FileList | null
   date: string
   author_name: string
   description: string
 }
-
-type CourseParticipantFormData = {
-  file: FileList
-}
-
-export type ImportFormData = LetterFormData | CourseParticipantFormData
 
 export type ImportResultData = {
   counts?: Record<string, number>
@@ -38,14 +29,14 @@ export type ImportResultData = {
   }
 }
 
-export type ImportTypeConfig<T extends FieldValues = FieldValues> = {
+export type ImportTypeConfig = {
   label: string
   labelShort: string
   value: ImportType
   InstructionsComponent: React.FC
-  FormFieldsComponent: React.FC<{ formMethods?: UseFormReturn<FieldValues> }>
-  getDefaultValues: (userFullName?: string) => Partial<T>
-  buildFormData: (data: T) => FormData
+  /** The fields besides the file. */
+  FormFieldsComponent?: React.FC
+  buildFormData: (data: ImportFormData, file: File) => FormData
 }
 
 type ImportTypeRegistry = {
@@ -59,18 +50,12 @@ export const importTypeRegistry: ImportTypeRegistry = {
     value: "letters",
     InstructionsComponent: LetterImportInstructions,
     FormFieldsComponent: LetterImportFormFields,
-    getDefaultValues: (userFullName) => ({
-      date: "",
-      author_name: userFullName || "",
-      description: ""
-    }),
-    buildFormData: (data) => {
+    buildFormData: (data, file) => {
       const formData = new FormData()
-      const letterData = data as LetterFormData
-      formData.append("file", letterData.file[0])
-      formData.append("date", letterData.date)
-      formData.append("author_name", letterData.author_name)
-      formData.append("description", letterData.description)
+      formData.append("file", file)
+      formData.append("date", data.date)
+      formData.append("author_name", data.author_name)
+      formData.append("description", data.description)
       return formData
     }
   },
@@ -80,12 +65,9 @@ export const importTypeRegistry: ImportTypeRegistry = {
     labelShort: "Cursusdeelnemers",
     value: "course-participants",
     InstructionsComponent: CourseParticipantImportInstructions,
-    FormFieldsComponent: CourseParticipantImportFormFields,
-    getDefaultValues: () => ({}),
-    buildFormData: (data) => {
+    buildFormData: (_data, file) => {
       const formData = new FormData()
-      const courseData = data as CourseParticipantFormData
-      formData.append("file", courseData.file[0])
+      formData.append("file", file)
       return formData
     }
   }

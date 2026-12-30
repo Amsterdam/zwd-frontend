@@ -7,7 +7,7 @@ import { Annotation } from "../Annotation"
 
 vi.mock("react-oidc-context", () => ({ useAuth: () => ({}) }))
 
-let annotation: string
+let annotation: string | null
 let failMutations: boolean
 const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
   if (init.method === "PATCH") {
@@ -17,7 +17,7 @@ const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
   return new Response(JSON.stringify({ id: 7, annotation }))
 })
 
-const saveNew = async () => {
+const renderAnnotation = () =>
   render(
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
@@ -25,14 +25,15 @@ const saveNew = async () => {
       </ToastProvider>
     </QueryClientProvider>
   )
+
+const save = async (value: string) => {
+  renderAnnotation()
   await screen.findByText("Oud")
   fireEvent.click(
     screen.getByRole("button", { name: "Aantekeningen bewerken" })
   )
-  fireEvent.change(screen.getByRole("textbox"), { target: { value: "Nieuw" } })
-  const save = screen.getByRole("button", { name: "Opslaan" })
-  await waitFor(() => expect(save).toBeEnabled())
-  fireEvent.click(save)
+  fireEvent.change(screen.getByRole("textbox"), { target: { value } })
+  fireEvent.click(screen.getByRole("button", { name: "Opslaan" }))
 }
 
 describe("Annotation", () => {
@@ -46,7 +47,7 @@ describe("Annotation", () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it("shows the new annotation as soon as the form is gone", async () => {
-    await saveNew()
+    await save("Nieuw")
 
     await waitFor(() => expect(screen.queryByRole("textbox")).toBeNull())
     expect(screen.getByText("Nieuw")).toBeVisible()
@@ -56,9 +57,39 @@ describe("Annotation", () => {
 
   it("keeps the text when saving failed", async () => {
     failMutations = true
-    await saveNew()
+    await save("Nieuw")
 
     expect(await screen.findByText("Oeps, iets ging mis!")).toBeVisible()
     expect(screen.getByRole("textbox")).toHaveValue("Nieuw")
+  })
+
+  it("asks before it deletes the annotation", async () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true)
+    await save(" ")
+
+    expect(await screen.findByText("Aantekening verwijderd")).toBeVisible()
+    expect(confirm).toHaveBeenCalledOnce()
+    expect(annotation).toBeNull()
+    confirm.mockRestore()
+  })
+
+  it("does not save a new annotation without text", async () => {
+    annotation = null
+    renderAnnotation()
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Aantekening toevoegen" })
+    )
+    expect(screen.queryByText("(niet verplicht)")).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: "Opslaan" }))
+
+    expect(
+      await screen.findByRole("link", { name: "Vul een aantekening in." })
+    ).toBeInTheDocument()
+    fireEvent.change(screen.getByRole("textbox", { name: "Aantekening" }), {
+      target: { value: "Eerste" }
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Opslaan" }))
+    expect(await screen.findByText("Aantekening opgeslagen")).toBeVisible()
+    expect(annotation).toBe("Eerste")
   })
 })

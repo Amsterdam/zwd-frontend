@@ -194,10 +194,10 @@ describe("HoaContacts", () => {
     fillIn("Telefoon", "12")
 
     expect(
-      await screen.findByText("Dit is geen geldig e-mailadres")
+      await screen.findByText("Dit is geen geldig e-mailadres.")
     ).toBeInTheDocument()
     expect(
-      await screen.findByText("Dit is geen geldig telefoonnummer")
+      await screen.findByText("Dit is geen geldig telefoonnummer.")
     ).toBeInTheDocument()
   })
 })

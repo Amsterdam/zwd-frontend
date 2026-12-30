@@ -27,18 +27,6 @@ textarea {
   font-size: var(--ams-heading-2-font-size);
 }
 
-/* A dialog with its buttons in the form instead of in the footer: the room
-   below them that the footer would give (the body has none). */
-.ams-dialog__body:last-child {
-  padding-block-end: var(--ams-dialog-footer-padding-block-end);
-}
-
-@media (min-width: 37.5rem) {
-  .ams-dialog__body:last-child {
-    padding-block-end: var(--ams-dialog-footer-vi-medium-padding-block-end);
-  }
-}
-
 /* An open accordion panel has no room below it, so its text runs into the next
    heading; and its lists stick to the text above (the explanation on the
    import page). */

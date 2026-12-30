@@ -1,10 +1,9 @@
 import type { FieldPath, FieldValues } from "react-hook-form"
 import { FileInputControl } from "@amsterdam/ee-ads-rhf"
+import { MAX_FILE_SIZE_MB, validateFileSize } from "@/utils"
 
 const ACCEPTED_FILE_TYPES =
   "application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document, text/plain, image/png, image/jpeg"
-const MAX_FILE_SIZE_MB = 100
-const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
 
 type Props<T extends FieldValues> = {
   name: FieldPath<T>
@@ -25,10 +24,7 @@ export const DocumentControl = <T extends FieldValues>({
     accept={ACCEPTED_FILE_TYPES}
     registerOptions={{
       required: required && "Kies een bestand.",
-      validate: (files: FileList | null) =>
-        !files?.[0] ||
-        files[0].size <= MAX_FILE_SIZE_BYTES ||
-        `Kies een bestand van maximaal ${MAX_FILE_SIZE_MB} MB.`
+      validate: validateFileSize
     }}
   />
 )

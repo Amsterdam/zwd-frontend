@@ -1,73 +1,44 @@
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { Button, Paragraph } from "@amsterdam/design-system-react"
+import { PencilIcon, PlusIcon } from "@amsterdam/design-system-react-icons"
 import {
   useHomeownerAssociation,
   useUpdateHomeownerAssociation
 } from "@/api/hooks"
-import {
-  SectionHeading,
-  TextAreaField,
-  FormActionButtons,
-  Form
-} from "@/components"
-import { PencilIcon, PlusIcon } from "@amsterdam/design-system-react-icons"
-import { formatTextWithLineBreaks } from "@/utils/text.tsx"
+import { SectionHeading } from "@/components"
 import { useToast } from "@/components/toasts/useToast"
-
-type FormValues = {
-  annotation: components["schemas"]["HomeownerAssociation"]["annotation"]
-}
+import { formatTextWithLineBreaks } from "@/utils/text.tsx"
+import { AnnotationForm } from "./AnnotationForm"
 
 export const Annotation: React.FC<{ hoaId: number }> = ({ hoaId }) => {
   const { data } = useHomeownerAssociation(hoaId)
   const { mutate: updateHoa, isPending } = useUpdateHomeownerAssociation(hoaId)
   const [isEditing, setIsEditing] = useState(false)
   const { showToast } = useToast()
+  const annotation = data?.annotation
 
-  const hasAnnotation = useMemo(
-    () =>
-      data?.annotation?.length &&
-      data?.annotation?.length > 0 &&
-      data?.annotation,
-    [data?.annotation]
-  )
-
-  // Memoized: the form is reset when it gets another object, so not on every
-  // render (e.g. when saving failed).
-  const defaultValues = useMemo(
-    () => ({ annotation: data?.annotation }),
-    [data?.annotation]
-  )
-
-  const onSubmit = (values: FormValues) => {
-    if (values.annotation?.trim().length === 0) {
-      const confirm = window.confirm(
-        "Weet je zeker dat je de aantekening wilt verwijderen?"
-      )
-      if (confirm) {
-        values.annotation = null
-      } else {
-        setIsEditing(false)
-        return
-      }
+  const onSubmit = (text: string) => {
+    const isEmpty = text.trim() === ""
+    if (
+      isEmpty &&
+      !window.confirm("Weet je zeker dat je de aantekening wilt verwijderen?")
+    ) {
+      setIsEditing(false)
+      return
     }
-    updateHoa(values, {
-      // On an error the form stays open, with what was filled in.
-      onSuccess: () => {
-        setIsEditing(false)
-        showToast({
-          severity: "success",
-          title:
-            values.annotation === null
-              ? "Aantekening verwijderd"
-              : "Aantekening opgeslagen"
-        })
+    updateHoa(
+      { annotation: isEmpty ? null : text },
+      {
+        // On an error the form stays open, with what was filled in.
+        onSuccess: () => {
+          setIsEditing(false)
+          showToast({
+            severity: "success",
+            title: isEmpty ? "Aantekening verwijderd" : "Aantekening opgeslagen"
+          })
+        }
       }
-    })
-  }
-
-  const toggleEdit = () => {
-    setIsEditing(!isEditing)
+    )
   }
 
   return (
@@ -79,43 +50,26 @@ export const Annotation: React.FC<{ hoaId: number }> = ({ hoaId }) => {
           !isEditing && (
             <Button
               variant="secondary"
-              icon={hasAnnotation ? PencilIcon : PlusIcon}
+              icon={annotation ? PencilIcon : PlusIcon}
               iconBefore
-              onClick={toggleEdit}
+              onClick={() => setIsEditing(true)}
             >
-              {hasAnnotation
-                ? "Aantekeningen bewerken"
-                : "Aantekening toevoegen"}
+              {annotation ? "Aantekeningen bewerken" : "Aantekening toevoegen"}
             </Button>
           )
         }
       />
       {isEditing ? (
-        <Form<FormValues>
-          defaultValues={defaultValues}
+        <AnnotationForm
+          annotation={annotation ?? ""}
           onSubmit={onSubmit}
-          formGrid={{ narrow: 4, medium: 8, wide: 12 }}
-        >
-          <TextAreaField
-            name="annotation"
-            label={
-              hasAnnotation ? "Aantekening bewerken" : "Aantekening toevoegen"
-            }
-            validation={{ required: false }}
-            rows={10}
-          />
-          <FormActionButtons
-            name="actions"
-            okText="Opslaan"
-            cancelText="Annuleren"
-            loading={isPending}
-            onCancel={toggleEdit}
-          />
-        </Form>
+          onCancel={() => setIsEditing(false)}
+          isPending={isPending}
+        />
       ) : (
         <Paragraph>
-          {hasAnnotation ? (
-            formatTextWithLineBreaks(data?.annotation)
+          {annotation ? (
+            formatTextWithLineBreaks(annotation)
           ) : (
             <em>Geen aantekeningen gevonden</em>
           )}
