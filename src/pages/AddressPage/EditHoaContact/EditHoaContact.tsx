@@ -50,7 +50,7 @@ export const EditHoaContact: React.FC<Props> = ({ hoaId, contact, label }) => {
       {isOpen && (
         <HoaContactDialog
           contact={contact}
-          heading="Bewerk contactpersoon"
+          heading="Wijzig contactpersoon"
           okText="Opslaan"
           onSubmit={onSubmit}
           onClose={() => setIsOpen(false)}

@@ -51,7 +51,7 @@ export const AdvisorForm: React.FC<Props> = ({
       {...dialogProps}
       form={form}
       onSubmit={onSubmit}
-      okText="Taak afronden"
+      okText="Taak uitvoeren"
       isPending={isPending || isPendingAdvisor}
     >
       <SelectControl<FormValues>

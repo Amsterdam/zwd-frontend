@@ -36,7 +36,7 @@ export const CloseCaseForm: React.FC<Props> = ({
       onSubmit={({ reason, description }) =>
         submitFormCaseClose({ reason: Number(reason), description })
       }
-      okText="Taak afronden"
+      okText="Taak uitvoeren"
     >
       <RadioControl<FormValues>
         name="reason"

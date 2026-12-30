@@ -40,7 +40,7 @@ export const TaskDialog: React.FC<Props> = ({
   }
 
   const formProps: TaskFormProps = {
-    heading: `Rond de taak "${name}" af`,
+    heading: `Taak "${name}" uitvoeren`,
     onClose,
     isPending
   }

@@ -29,9 +29,7 @@ const renderAnnotation = () =>
 const save = async (value: string) => {
   renderAnnotation()
   await screen.findByText("Oud")
-  fireEvent.click(
-    screen.getByRole("button", { name: "Aantekeningen bewerken" })
-  )
+  fireEvent.click(screen.getByRole("button", { name: "Aantekening wijzigen" }))
   fireEvent.change(screen.getByRole("textbox"), { target: { value } })
   fireEvent.click(screen.getByRole("button", { name: "Opslaan" }))
 }

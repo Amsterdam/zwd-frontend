@@ -215,7 +215,7 @@ describe("CaseWork", () => {
     await screen.findByRole("cell", { name: "a.zip" })
     fireEvent.click(screen.getByRole("button", { name: "Document toevoegen" }))
     chooseFile("c.zip")
-    await submit("Upload")
+    await submit("Toevoegen")
 
     expect(await screen.findByRole("cell", { name: "c.zip" })).toBeVisible()
     const body = changes()[0][1].body as FormData
@@ -237,7 +237,7 @@ describe("CaseWork", () => {
     expect(
       await screen.findByText("Kies een bestand van maximaal 100 MB.")
     ).toBeInTheDocument()
-    expect(inDialog().getByRole("button", { name: "Upload" })).toBeDisabled()
+    expect(inDialog().getByRole("button", { name: "Toevoegen" })).toBeDisabled()
   })
 
   it("says why an upload failed, in one message", async () => {
@@ -249,7 +249,7 @@ describe("CaseWork", () => {
     await screen.findByRole("cell", { name: "a.zip" })
     fireEvent.click(screen.getByRole("button", { name: "Document toevoegen" }))
     chooseFile("c.pdf")
-    await submit("Upload")
+    await submit("Toevoegen")
 
     expect(await screen.findByText("Document niet toegevoegd")).toBeVisible()
     expect(screen.getByText(/past niet bij de extensie/)).toBeVisible()

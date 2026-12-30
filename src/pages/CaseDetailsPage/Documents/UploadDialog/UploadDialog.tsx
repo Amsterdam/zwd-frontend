@@ -24,11 +24,11 @@ export const UploadDialog: React.FC<Props> = ({
 
   return (
     <FormDialog
-      heading="Document uploaden"
+      heading="Document toevoegen"
       form={form}
       onSubmit={({ upload }) => upload && onSubmit(upload[0])}
       onClose={onClose}
-      okText="Upload"
+      okText="Toevoegen"
       isPending={isPending}
     >
       <DocumentControl<FormValues>

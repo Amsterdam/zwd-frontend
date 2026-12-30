@@ -54,7 +54,7 @@ export const Annotation: React.FC<{ hoaId: number }> = ({ hoaId }) => {
               iconBefore
               onClick={() => setIsEditing(true)}
             >
-              {annotation ? "Aantekeningen bewerken" : "Aantekening toevoegen"}
+              {annotation ? "Aantekening wijzigen" : "Aantekening toevoegen"}
             </Button>
           )
         }

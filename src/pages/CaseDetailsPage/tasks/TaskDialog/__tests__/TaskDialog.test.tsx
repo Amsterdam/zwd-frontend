@@ -82,7 +82,7 @@ describe("TaskDialog", () => {
       ])
       await screen.findByRole("option", { name: "Jan" })
       change("Adviseur", "3")
-      await submit("Taak afronden")
+      await submit("Taak uitvoeren")
       await waitFor(() => expect(patches()).toHaveLength(1))
       return unmount
     }
@@ -131,6 +131,9 @@ describe("TaskDialog", () => {
       { type: "text", name: "uitleg", label: "Uitleg", required: false },
       { type: "shorttext", name: "kort", label: "Kort", required: true }
     ])
+    expect(
+      screen.getByRole("heading", { name: 'Taak "Beoordelen" uitvoeren' })
+    ).toBeInTheDocument()
     change("Datum", "2026-01-02")
     change("Keuze", "ja")
     expect(
@@ -155,7 +158,7 @@ describe("TaskDialog", () => {
       renderDialog(form)
       fireEvent.click(await screen.findByLabelText(/^Anders/))
       change("Toelichting", "Omdat")
-      await submit("Taak afronden")
+      await submit("Taak uitvoeren")
 
       await waitFor(() =>
         expect(submitFormCaseClose).toHaveBeenCalledExactlyOnceWith({
@@ -170,10 +173,10 @@ describe("TaskDialog", () => {
       fireEvent.click(await screen.findByLabelText(/^Anders/))
       await screen.findByLabelText("Toelichting")
       expect(
-        screen.getByRole("button", { name: "Taak afronden" })
+        screen.getByRole("button", { name: "Taak uitvoeren" })
       ).toBeDisabled()
       fireEvent.click(screen.getByLabelText("Afgerond"))
-      await submit("Taak afronden")
+      await submit("Taak uitvoeren")
 
       await waitFor(() =>
         expect(submitFormCaseClose).toHaveBeenCalledExactlyOnceWith({

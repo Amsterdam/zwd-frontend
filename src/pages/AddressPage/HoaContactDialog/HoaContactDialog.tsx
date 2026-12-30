@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { useForm } from "react-hook-form"
 import {
   CheckboxControl,
@@ -87,6 +88,14 @@ export const HoaContactDialog: React.FC<Props> = ({
     // A hidden field does not count: the form can be sent without it.
     shouldUnregister: true
   })
+
+  // An existing contact can have a value that is not valid (e.g. imported): say
+  // so at once, as the button is off then.
+  const { trigger } = form
+  const isExisting = !!contact
+  useEffect(() => {
+    if (isExisting) void trigger()
+  }, [isExisting, trigger])
 
   const handleSubmit = ({ role, role_custom, ...values }: FormValues) =>
     onSubmit({

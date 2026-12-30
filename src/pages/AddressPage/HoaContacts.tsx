@@ -67,7 +67,7 @@ export const HoaContacts: React.FC<Props> = ({ hoaId }) => {
           <EditHoaContact
             hoaId={hoaId}
             contact={record}
-            label={`Bewerk ${record.fullname}`}
+            label={`Wijzig ${record.fullname}`}
           />
           <DeleteHoaContact
             hoaId={hoaId}

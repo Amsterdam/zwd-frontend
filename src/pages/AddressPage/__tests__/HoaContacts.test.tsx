@@ -115,7 +115,7 @@ describe("HoaContacts", () => {
 
   it("changes a contact", async () => {
     await renderContacts()
-    click("Bewerk Anna")
+    click("Wijzig Anna")
     await fillInName("Bea", "Opslaan")
 
     expect(await screen.findByText("Contactpersoon opgeslagen")).toBeVisible()
@@ -127,7 +127,7 @@ describe("HoaContacts", () => {
     // Another error than above: the same one gives no second toast right away.
     failWith = 403
     await renderContacts()
-    click("Bewerk Anna")
+    click("Wijzig Anna")
     await fillInName("Bea", "Opslaan")
 
     expect(await screen.findByText("Toegang geweigerd!")).toBeVisible()
@@ -155,7 +155,7 @@ describe("HoaContacts", () => {
   it("asks for the function only when it is another one", async () => {
     await renderContacts()
     // The function of Anna ("Voorzitter") is not in the list.
-    click("Bewerk Anna")
+    click("Wijzig Anna")
     const save = inDialog().getByRole("button", { name: "Opslaan" })
     expect(inDialog().getByLabelText("Specificeer functie")).toHaveValue(
       "Voorzitter"
@@ -189,7 +189,7 @@ describe("HoaContacts", () => {
 
   it("says what is wrong with an address or number", async () => {
     await renderContacts()
-    click("Bewerk Anna")
+    click("Wijzig Anna")
     fillIn("E-mail", "geen-adres")
     fillIn("Telefoon", "12")
 
@@ -199,5 +199,24 @@ describe("HoaContacts", () => {
     expect(
       await screen.findByText("Dit is geen geldig telefoonnummer.")
     ).toBeInTheDocument()
+  })
+
+  it("says at once what is wrong with an existing contact, not with a new one", async () => {
+    contacts[0].phone = "06-12345678"
+    await renderContacts()
+    click("Wijzig Anna")
+    expect(
+      await screen.findByText("Dit is geen geldig telefoonnummer.")
+    ).toBeInTheDocument()
+
+    fireEvent.click(inDialog().getByRole("button", { name: "Annuleren" }))
+    await waitFor(() => expect(openDialog()).toBeNull())
+    click("Contactpersoon toevoegen")
+    await waitFor(() =>
+      expect(
+        inDialog().getByRole("button", { name: "Toevoegen" })
+      ).toBeDisabled()
+    )
+    expect(screen.queryByText("Vul een naam in.")).toBeNull()
   })
 })
