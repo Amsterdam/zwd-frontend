@@ -6,8 +6,9 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <title>Zaken Woningkwaliteit en Duurzaamheid</title>
       <script src='/config/env.js'></script>
+      <!-- 'wasm-unsafe-eval': making a pdf (@react-pdf/renderer) needs WebAssembly. -->
       <meta http-equiv="Content-Security-Policy" content="
-        script-src 'self';
+        script-src 'self' 'wasm-unsafe-eval';
         form-action 'self';
         upgrade-insecure-requests;
         style-src 'self' 'unsafe-inline';
