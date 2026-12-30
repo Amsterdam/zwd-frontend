@@ -1,11 +1,10 @@
-import { useContext, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { Column, Grid } from "@amsterdam/design-system-react"
 import { useCases } from "app/api/hooks"
 import { Table, PageHeading, ActiveFilters } from "app/components"
-import { ContextValues } from "app/state/context/ValueProvider"
-import { useNavigateWithModifier } from "app/hooks"
+import { useNavigateWithModifier, useVisibleColumns } from "app/hooks"
 import { RestoreLastSearch } from "app/routing/RestoreLastSearch"
-import getColumns from "./columns"
+import getColumns, { DEFAULT_COLUMNS } from "./columns"
 import CasesFilters from "./CasesFilters"
 import {
   getLastCasesSearch,
@@ -17,7 +16,8 @@ import {
 const ALWAYS_VISIBLE = ["prefixed_dossier_id", "id"]
 
 const Cases: React.FC = () => {
-  const { columnsVisible } = useContext(ContextValues)["cases"]
+  const visibleColumns = useVisibleColumns("zwd.casesColumns", DEFAULT_COLUMNS)
+  const { columnsVisible } = visibleColumns
   const { filters, update } = useCasesFilters()
   const navigateWithModifier = useNavigateWithModifier()
   const { data: dataSource, isLoading } = useCases(filters)
@@ -43,7 +43,7 @@ const Cases: React.FC = () => {
       <PageHeading label={`Zakenoverzicht (${count})`} />
       <Grid.Cell span="all">
         <Column gap="large">
-          <CasesFilters />
+          <CasesFilters visibleColumns={visibleColumns} />
           <ActiveFilters
             contextName="cases"
             filters={filters}

@@ -1,11 +1,10 @@
-import { useContext, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { Column, Grid } from "@amsterdam/design-system-react"
-import { useNavigateWithModifier } from "app/hooks"
+import { useNavigateWithModifier, useVisibleColumns } from "app/hooks"
 import { PageHeading, Table, ActiveFilters } from "app/components"
 import { useTasks } from "app/api/hooks"
-import { ContextValues } from "app/state/context/ValueProvider"
 import { RestoreLastSearch } from "app/routing/RestoreLastSearch"
-import getColumns from "./columns"
+import getColumns, { DEFAULT_COLUMNS } from "./columns"
 import TasksFilters from "./TasksFilters"
 import {
   getLastTasksSearch,
@@ -17,7 +16,8 @@ import {
 const ALWAYS_VISIBLE = ["case.prefixed_dossier_id", "case.id"]
 
 const Tasks: React.FC = () => {
-  const { columnsVisible } = useContext(ContextValues)["tasks"]
+  const visibleColumns = useVisibleColumns("zwd.tasksColumns", DEFAULT_COLUMNS)
+  const { columnsVisible } = visibleColumns
   const { filters, update } = useTasksFilters()
   const navigateWithModifier = useNavigateWithModifier()
   const { data: dataSource, isLoading } = useTasks(filters)
@@ -43,7 +43,7 @@ const Tasks: React.FC = () => {
       <PageHeading label={`Takenoverzicht (${count})`} />
       <Grid.Cell span="all">
         <Column gap="large">
-          <TasksFilters />
+          <TasksFilters visibleColumns={visibleColumns} />
           <ActiveFilters
             contextName="tasks"
             filters={filters}

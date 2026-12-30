@@ -1,11 +1,10 @@
-import { useContext, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { Column, Grid } from "@amsterdam/design-system-react"
 import { Table, PageHeading, ActiveFilters } from "app/components"
-import { ContextValues } from "app/state/context/ValueProvider"
-import { useNavigateWithModifier } from "app/hooks"
+import { useNavigateWithModifier, useVisibleColumns } from "app/hooks"
 import { useHomeownerAssociations } from "app/api/hooks"
 import { RestoreLastSearch } from "app/routing/RestoreLastSearch"
-import getColumns from "./columns"
+import getColumns, { DEFAULT_COLUMNS } from "./columns"
 import HoasFilters from "./HoasFilters"
 import {
   getLastHoasSearch,
@@ -17,7 +16,8 @@ import {
 const ALWAYS_VISIBLE = ["name", "id"]
 
 const Hoas: React.FC = () => {
-  const { columnsVisible } = useContext(ContextValues)["hoas"]
+  const visibleColumns = useVisibleColumns("zwd.hoasColumns", DEFAULT_COLUMNS)
+  const { columnsVisible } = visibleColumns
   const { filters, update } = useHoasFilters()
   const navigateWithModifier = useNavigateWithModifier()
   const { data: dataSource, isLoading } = useHomeownerAssociations(filters)
@@ -43,7 +43,7 @@ const Hoas: React.FC = () => {
       <PageHeading label={`VvE-overzicht (${count})`} />
       <Grid.Cell span="all">
         <Column gap="large">
-          <HoasFilters />
+          <HoasFilters visibleColumns={visibleColumns} />
           <ActiveFilters
             contextName="hoas"
             filters={filters}
