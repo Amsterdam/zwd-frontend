@@ -3,10 +3,15 @@ import {
   LockClosedIcon,
   RefreshIcon
 } from "@amsterdam/design-system-react-icons"
-import { AmsterdamCrossSpinner, ErrorPage } from "@/components"
+import { AmsterdamCrossSpinner } from "@amsterdam/ee-ads-rhf"
+import { ErrorPage } from "@/components"
+import styles from "./AuthPage.module.css"
 
 export const LoggingInPage: React.FC = () => (
-  <AmsterdamCrossSpinner label="Even geduld, je wordt automatisch aangemeld" />
+  <AmsterdamCrossSpinner
+    label="Even geduld, je wordt automatisch aangemeld"
+    className={styles.spinner}
+  />
 )
 
 /**
