@@ -1,0 +1,20 @@
+/* The lists of details next to each other, as many as there are. Not stretched:
+   the rows of one column would move when you change something in another. */
+.columns {
+  display: grid;
+  align-items: start;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  column-gap: var(--ams-space-xl);
+}
+
+/* "Wijzigen" stays on one line, also in a narrow column. */
+.columns :global(.ams-data-list__actions) {
+  white-space: nowrap;
+}
+
+/* Without "Wijzigen" beside it, a value takes that room too: the select of the
+   tags needs it. */
+.columns :global(.ams-data-list__value:last-child) {
+  grid-column-end: -1;
+}

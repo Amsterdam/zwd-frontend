@@ -8,8 +8,6 @@ type Props = {
   value: string[]
   placeholder?: string
   autoFocus?: boolean
-  /** "top" for a field at the end of a page, where the menu has no room below. */
-  menuPlacement?: "top" | "bottom"
   /** Whether the menu closes after each choice. */
   closeMenuOnSelect?: boolean
 }
@@ -25,7 +23,6 @@ export const MultiSelectField = ({
   value,
   placeholder = "Selecteer...",
   autoFocus,
-  menuPlacement = "bottom",
   closeMenuOnSelect = true
 }: Props) => {
   // SelectInput only takes texts as values.
@@ -39,7 +36,6 @@ export const MultiSelectField = ({
       isMulti
       id={id}
       autoFocus={autoFocus}
-      menuPlacement={menuPlacement}
       closeMenuOnSelect={closeMenuOnSelect}
       // On a touch screen the field loses its focus after a choice by default,
       // which closes the menu as well.

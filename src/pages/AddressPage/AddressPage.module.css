@@ -1,6 +1,5 @@
-/* The cells of a Grid.Subgrid align at the top: this one stretches, so the
-   map is as high as the details beside it. */
-.mapCell {
-  align-self: stretch;
-  display: grid;
+/* The map fills this. */
+.map {
+  block-size: 60vh;
+  min-block-size: 20rem;
 }

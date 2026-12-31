@@ -14,7 +14,6 @@ import {
   useUpdateHomeownerAssociation
 } from "@/api/hooks"
 import { MultiSelectField } from "@/components/MultiSelectField/MultiSelectField"
-import { useIsWideWindow } from "@/hooks/useIsWideWindow"
 import { TagList } from "@/components/TagList/TagList"
 import { useToast } from "@/components/toasts/useToast"
 
@@ -32,7 +31,6 @@ export const TagsItem: React.FC<{ hoaId: number }> = ({ hoaId }) => {
   // The ids of the chosen tags.
   const [value, setValue] = useState<string[]>([])
   const { showToast } = useToast()
-  const isWideWindow = useIsWideWindow()
 
   // The focus goes back to "Wijzigen" when done; not on the first render.
   const editButtonRef = useRef<HTMLButtonElement>(null)
@@ -80,9 +78,6 @@ export const TagsItem: React.FC<{ hoaId: number }> = ({ hoaId }) => {
             <MultiSelectField
               id={SELECT_ID}
               autoFocus
-              // With the map beside the details, the page ends right below this
-              // field: then upwards. Otherwise the map is below it, with room.
-              menuPlacement={isWideWindow ? "top" : "bottom"}
               closeMenuOnSelect={false}
               options={(tags ?? []).map(({ id, name }) => ({
                 value: id,
