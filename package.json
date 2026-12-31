@@ -44,7 +44,6 @@
     "react-hook-form": "^7.72.0",
     "react-oidc-context": "^3.3.0",
     "react-router": "^8.5.5",
-    "react-select": "^5.10.2",
     "supercluster": "^9.1.0"
   },
   "devDependencies": {
