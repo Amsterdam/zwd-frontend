@@ -6,6 +6,7 @@ import {
 import { useMediaQuery } from "@/hooks"
 import { useHoaTabLink } from "./HoaTabLink"
 import FaseItem from "./FaseItem/FaseItem"
+import KvkItem from "./KvkItem/KvkItem"
 import TagsItem from "./TagsItem/TagsItem"
 
 type Props = {
@@ -45,9 +46,7 @@ export const HoaDescription: React.FC<Props> = ({ hoa }) => {
   const hasThreeColumns = useMediaQuery("(min-width: 112.5rem)")
 
   const items = [
-    <Item key="kvk" label="KVK-nummer">
-      {capitalizeOrDash(hoa.kvk_nummer)}
-    </Item>,
+    <KvkItem key="kvk" hoaId={hoa.id} />,
     <Item key="zip" label="Postcode">
       {capitalizeOrDash(hoa.zip_code)}
     </Item>,
@@ -78,7 +77,7 @@ export const HoaDescription: React.FC<Props> = ({ hoa }) => {
     <Item key="gebied" label="Ligt in beschermd gebied">
       {capitalizeOrDash(hoa.ligt_in_beschermd_gebied)}
     </Item>,
-    // The only values the team keeps itself (and can change).
+    // The values the team keeps itself.
     <FaseItem key="fase" hoaId={hoa.id} />,
     <TagsItem key="tags" hoaId={hoa.id} />
   ]

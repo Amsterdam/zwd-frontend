@@ -43,7 +43,8 @@ describe("Form", () => {
   it("goes to the errors after every try, but not while you are typing", async () => {
     renderForm()
     submit()
-    expect(alert(await link())).toHaveFocus()
+    // The focus moves in an effect, after the errors are shown.
+    await waitFor(async () => expect(alert(await link())).toHaveFocus())
 
     const field = screen.getByLabelText("Tekst")
     field.focus()
