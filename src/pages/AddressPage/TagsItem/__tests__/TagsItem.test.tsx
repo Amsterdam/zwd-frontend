@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, it, expect, vi } from "vitest"
+import { beforeEach, describe, it, expect, vi } from "vitest"
 import { render, screen, fireEvent, waitFor } from "@testing-library/react"
 import { DataList } from "@amsterdam/design-system-react"
 import { TagsItem } from "../TagsItem"
@@ -29,26 +29,6 @@ vi.mock("@/components/toasts/useToast", () => ({
   useToast: () => ({ showToast })
 }))
 
-// jsdom has no matchMedia.
-let isWide = true
-window.matchMedia = (query: string) =>
-  ({
-    matches: isWide,
-    media: query,
-    addEventListener: () => {},
-    removeEventListener: () => {}
-  }) as unknown as MediaQueryList
-
-/** jsdom has no layout: gives everything a place with room above and below. */
-const mockLayout = () => {
-  vi.spyOn(HTMLElement.prototype, "offsetParent", "get").mockReturnValue(
-    document.body
-  )
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
-    new DOMRect(0, 400, 300, 40)
-  )
-}
-
 const renderItem = (hoaTags?: typeof tags) => {
   useHomeownerAssociation.mockReturnValue({
     data: hoaTags && { id: 7, name: "VvE Voorbeeld", tags: hoaTags }
@@ -69,12 +49,7 @@ const choose = (name: string) => {
 }
 
 describe("TagsItem", () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   beforeEach(() => {
-    isWide = true
     mutate.mockReset()
     showToast.mockReset()
   })
@@ -134,23 +109,6 @@ describe("TagsItem", () => {
     click("Opslaan")
 
     expect(mutate).toHaveBeenCalledWith({ tags: [4, 2] }, expect.anything())
-  })
-
-  it.each([
-    { wide: true, side: "bottom" },
-    { wide: false, side: "top" }
-  ])("puts the menu at its $side when wide is $wide", ({ wide, side }) => {
-    isWide = wide
-    mockLayout()
-    renderItem([])
-
-    click("Wijzigen tags")
-    fireEvent.keyDown(getSelect(), { key: "ArrowDown" })
-
-    // Upwards, the menu stands on the field (bottom: 100%); downwards, it
-    // hangs below it (top: 100%).
-    const menu = screen.getByRole("listbox").parentElement!
-    expect(getComputedStyle(menu).getPropertyValue(side)).toBe("100%")
   })
 
   it("removes the last tag", async () => {

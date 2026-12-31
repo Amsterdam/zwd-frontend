@@ -12,6 +12,12 @@ const TablePagination: React.FC<PaginationType> = ({
   collectionSize = 10,
   onPageChange
 }) => {
+  const totalPages = Math.ceil(collectionSize / pageSize)
+
+  // The design system shows nothing for one page: no empty space below the
+  // table either.
+  if (totalPages <= 1) return null
+
   // The design system renders links; the table changes the page without
   // navigating.
   const onClick = (event: MouseEvent<HTMLDivElement>) => {
@@ -28,7 +34,7 @@ const TablePagination: React.FC<PaginationType> = ({
     <div className={styles.pagination} onClick={onClick}>
       <Pagination
         page={page}
-        totalPages={Math.ceil(collectionSize / pageSize)}
+        totalPages={totalPages}
         linkTemplate={(targetPage) => `?${PAGE_PARAM}=${targetPage}`}
       />
     </div>

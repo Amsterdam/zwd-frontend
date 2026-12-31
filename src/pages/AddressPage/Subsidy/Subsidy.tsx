@@ -27,7 +27,7 @@ const formatValue = (value?: string | number | null): string => {
 
 /**
  * The subsidies of a HOA: each application in a cell of its own, with its
- * details as a Data List (like the tab "VvE-details").
+ * details as a Data List (like the block "VvE-details").
  */
 const Subsidy: React.FC<Props> = ({ data }) => {
   if (!data || data.length === 0) {

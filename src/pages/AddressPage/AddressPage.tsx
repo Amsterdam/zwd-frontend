@@ -2,13 +2,13 @@ import { useParams, useSearchParams } from "react-router"
 import {
   Column,
   Grid,
-  type GridColumnNumbers,
+  Heading,
   Link,
   Paragraph,
   Skeleton,
   TabNavigation
 } from "@amsterdam/design-system-react"
-import { PageHeading, SectionHeading } from "@/components"
+import { PageHeading } from "@/components"
 import MapView from "@/components/MapView/MapView"
 import {
   useHomeownerAssociation,
@@ -36,14 +36,19 @@ type Tab = {
 }
 
 const TAB_PARAM = "tab"
-const DEFAULT_TAB = "details"
+const DEFAULT_TAB = "zaken"
 
-const gridSpan: GridColumnNumbers = { narrow: 4, medium: 8, wide: 6 }
-
-const DetailsTab: React.FC<{ hoa: Hoa }> = ({ hoa }) => (
-  <>
-    <Grid.Cell span={gridSpan}>
-      <SectionHeading title="VvE-details" />
+/**
+ * The details of the HOA, above the tabs: you need them (the KVK number, the
+ * neighborhood) next to what is in each tab.
+ */
+const HoaDetails: React.FC<{ hoa?: Hoa }> = ({ hoa }) => (
+  <Grid.Cell span="all">
+    {/* Only for screen readers: the title of the page already says it. */}
+    <Heading level={2} className="ams-visually-hidden">
+      VvE-details
+    </Heading>
+    {hoa?.id ? (
       <Column gap="large">
         <HoaDescription hoa={hoa} />
         <Paragraph size="small">
@@ -57,13 +62,12 @@ const DetailsTab: React.FC<{ hoa: Hoa }> = ({ hoa }) => (
           </Link>
         </Paragraph>
       </Column>
-    </Grid.Cell>
-    {hoa.zip_code && (
-      <Grid.Cell span={gridSpan} className={styles.mapCell}>
-        <MapView zipCode={hoa.zip_code} />
-      </Grid.Cell>
+    ) : (
+      <Skeleton>
+        <Skeleton.Paragraph lines={6} />
+      </Skeleton>
     )}
-  </>
+  </Grid.Cell>
 )
 
 /** In place of the content of a tab while the HOA loads. */
@@ -82,8 +86,7 @@ const LoadingTab: React.FC = () => (
 )
 
 /**
- * A HOA: its pages as tabs right below the title (like an address in
- * zaken-frontend), with the content of the tab below them.
+ * A HOA: its details, which stay in view, and below them the rest as tabs.
  */
 export const AddressPage: React.FC = () => {
   const { bagId, hoaId } = useParams<{ bagId: string; hoaId: string }>()
@@ -133,12 +136,11 @@ export const AddressPage: React.FC = () => {
   const showSubsidies =
     subsidyCount > 0 || (dataSubsidy === undefined && tabParam === "subsidies")
 
+  // Only with a zip code, and until the HOA is loaded only when the URL asks
+  // for it, like the subsidies.
+  const showMap = hoa ? !!hoa.zip_code : tabParam === "kaart"
+
   const tabs: Tab[] = [
-    {
-      id: "details",
-      label: "VvE-details",
-      content: content((hoa) => <DetailsTab hoa={hoa} />)
-    },
     {
       id: "zaken",
       label: "Zaken",
@@ -181,6 +183,21 @@ export const AddressPage: React.FC = () => {
             content: content(() => <Subsidy data={dataSubsidy} />)
           }
         ]
+      : []),
+    ...(showMap
+      ? [
+          {
+            id: "kaart",
+            label: "Kaart",
+            content: content((hoa) =>
+              inCell(
+                <div className={styles.map}>
+                  <MapView zipCode={hoa.zip_code ?? undefined} />
+                </div>
+              )
+            )
+          }
+        ]
       : [])
   ]
 
@@ -192,6 +209,7 @@ export const AddressPage: React.FC = () => {
     <>
       {/* The name of the HOA; the breadcrumbs still say "VvE-details". */}
       <PageHeading label={hoa?.name ?? "VvE-details"} loading={loading} />
+      <HoaDetails hoa={hoa} />
       <Grid.Cell span="all" appearance="flush">
         <TabNavigation accessibleName="Pagina's van deze VvE">
           <TabNavigation.List>

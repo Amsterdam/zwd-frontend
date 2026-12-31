@@ -36,7 +36,14 @@ export const CaseDetailsPage: React.FC = () => {
         <CaseInformation caseItem={caseItem} loading={!caseItem} />
       </Grid.Cell>
       <Grid.Cell span="all">
-        {caseItem ? <CaseWork caseId={caseItem.id} /> : <LoadingBlock />}
+        {caseItem ? (
+          <CaseWork caseId={caseItem.id} />
+        ) : (
+          <>
+            <SectionHeading title="Behandeling" />
+            <LoadingBlock />
+          </>
+        )}
       </Grid.Cell>
       <Grid.Cell span="all">
         <SectionHeading title="Zaakhistorie" />

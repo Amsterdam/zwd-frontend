@@ -37,6 +37,16 @@ const caseItem = {
   homeowner_association: { id: 7, name: "VvE Voorbeeld" }
 }
 
+// jsdom has no matchMedia.
+let isWide = true
+window.matchMedia = (query: string) =>
+  ({
+    matches: isWide,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {}
+  }) as unknown as MediaQueryList
+
 const renderPage = (search = "") => {
   const router = createMemoryRouter(
     [{ path: "/zaken/:caseId", element: <CaseDetailsPage /> }],
@@ -44,12 +54,13 @@ const renderPage = (search = "") => {
       initialEntries: [{ pathname: "/zaken/12", search, state: { from: "/" } }]
     }
   )
-  render(<RouterProvider router={router} />)
-  return router
+  const { container } = render(<RouterProvider router={router} />)
+  return { router, container }
 }
 
 describe("CaseDetailsPage", () => {
   beforeEach(() => {
+    isWide = true
     useCase.mockReturnValue({ data: caseItem, error: null })
   })
 
@@ -70,8 +81,26 @@ describe("CaseDetailsPage", () => {
     expect(screen.getByText("De historie")).toBeVisible()
   })
 
+  it.each([
+    { wide: true, count: 2 },
+    { wide: false, count: 1 }
+  ])("shows the information in $count list(s)", ({ wide, count }) => {
+    isWide = wide
+    const { container } = renderPage()
+
+    const terms = Array.from(container.querySelectorAll("dt"))
+    expect(container.querySelectorAll("dl")).toHaveLength(count)
+    expect(terms.map((term) => term.textContent)).toEqual([
+      "VvE",
+      "Zaak ID",
+      "Aanvraag",
+      "Aanvraagdatum",
+      "Status"
+    ])
+  })
+
   it("opens the documents with their own action, keeping the breadcrumbs", () => {
-    const router = renderPage()
+    const { router } = renderPage()
 
     fireEvent.click(screen.getByRole("tab", { name: "Documenten" }))
 

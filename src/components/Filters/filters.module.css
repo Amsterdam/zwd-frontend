@@ -16,6 +16,11 @@
   width: 100%;
 }
 
+/* A label beside its list: as large as the text in the list. */
+.inlineLabel {
+  font-size: var(--ams-select-font-size);
+}
+
 /* The search field takes the room that is left on its line. */
 .search {
   flex: 1 1 20rem;

@@ -1,5 +1,5 @@
 import { beforeEach, describe, it, expect, vi } from "vitest"
-import { render, screen, fireEvent } from "@testing-library/react"
+import { cleanup, render, screen, fireEvent } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router"
 import { AddressPage } from "../AddressPage"
 
@@ -22,6 +22,9 @@ vi.mock("@/api/hooks", async (importOriginal) => ({
 vi.mock("../Subsidy/Subsidy", () => ({ default: () => <p>De subsidies</p> }))
 vi.mock("../HoaCases", () => ({ default: () => <p>De zaken</p> }))
 vi.mock("../HoaDescription", () => ({ default: () => <p>De gegevens</p> }))
+vi.mock("@/components/MapView/MapView", () => ({
+  default: () => <p>De kaart</p>
+}))
 vi.mock("../Apartments/HoaApartments", () => ({
   default: () => <p>De woningen</p>
 }))
@@ -60,29 +63,34 @@ describe("AddressPage", () => {
     )
   })
 
-  it("shows the name of the HOA as the title and the details first", () => {
+  it("shows the name of the HOA as the title, with its details and its cases", () => {
     renderPage()
 
     expect(
       screen.getByRole("heading", { level: 1, name: "VvE Voorbeeld" })
     ).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "VvE-details" })).toHaveAttribute(
+    expect(
+      screen.getByRole("heading", { level: 2, name: "VvE-details" })
+    ).toBeInTheDocument()
+    expect(screen.getByText("De gegevens")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Zaken" })).toHaveAttribute(
       "aria-current",
       "page"
     )
-    expect(screen.getByText("De gegevens")).toBeInTheDocument()
+    expect(screen.getByText("De zaken")).toBeInTheDocument()
     // No subsidies: no tab for them.
     expect(screen.queryByRole("link", { name: /Subsidies/ })).toBeNull()
   })
 
-  it("goes to the cases tab, keeping the breadcrumbs", () => {
+  it("goes to another tab, keeping the details and the breadcrumbs", () => {
     const router = renderPage()
 
-    fireEvent.click(screen.getByRole("link", { name: "Zaken" }))
+    fireEvent.click(screen.getByRole("link", { name: "Woningen" }))
 
-    expect(screen.getByText("De zaken")).toBeInTheDocument()
-    expect(screen.queryByText("De gegevens")).toBeNull()
-    expect(router.state.location.search).toBe("?tab=zaken")
+    expect(screen.getByText("De woningen")).toBeInTheDocument()
+    expect(screen.queryByText("De zaken")).toBeNull()
+    expect(screen.getByText("De gegevens")).toBeInTheDocument()
+    expect(router.state.location.search).toBe("?tab=woningen")
     expect(router.state.location.state).toEqual({ from: "/" })
   })
 
@@ -131,8 +139,26 @@ describe("AddressPage", () => {
     ).toBeInTheDocument()
   })
 
-  it("opens the tab in the URL, or the details for an unknown one", () => {
-    renderPage("?tab=onbekend")
-    expect(screen.getByText("De gegevens")).toBeInTheDocument()
+  // "details" was a tab: old links have it.
+  it.each(["onbekend", "details"])("opens the cases for ?tab=%s", (tab) => {
+    renderPage(`?tab=${tab}`)
+    expect(screen.getByText("De zaken")).toBeInTheDocument()
+  })
+
+  it("shows the map in a tab, only with a zip code", () => {
+    renderPage("?tab=kaart")
+    expect(screen.queryByRole("link", { name: "Kaart" })).toBeNull()
+    cleanup()
+
+    useHomeownerAssociation.mockReturnValue({
+      data: { ...hoa, zip_code: "1011AB" },
+      isLoading: false
+    })
+    renderPage("?tab=kaart")
+    expect(screen.getByRole("link", { name: "Kaart" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    )
+    expect(screen.getByText("De kaart")).toBeInTheDocument()
   })
 })
