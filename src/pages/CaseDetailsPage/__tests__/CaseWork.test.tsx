@@ -164,6 +164,29 @@ describe("CaseWork", () => {
     expect(await screen.findByText("Taak afgerond")).toBeVisible()
   })
 
+  it("shows the action of the open tab beside the heading", async () => {
+    renderWork()
+    expect(screen.getByRole("heading", { name: "Behandeling" })).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: "Extra taak opvoeren" })
+    ).toBeVisible()
+
+    fireEvent.click(screen.getByRole("tab", { name: "Documenten" }))
+    expect(
+      await screen.findByRole("button", { name: "Document toevoegen" })
+    ).toBeVisible()
+    expect(
+      screen.queryByRole("button", { name: "Extra taak opvoeren" })
+    ).toBeNull()
+
+    fireEvent.click(screen.getByRole("tab", { name: "Processen" }))
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "Document toevoegen" })
+      ).toBeNull()
+    )
+  })
+
   it("adds an extra task", async () => {
     renderWork()
     await screen.findByRole("cell", { name: "Beoordelen" })

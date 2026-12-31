@@ -5,30 +5,13 @@
   column-gap: var(--ams-space-xl);
 }
 
-/* The tabs and the action of the active tab on one line, above one line.
-   ADS Tabs wants its list as the first child: the action is the second, put
-   beside the list; the panel spans both. */
-.tabs {
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 0;
-}
-
-.tabs > [role="tablist"] {
-  grid-column: 1;
-  grid-row: 1;
-  /* The tabs stay on the line when the action makes the row higher. */
-  align-items: end;
-}
-
-.tabsAction {
-  grid-column: 2;
-  grid-row: 1;
-  display: flex;
-  align-items: center;
-  /* Some room between the action and the line below it. */
-  padding-block-end: var(--ams-space-s);
-  padding-inline-start: var(--ams-space-s);
-  box-shadow: var(--ams-tabs-list-box-shadow);
+/* As high as a button, also for a tab without an action: otherwise the tabs
+   below it move up when you open that tab. */
+.tabAction {
+  min-block-size: calc(
+    var(--ams-button-font-size) * var(--ams-button-line-height) + 2 *
+      (var(--ams-button-padding-block) + var(--ams-button-border-width))
+  );
 }
 
 .tabs > [role="tabpanel"] {
@@ -36,7 +19,11 @@
      the focus outline of something at its edge (like "Sorteren op") would be
      cut off too. Room for the outline, with the panel where it was. */
   --focus-room: calc(var(--ams-focus-outline-offset) + 0.25rem);
-  grid-column: 1 / -1;
   padding: var(--focus-room);
   margin: calc(-1 * var(--focus-room));
+}
+
+/* "Sorteren op" starts where the text of the tabs and of the table starts. */
+.documentsSorting {
+  padding-inline-start: var(--ams-table-cell-padding-inline);
 }

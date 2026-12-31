@@ -1,5 +1,6 @@
 import { useLocation, useSearchParams } from "react-router"
 import { Tabs } from "@amsterdam/design-system-react"
+import { SectionHeading } from "@/components"
 import Workflows from "./Workflows/Workflows"
 import AddSubtask from "./AddSubtask/AddSubtask"
 import AddDocument from "./Documents/AddDocument"
@@ -17,9 +18,8 @@ const DEFAULT_TAB = "taken"
 
 /**
  * What is done on a case: its open tasks, its documents and its processes, as
- * tabs in one block. The tabs are its heading; beside them the action of the
- * active tab. Only the active tab is rendered, so the documents load when you
- * open their tab.
+ * tabs in one block. Beside its heading is the action of the active tab. Only
+ * the active tab is rendered, so the documents load when you open their tab.
  */
 export const CaseWork: React.FC<Props> = ({ caseId }) => {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -64,25 +64,30 @@ export const CaseWork: React.FC<Props> = ({ caseId }) => {
     )
 
   return (
-    <Tabs
-      activeTab={activeTab.id}
-      onTabChange={onTabChange}
-      className={styles.tabs}
-    >
-      <Tabs.List>
-        {tabs.map(({ id, label }) => (
-          <Tabs.Button key={id} aria-controls={id}>
-            {label}
-          </Tabs.Button>
+    <>
+      <SectionHeading
+        title="Behandeling"
+        action={<div className={styles.tabAction}>{activeTab.action}</div>}
+      />
+      <Tabs
+        activeTab={activeTab.id}
+        onTabChange={onTabChange}
+        className={styles.tabs}
+      >
+        <Tabs.List>
+          {tabs.map(({ id, label }) => (
+            <Tabs.Button key={id} aria-controls={id}>
+              {label}
+            </Tabs.Button>
+          ))}
+        </Tabs.List>
+        {tabs.map(({ id, panel }) => (
+          <Tabs.Panel key={id} id={id}>
+            {panel}
+          </Tabs.Panel>
         ))}
-      </Tabs.List>
-      <div className={styles.tabsAction}>{activeTab.action}</div>
-      {tabs.map(({ id, panel }) => (
-        <Tabs.Panel key={id} id={id}>
-          {panel}
-        </Tabs.Panel>
-      ))}
-    </Tabs>
+      </Tabs>
+    </>
   )
 }
 

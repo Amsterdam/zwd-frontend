@@ -29,7 +29,17 @@ export const SortingFilter: React.FC<Props> = ({
 }) => {
   const id = useId()
 
-  const label = <Label htmlFor={id}>Sorteren op</Label>
+  // Beside the list the label is not bold (what inFieldSet does) and as large as
+  // the text in the list: it would stand out more than the content of the block.
+  const label = (
+    <Label
+      htmlFor={id}
+      inFieldSet={inline}
+      className={inline ? styles.inlineLabel : undefined}
+    >
+      Sorteren op
+    </Label>
+  )
   const select = (
     <Select
       id={id}

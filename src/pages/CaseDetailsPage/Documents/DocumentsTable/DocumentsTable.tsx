@@ -1,11 +1,12 @@
 import { useParams } from "react-router"
 import { useMemo } from "react"
-import { Column, Row } from "@amsterdam/design-system-react"
+import { Column } from "@amsterdam/design-system-react"
 import { ColumnType, SortingFilter, Table } from "@/components"
 import { useURLState } from "@/hooks"
 import { useCaseDocuments } from "@/api/hooks"
 import { formatDate } from "@/utils"
 import DoucumentsActions from "./DocumentActions"
+import styles from "../../CaseDetailsPage.module.css"
 import {
   parseSorting,
   serializeSorting,
@@ -49,17 +50,17 @@ const DocumentsTable: React.FC = () => {
 
   return (
     <Column gap="small">
-      {/* A setting of the table, not an action: above it, under the action
-      beside the tabs. With one document there is nothing to sort. */}
+      {/* A setting of the table, not an action: on the left, right above it.
+      With one document there is nothing to sort. */}
       {sortedDocuments.length > 1 && (
-        <Row align="end">
+        <div className={styles.documentsSorting}>
           <SortingFilter
             inline
             options={sortingOptions}
             sorting={sorting}
             onChange={(sorting) => setSort(serializeSorting(sorting))}
           />
-        </Row>
+        </div>
       )}
       <Table
         data={sortedDocuments}
