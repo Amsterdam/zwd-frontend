@@ -159,7 +159,10 @@ describe("CaseCreatePage", () => {
         "Kies waarvoor de aanvraag is."
       ])
     )
-    expect(heading.closest("[tabindex='-1']")).toHaveFocus()
+    // The focus moves in an effect, after the errors are shown.
+    await waitFor(() =>
+      expect(heading.closest("[tabindex='-1']")).toHaveFocus()
+    )
 
     fireEvent.click(
       screen.getByRole("link", { name: "Kies waarvoor de aanvraag is." })

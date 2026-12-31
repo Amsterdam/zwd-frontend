@@ -3,6 +3,7 @@ import { render } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { HoaDescription } from "../HoaDescription"
 
+vi.mock("../KvkItem/KvkItem", () => ({ default: () => <dt>KVK-nummer</dt> }))
 vi.mock("../FaseItem/FaseItem", () => ({ default: () => <dt>Fase</dt> }))
 vi.mock("../TagsItem/TagsItem", () => ({ default: () => <dt>Tags</dt> }))
 

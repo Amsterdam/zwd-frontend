@@ -108,7 +108,7 @@ const useInvalidateHoa = (id: HoaId) => {
   }
 }
 
-/** Changes the fase, the tags or the annotation of a HOA. */
+/** Changes the fase, the tags, the KVK number or the annotation of a HOA. */
 export const useUpdateHomeownerAssociation = (id: HoaId) => {
   const fetch = useApiFetch()
   const invalidateHoa = useInvalidateHoa(id)

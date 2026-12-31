@@ -1291,6 +1291,7 @@ export interface components {
         HomeownerAssociationUpdate: {
             annotation?: string | null;
             fase?: number | null;
+            kvk_nummer?: string | null;
             tags?: number[];
         };
         /** @description Serializer for CSV import results */
@@ -1504,6 +1505,7 @@ export interface components {
         PatchedHomeownerAssociationUpdate: {
             annotation?: string | null;
             fase?: number | null;
+            kvk_nummer?: string | null;
             tags?: number[];
         };
         PatchedUpdateCaseAdvisor: {
